@@ -111,5 +111,6 @@ Nếu đến điểm cắt (hết pha 4) vẫn chưa xanh: (1) bộ lọc nhãn 
 
 ## 9. Ghi chép trong sprint
 - Quyết định ở điểm cắt:
-- Task giao Gemini: số task / đạt vòng 1 / trả lại / Claude tự làm:
+- Task giao Gemini: số task / đạt vòng 1 / trả lại / Claude tự làm: T-20, T-29 (nháp) đạt vòng 1 (`handoff/REVIEW-gemini-round1.md`). T-28 phần US-02 và T-32 do **Claude tự làm** (2026-12-03): phiên Claude không gọi được Gemini và người dùng yêu cầu mỗi US xong trọn code → test rồi hỏi tiếp.
+- Lệch kế hoạch: `ui.css` bọc trong `@layer components` để utility Tailwind thắng lớp thành phần; migration tách `V2__slides_reading_list.sql` (US-02) và migration riêng cho bảng đối chiếu (US-06).
 - Việc chuyển sang sprint sau:

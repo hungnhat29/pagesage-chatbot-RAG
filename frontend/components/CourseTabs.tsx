@@ -1,9 +1,10 @@
 import Link from "next/link";
 
-export type CourseTab = "doc" | "qa";
+export type CourseTab = "doc" | "slides" | "qa";
 
 const TABS: { key: CourseTab; label: string; href: (id: number) => string }[] = [
   { key: "doc", label: "Giáo trình", href: (id) => `/courses/${id}` },
+  { key: "slides", label: "Tài liệu phụ", href: (id) => `/courses/${id}/slides` },
   { key: "qa", label: "Hỏi đáp", href: (id) => `/courses/${id}/qa` },
 ];
 

@@ -10,6 +10,12 @@ export function CourseHeader({ course }: { course: Course }) {
       <span className="flex flex-wrap items-center gap-sm t-body-sm">
         <span className="pill-tag badge-main">CHÍNH</span>
         <span>{course.mainDocument ? course.mainDocument.filename : "Chưa có giáo trình"}</span>
+        {(course.secondaryDocuments?.length ?? 0) > 0 && (
+          <>
+            <span className="pill-tag badge-secondary">PHỤ</span>
+            <span>{course.secondaryDocuments!.length} bộ slide</span>
+          </>
+        )}
       </span>
     </div>
   );

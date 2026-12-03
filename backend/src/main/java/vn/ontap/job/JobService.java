@@ -9,6 +9,7 @@ import vn.ontap.common.ApiException;
 import vn.ontap.common.Messages;
 import vn.ontap.document.DocumentRepository;
 import vn.ontap.ingest.IngestPipeline;
+import vn.ontap.slides.SlideIngestPipeline;
 
 /** Chạy job nền xử lý giáo trình, chạy lại job lỗi (S-01-4, S-01-5). */
 @Service
@@ -17,18 +18,22 @@ public class JobService {
     private final JobRepository jobs;
     private final DocumentRepository documents;
     private final IngestPipeline pipeline;
+    private final SlideIngestPipeline slidePipeline;
     private final TaskExecutor executor;
 
-    public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline,
+    public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline,
                       @Qualifier("ingestExecutor") TaskExecutor executor) {
         this.jobs = jobs;
         this.documents = documents;
         this.pipeline = pipeline;
+        this.slidePipeline = slidePipeline;
         this.executor = executor;
     }
 
     public void submit(long jobId) {
-        executor.execute(() -> pipeline.run(jobId));
+        String type = jobs.type(jobId);
+        if (JobRepository.INGEST_SLIDES.equals(type)) executor.execute(() -> slidePipeline.run(jobId));
+        else executor.execute(() -> pipeline.run(jobId));
     }
 
     public JobRepository.JobView get(long jobId) {

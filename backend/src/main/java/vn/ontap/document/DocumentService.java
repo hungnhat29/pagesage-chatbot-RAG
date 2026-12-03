@@ -13,6 +13,7 @@ import vn.ontap.common.Messages;
 import vn.ontap.course.CourseController;
 import vn.ontap.course.CourseRepository;
 import vn.ontap.job.JobRepository;
+import vn.ontap.slides.SlideFormat;
 import vn.ontap.job.JobService;
 
 import java.io.IOException;
@@ -56,11 +57,14 @@ public class DocumentService {
 
     public UploadResult upload(long courseId, MultipartFile file, String role, boolean replace) {
         if (!courses.exists(courseId)) throw CourseController.notFound();
-        if (!"MAIN".equals(role)) throw ApiException.badRequest("INVALID_ROLE", Messages.INVALID_ROLE);
+        if (!"MAIN".equals(role) && !"SECONDARY".equals(role)) {
+            throw ApiException.badRequest("INVALID_ROLE", Messages.INVALID_ROLE);
+        }
         if (file == null) throw ApiException.badRequest("FILE_REQUIRED", Messages.FILE_REQUIRED);
         if (file.getSize() > maxBytes) {
             throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", Messages.FILE_TOO_LARGE);
         }
+        if ("SECONDARY".equals(role)) return uploadSlides(courseId, file);
         if (!isPdf(file)) throw ApiException.badRequest("INVALID_FORMAT", Messages.INVALID_FORMAT);
 
         var existing = documents.findMain(courseId);
@@ -84,6 +88,31 @@ public class DocumentService {
         existing.ifPresent(old -> deleteQuietly(old.storagePath()));
         jobService.submit(result.jobId());
         return result;
+    }
+
+    /** US-02: slide .ppt/.pptx/.pdf làm nguồn PHỤ — nhiều bộ mỗi môn, không đụng giáo trình CHÍNH (S-02-1, 2, 4). */
+    private UploadResult uploadSlides(long courseId, MultipartFile file) {
+        String filename = safeName(file.getOriginalFilename());
+        SlideFormat format = SlideFormat.detect(filename, header(file, SlideFormat.HEADER_BYTES));
+        if (format == null) throw ApiException.badRequest("INVALID_SLIDE_FORMAT", Messages.INVALID_SLIDE_FORMAT);
+        UploadResult result = tx.execute(status -> {
+            long docId = documents.insert(courseId, "SECONDARY", filename, file.getSize());
+            Path target = storageDir.resolve("doc-" + docId + "." + format.extension());
+            store(file, target);
+            documents.setStoragePath(docId, target.toString());
+            long jobId = jobs.insert(docId, JobRepository.INGEST_SLIDES);
+            return new UploadResult(docId, jobId);
+        });
+        jobService.submit(result.jobId());
+        return result;
+    }
+
+    private static byte[] header(MultipartFile file, int n) {
+        try (InputStream in = file.getInputStream()) {
+            return in.readNBytes(n);
+        } catch (IOException e) {
+            return new byte[0];
+        }
     }
 
     private static boolean isPdf(MultipartFile file) {

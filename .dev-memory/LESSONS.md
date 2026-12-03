@@ -9,6 +9,8 @@
 - [L-005] Thông điệp lỗi khi TẢI trang: 5xx/mạng → câu chung của spec, chỉ 4xx mới hiện message backend (`loadErrorMessage`) (P4)
 - [L-007] Fixture tổng hợp có thể che lỗi: luôn chạy thêm test cục bộ trên tài liệu thật (RealBookTest) — sách Goodrich thật chỉ có bookmark 2 cấp (P4/P6)
 - [L-008] Free tier embedding giới hạn theo TOKEN/phút (30k), không chỉ request: giới hạn bằng EmbeddingRateLimiter + chờ-thử-lại 429, không dùng nghỉ cố định (P4)
+- [L-010] KHÔNG sửa file bằng PowerShell Get-Content/Set-Content (5.1 đọc ANSI → hỏng tiếng Việt + BOM); dùng Edit/Write hoặc python utf-8 (mọi pha)
+- [L-009] Slide thật có chân trang/số trang lặp trên mọi slide và slide thiếu ô tiêu đề — luôn chạy RealSlidesTest; bỏ placeholder FOOTER/SLIDE_NUMBER/DATETIME (P4)
 - [L-006] Assert trạng thái ngay sau thao tác kích hoạt job nền phải chấp nhận cả trạng thái kết thúc (job nhỏ xong rất nhanh) — ghi rõ trong spec (P2)
 
 ## Nhat ky

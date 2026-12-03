@@ -1,8 +1,5 @@
 package vn.ontap.ingest;
 
-import dev.langchain4j.data.embedding.Embedding;
-import dev.langchain4j.data.segment.TextSegment;
-import dev.langchain4j.model.embedding.EmbeddingModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,32 +24,21 @@ public class IngestPipeline {
     private final JobRepository jobs;
     private final DocumentRepository documents;
     private final IndexRepository index;
-    private final EmbeddingModel embeddingModel;
+    private final Embedder embedder;
     private final PdfOutlineParser parser = new PdfOutlineParser();
     private final Chunker chunker = new Chunker();
     private final int batchSize;
     private final long batchDelayMs;
-    private final EmbeddingRateLimiter limiter;
-    private final int rateLimitRetries;
-    private final long rateLimitWaitMs;
 
-    public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index,
-                          EmbeddingModel embeddingModel,
+    public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index, Embedder embedder,
                           @Value("${app.embedding.batch-size}") int batchSize,
-                          @Value("${app.embedding.batch-delay-ms}") long batchDelayMs,
-                          @Value("${app.embedding.tokens-per-minute}") int tokensPerMinute,
-                          @Value("${app.embedding.requests-per-minute}") int requestsPerMinute,
-                          @Value("${app.embedding.rate-limit-retries}") int rateLimitRetries,
-                          @Value("${app.embedding.rate-limit-wait-ms}") long rateLimitWaitMs) {
+                          @Value("${app.embedding.batch-delay-ms}") long batchDelayMs) {
         this.jobs = jobs;
         this.documents = documents;
         this.index = index;
-        this.embeddingModel = embeddingModel;
+        this.embedder = embedder;
         this.batchSize = batchSize;
         this.batchDelayMs = batchDelayMs;
-        this.limiter = new EmbeddingRateLimiter(tokensPerMinute, requestsPerMinute, EmbeddingRateLimiter.SYSTEM);
-        this.rateLimitRetries = rateLimitRetries;
-        this.rateLimitWaitMs = rateLimitWaitMs;
     }
 
     public void run(long jobId) {
@@ -92,21 +78,11 @@ public class IngestPipeline {
         }
     }
 
-    /** S-01-14: chờ theo hạn mức token/đoạn mỗi phút; gặp 429 thì chờ rồi thử lại tối đa {@code rateLimitRetries} lần. */
+    /** S-01-14: chờ theo hạn mức token/đoạn mỗi phút; gặp 429 thì chờ rồi thử lại. */
     private List<float[]> embedWithLimits(long jobId, List<ChunkDraft> batch) throws InterruptedException {
-        List<TextSegment> segments = batch.stream().map(c -> TextSegment.from(c.text())).toList();
-        int tokens = batch.stream().mapToInt(c -> EmbeddingRateLimiter.estimateTokens(c.wordCount())).sum();
-        for (int attempt = 0; ; attempt++) {
-            limiter.acquire(tokens, batch.size());
-            try {
-                return embeddingModel.embedAll(segments).content().stream().map(Embedding::vector).toList();
-            } catch (RuntimeException e) {
-                if (!AiErrors.isRateLimit(e) || attempt >= rateLimitRetries) throw e;
-                log.info("ingest job={} gặp 429, chờ {} ms rồi thử lại ({}/{})", jobId, rateLimitWaitMs, attempt + 1, rateLimitRetries);
-                jobs.progress(jobId, 0, "Chờ hạn mức Gemini…");
-                Thread.sleep(rateLimitWaitMs);
-            }
-        }
+        return embedder.embedAll(batch.stream().map(ChunkDraft::text).toList(),
+                batch.stream().map(ChunkDraft::wordCount).toList(),
+                () -> jobs.progress(jobId, 0, "Chờ hạn mức Gemini…"));
     }
 
     private void fail(long jobId, long documentId, String message, Exception e) {
