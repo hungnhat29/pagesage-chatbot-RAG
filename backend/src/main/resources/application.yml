@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: ontap-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/app}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      # R-01-1: giới hạn 100 MB; kiểm chính xác (byte) ở DocumentService, đây là hàng rào của Tomcat.
+      max-file-size: 100MB
+      max-request-size: 101MB
+  jackson:
+    default-property-inclusion: always
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force-response: true
+  tomcat:
+    max-swallow-size: -1
+
+app:
+  ai:
+    provider: ${AI_PROVIDER:gemini}
+    api-key: ${GEMINI_API_KEY:}
+    chat-model: ${GEMINI_CHAT_MODEL:gemini-3.8-flash}
+    chat-fallback-model: ${GEMINI_CHAT_FALLBACK_MODEL:gemini-3.5-flash-lite}
+    chat-timeout-seconds: ${GEMINI_CHAT_TIMEOUT_SECONDS:12}
+    embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+    embedding-dim: 768        # phải khớp vector(768) trong V1__init.sql
+    max-retries: ${GEMINI_MAX_RETRIES:3}
+    timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}
+  storage:
+    dir: ${STORAGE_DIR:./data/uploads}
+  upload:
+    max-bytes: 104857600      # 100 MB
+  embedding:
+    batch-size: ${EMBEDDING_BATCH_SIZE:16}
+    batch-delay-ms: ${EMBEDDING_BATCH_DELAY_MS:0}
+    # S-01-14: hạn mức free tier đo 2026-12-03 = 100 đoạn/phút, 30 000 token/phút → để dư 10%
+    tokens-per-minute: ${EMBEDDING_TPM:27000}
+    requests-per-minute: ${EMBEDDING_RPM:90}
+    rate-limit-retries: ${EMBEDDING_RATE_LIMIT_RETRIES:5}
+    rate-limit-wait-ms: ${EMBEDDING_RATE_LIMIT_WAIT_MS:60000}
+  qa:
+    top-k: 5
+    max-question-chars: 1000
+
+springdoc:
+  api-docs:
+    path: /api-docs

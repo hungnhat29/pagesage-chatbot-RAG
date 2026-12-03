@@ -1,0 +1,7 @@
+# QUESTIONS
+- Q-1 | 2026-12-01 | chặn: S-01-7 (R-01-4) trên sách thật | Cần 20 mục trích từ sách Goodrich thật (số mục, tiêu đề, trang in) để thay fixture tổng hợp `GoodrichTocFixture`. Hiện chỉ "6.1 → tr.226" và offset 18 có nguồn (IMPL_PLAN). | trạng thái: OPEN
+- Q-2 | 2026-12-01 | chặn: R-00-5, S-11-5, R-01-6 | Cần GEMINI_API_KEY (khóa trả phí ngày nghiệm thu) + hạn mức đọc trong AI Studio của nhóm + file sách Goodrich 738 trang trên máy demo. Không có → các AC này "CẦN NGƯỜI KIỂM". | trạng thái: OPEN
+- Q-3 | 2026-12-01 | duyệt spec | Spec US-00/01/11 v2 được duyệt theo ủy quyền trong lệnh người dùng; quy trình yêu cầu người duyệt khác người viết → cần TV khác xác nhận ở buổi review. | trạng thái: OPEN
+- Q-4 | 2026-12-03 | chặn: deploy công khai | Oracle Cloud Free báo "Forbidden — number of requests exceeded" ở bước xác minh thẻ. Phương án thay: Azure for Students (100 USD, không cần thẻ), Google Cloud 300 USD/90 ngày (cần thẻ), VPS trả phí, hoặc Cloudflare Tunnel tạm từ máy local. deploy/deploy.sh dùng được cho mọi VM Ubuntu. Chờ người dùng chọn + đưa user@IP + khóa SSH. | trạng thái: OPEN
+- Q-2 (cập nhật 2026-12-03) | người dùng báo đã dán khóa nhưng .env vẫn trống (chưa lưu?) | trạng thái: OPEN
+- Q-5 | 2026-12-03 | chặn: rule Git (push) | Thư mục chưa là git repo và chưa có remote. Cần: URL repo remote (GitHub, private) để `git init` + commit baseline S1 lên `main` + tag v0.1 + push. Chưa có remote thì vẫn commit/merge cục bộ, push bù sau. | trạng thái: OPEN

@@ -1,0 +1,7 @@
+# extra directory names to skip during memory-sync, one per line
+node_modules
+.next
+target
+test-results
+playwright-report
+_to_delete

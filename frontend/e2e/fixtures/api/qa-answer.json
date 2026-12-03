@@ -1,0 +1,5 @@
+{ "answer": "Stack hoạt động theo nguyên tắc LIFO (vào sau ra trước): phần tử thêm sau cùng được lấy ra đầu tiên [6.1, tr. 226]. Queue thì ngược lại, theo FIFO [6.2, tr. 238].",
+  "citations": [
+    { "chunkId": 101, "section": "6.1", "page": 226, "role": "MAIN", "label": "[6.1, tr. 226]" },
+    { "chunkId": 102, "section": "6.2", "page": 238, "role": "MAIN", "label": "[6.2, tr. 238]" }
+  ] }

@@ -1,0 +1,30 @@
+# Ngưỡng ĐĂNG KÝ TRƯỚC khi chạy benchmark. Không sửa sau khi đã thấy kết quả.
+# Ghi ngày khóa và người khóa. Sửa (nếu bắt buộc) phải ghi lý do và giữ dòng cũ.
+locked_on: "<YYYY-MM-DD>"
+locked_by: "<tên>"
+
+align:              # US-17
+  gold: eval/gold/align.csv
+  n_slides: 60
+  hit_at_3_floor: 0.85
+  hit_at_3_target: 0.90
+  kappa_target: 0.6      # trên 15 slide gán chung — chỉ báo
+  baseline: keyword_only
+
+discrepancy:        # US-18
+  gold: eval/gold/discrepancy.csv
+  split: { dev: 30, test: 70 }
+  test_sha256: "<điền sau khi khóa tập test>"
+  precision_min: 0.80
+  recall_min: 0.50
+  note: "Mẫu ~100 khẳng định: sai số recall khoảng ±17 điểm, coi là chỉ báo."
+
+qa:                 # US-19
+  gold: eval/gold/qa.csv
+  n_questions: 50
+  n_unanswerable: 10
+  correct_min: "30/40"
+  citation_precision_min: 0.80
+  abstain_min: "7/10"     # chỉ báo
+  notebooklm_subset: 25
+  equivalence_band_points: 15

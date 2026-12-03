@@ -1,0 +1,11 @@
+# SITE_ADDRESS: tên miền (vd ontap.example.com) hoặc <ip>.sslip.io để có HTTPS miễn phí không cần mua tên miền.
+{$SITE_ADDRESS} {
+	encode gzip
+	request_body {
+		max_size 101MB
+	}
+	basic_auth {
+		{$BASIC_USER} {$BASIC_HASH}
+	}
+	reverse_proxy frontend:3000
+}

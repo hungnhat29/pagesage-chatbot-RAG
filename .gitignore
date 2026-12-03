@@ -1,0 +1,24 @@
+.env
+*.env.local
+backups/
+**/node_modules/
+**/target/
+**/.next/
+# Không commit giáo trình hay slide đầy đủ
+*.pdf
+*.ppt
+*.pptx
+!backend/src/test/resources/fixtures/**
+deploy/.env.prod
+# Tài liệu demo có bản quyền (sách, slide)
+docs/demo/
+# Rác máy dev
+_to_delete/
+**/hs_err_pid*.log
+**/replay_pid*.log
+# Worktree của agent phụ nằm ngoài repo (../mockprj-agent)
+# Sản phẩm phụ của test/build frontend
+frontend/playwright-report/
+frontend/test-results/
+**/tsconfig.tsbuildinfo
+**/next-env.d.ts

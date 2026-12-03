@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kết quả benchmark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F7F4EA}
+a{color:#B5532F}a:hover{color:#8E3B1F}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1400px; overflow: hidden; background-color: #F7F4EA; background-image: radial-gradient(900px 520px at 88% -6%, rgba(197,197,152,0.38), rgba(197,197,152,0) 62%), radial-gradient(760px 480px at -8% 18%, rgba(245,238,205,0.95), rgba(245,238,205,0) 62%), radial-gradient(900px 700px at 104% 92%, rgba(200,100,60,0.07), rgba(200,100,60,0) 60%), radial-gradient(800px 640px at -6% 96%, rgba(141,144,89,0.10), rgba(141,144,89,0) 60%), linear-gradient(180deg, #EEF0E4 0px, #F7F4EA 520px, #F7F4EA 100%); color: #3B2F27; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 420px; pointer-events: none; z-index: 0">
+    <div style="position: absolute; right: 9%; top: 92px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(243,227,186,0.95), rgba(243,227,186,0) 70%)"></div>
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 300px; display: block">
+      <polygon points="0,170 140,118 300,150 470,92 640,138 820,84 1010,128 1180,96 1330,132 1440,110 1440,300 0,300" fill="#C5C598" fill-opacity="0.30"/>
+      <polygon points="0,214 180,166 360,196 540,150 730,186 930,140 1130,180 1300,154 1440,176 1440,300 0,300" fill="#AFB18B" fill-opacity="0.22"/>
+      <polygon points="0,250 220,214 430,238 640,206 860,232 1080,204 1280,228 1440,212 1440,300 0,300" fill="#8D9059" fill-opacity="0.10"/>
+      <g fill="#8D9059" fill-opacity="0.22">
+        <polygon points="404,104 418,74 432,104"/><polygon points="424,108 436,84 448,108"/>
+        <polygon points="1096,124 1110,92 1124,124"/><polygon points="1118,128 1129,104 1140,128"/>
+        <polygon points="760,170 772,146 784,170"/>
+      </g>
+    </svg>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 160px; background: linear-gradient(180deg, rgba(247,244,234,0) 0%, #F7F4EA 100%)"></div>
+  </div>
+  <header style="position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.92); border-bottom: 1px solid #ECE6D3">
+    <nav aria-label="Điều hướng chính" style="max-width: 1240px; margin: 0 auto; min-height: 64px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <a href="Landing.dc.html" style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #231B16; text-decoration: none"><span aria-hidden="true" style="position: relative; width: 30px; height: 30px; border-radius: 9px; background: #8D9059; display: inline-block"><span style="position: absolute; left: 8px; top: 7px; width: 14px; height: 16px; border-radius: 3px; background: #FFFFFF"></span><span style="position: absolute; left: 11px; top: 12px; width: 8px; height: 2px; border-radius: 12px; background: #8D9059"></span><span style="position: absolute; left: 11px; top: 16px; width: 6px; height: 2px; border-radius: 12px; background: #8D9059"></span></span>Giấy Ôn Tập</a>
+      <div style="display: flex; gap: 28px; font-size: 15px; font-weight: 500; flex-wrap: wrap; align-items: center">
+        <a href="Main.dc.html" style="color: #3B2F27; text-decoration: none">Thư viện môn học</a>
+        <a href="Results.dc.html" aria-current="page" style="color: #231B16; text-decoration: none; font-weight: 700">Kết quả benchmark</a>
+        <a href="Main.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #B5532F; color: #FFFFFF; font: 600 15px/1.2 'Be Vietnam Pro', system-ui, sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px -16px rgba(35,27,22,0.35), 0 1px 2px rgba(35,27,22,0.05); min-height: 40px; padding: 0 16px; font-size: 14px">Mở môn học</a>
+      </div>
+    </nav>
+  </header>
+  <main style="position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+        <h1 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #231B16">Kết quả benchmark</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.65">Ngưỡng được khóa trong <code style="font-family: 'JetBrains Mono', monospace; font-size: 14px">eval/thresholds.yaml</code> trước khi chạy và không sửa sau khi thấy kết quả. Mỗi lần chạy ghi ngày, commit và cấu hình.</p>
+      </div>
+      <dl style="margin: 0; display: grid; grid-template-columns: auto auto; gap: 4px 16px; font-size: 14px">
+        <dt style="font-size: 13px; font-weight: 600; color: #6E5F53">Khóa ngày</dt><dd style="margin: 0">[YYYY-MM-DD]</dd>
+        <dt style="font-size: 13px; font-weight: 600; color: #6E5F53">Người khóa</dt><dd style="margin: 0">[TÊN]</dd>
+        <dt style="font-size: 13px; font-weight: 600; color: #6E5F53">Commit</dt><dd style="margin: 0; font-family: 'JetBrains Mono', monospace">[SHA]</dd>
+      </dl>
+    </div>
+    <section aria-labelledby="US-17" style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); display: flex; flex-direction: column">
+      <header style="padding: 20px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline">
+        <h2 id="US-17" style="margin: 0; font-size: 20px; font-weight: 600; color: #231B16">Đối chiếu slide → tiểu mục</h2>
+        <span style="font-size: 13px; font-weight: 600; color: #6E5F53">US-17 · bộ gold: 60 slide</span>
+      </header>
+      <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; min-width: 640px; font-size: 15px">
+        <thead><tr style="text-align: left; font-size: 13px; font-weight: 600; color: #6E5F53"><th scope="col" style="padding: 8px 16px; font-weight: 500">Chỉ số</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ngưỡng đã khóa</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Kết quả</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ghi chú</th></tr></thead>
+        <tbody>
+        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Hit@3</th>
+          <td style="padding: 12px 16px">≥ 0,85 (mục tiêu 0,90)</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px">So với baseline chỉ dùng từ khóa</td>
+        </tr>        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Kappa giữa người gán</th>
+          <td style="padding: 12px 16px">mục tiêu 0,6</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px">Trên 15 slide gán chung · chỉ báo</td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <section aria-labelledby="US-18" style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); display: flex; flex-direction: column">
+      <header style="padding: 20px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline">
+        <h2 id="US-18" style="margin: 0; font-size: 20px; font-weight: 600; color: #231B16">Rà soát chỗ lệch</h2>
+        <span style="font-size: 13px; font-weight: 600; color: #6E5F53">US-18 · bộ gold: dev 30 / test 70</span>
+      </header>
+      <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; min-width: 640px; font-size: 15px">
+        <thead><tr style="text-align: left; font-size: 13px; font-weight: 600; color: #6E5F53"><th scope="col" style="padding: 8px 16px; font-weight: 500">Chỉ số</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ngưỡng đã khóa</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Kết quả</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ghi chú</th></tr></thead>
+        <tbody>
+        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Precision</th>
+          <td style="padding: 12px 16px">≥ 0,80</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px"></td>
+        </tr>        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Recall</th>
+          <td style="padding: 12px 16px">≥ 0,50</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px">Mẫu ~100 khẳng định: sai số khoảng ±17 điểm, coi là chỉ báo</td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <section aria-labelledby="US-19" style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); display: flex; flex-direction: column">
+      <header style="padding: 20px 24px 8px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline">
+        <h2 id="US-19" style="margin: 0; font-size: 20px; font-weight: 600; color: #231B16">Hỏi đáp có trích dẫn</h2>
+        <span style="font-size: 13px; font-weight: 600; color: #6E5F53">US-19 · bộ gold: 50 câu, 10 câu không có đáp án</span>
+      </header>
+      <div style="overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse; min-width: 640px; font-size: 15px">
+        <thead><tr style="text-align: left; font-size: 13px; font-weight: 600; color: #6E5F53"><th scope="col" style="padding: 8px 16px; font-weight: 500">Chỉ số</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ngưỡng đã khóa</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Kết quả</th><th scope="col" style="padding: 8px 16px; font-weight: 500">Ghi chú</th></tr></thead>
+        <tbody>
+        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Trả lời đúng</th>
+          <td style="padding: 12px 16px">≥ 30/40</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px"></td>
+        </tr>        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Độ chính xác trích dẫn</th>
+          <td style="padding: 12px 16px">≥ 0,80</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px"></td>
+        </tr>        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">Từ chối đúng khi không có</th>
+          <td style="padding: 12px 16px">≥ 7/10</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px">Chỉ báo</td>
+        </tr>        <tr style="border-top: 1px solid #ECE6D3">
+          <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 500; color: #231B16">So với NotebookLM</th>
+          <td style="padding: 12px 16px">trong khoảng ±15 điểm</td>
+          <td style="padding: 12px 16px; font-family: 'JetBrains Mono', monospace; font-size: 14px">[CHƯA CHẠY]</td>
+          <td style="padding: 12px 16px; font-size: 14px">Trên 25 câu chung</td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+    <section style="background: #EEF0E4; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 600; color: #6E5F53">Mô phỏng trước dự án (không phải kết quả của hệ thống)</span>
+      <p style="margin: 0; font-size: 15px; line-height: 1.6">Trên 35 slide nội dung của hai bộ Stacks và Lists, BM25 cộng ưu tiên chương “Reading at home” đạt Hit@3 = 0,89. Bộ slide này soạn bám theo chính cuốn sách nên dễ; cần thêm một môn mà slide không soạn từ sách.</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 1400}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# Ghép với docker-compose.yml trên server:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+# Chỉ Caddy mở cổng 80/443 (HTTPS tự động + mật khẩu). Postgres và backend không lộ ra Internet.
+services:
+  postgres:
+    ports: !reset []
+  backend:
+    ports: !reset []
+    mem_limit: 900m
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
+  frontend:
+    ports: !reset []
+    mem_limit: 300m
+  caddy:
+    image: caddy:2-alpine
+    depends_on: [frontend]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      BASIC_USER: ${BASIC_USER:-ontap}
+      BASIC_HASH: ${BASIC_HASH}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

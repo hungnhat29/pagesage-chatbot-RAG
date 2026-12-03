@@ -1,0 +1,5 @@
+{ "documentId": 11, "role": "MAIN", "warning": "Giáo trình không có mục lục (bookmark). Hệ thống chia theo trang, mỗi phần 10 trang.", "sections": [
+  { "id": 1, "number": null, "title": "Trang 1–10", "level": 1, "pdfPage": 1, "printedPage": 1, "children": [] },
+  { "id": 2, "number": null, "title": "Trang 11–20", "level": 1, "pdfPage": 11, "printedPage": 11, "children": [] },
+  { "id": 3, "number": null, "title": "Trang 21–25", "level": 1, "pdfPage": 21, "printedPage": 21, "children": [] }
+] }

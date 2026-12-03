@@ -1,0 +1,15 @@
+app:
+  ai:
+    provider: fake
+  storage:
+    dir: ${java.io.tmpdir}/ontap-test-uploads
+  embedding:
+    batch-size: 16
+    batch-delay-ms: 0
+    tokens-per-minute: 100000000
+    requests-per-minute: 100000000
+    rate-limit-retries: 3
+    rate-limit-wait-ms: 10
+logging:
+  level:
+    vn.ontap: INFO

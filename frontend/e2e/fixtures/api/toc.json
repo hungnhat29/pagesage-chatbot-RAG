@@ -1,0 +1,10 @@
+{ "documentId": 11, "role": "MAIN", "warning": null, "sections": [
+  { "id": 1, "number": "6", "title": "Chapter 6 Stacks, Queues, and Deques", "level": 1, "pdfPage": 243, "printedPage": 225, "children": [
+    { "id": 2, "number": "6.1", "title": "6.1 Stacks", "level": 2, "pdfPage": 244, "printedPage": 226, "children": [
+      { "id": 3, "number": "6.1.1", "title": "6.1.1 The Stack Abstract Data Type", "level": 3, "pdfPage": 245, "printedPage": 227, "children": [] },
+      { "id": 4, "number": "6.1.2", "title": "6.1.2 A Simple Array-Based Stack Implementation", "level": 3, "pdfPage": 248, "printedPage": 230, "children": [] }
+    ] },
+    { "id": 5, "number": "6.2", "title": "6.2 Queues", "level": 2, "pdfPage": 256, "printedPage": 238, "children": [] }
+  ] },
+  { "id": 6, "number": "7", "title": "Chapter 7 List and Iterator ADTs", "level": 1, "pdfPage": 275, "printedPage": 257, "children": [] }
+] }

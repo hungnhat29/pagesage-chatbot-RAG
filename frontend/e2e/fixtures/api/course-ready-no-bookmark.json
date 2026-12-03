@@ -1,0 +1,3 @@
+{ "id": 1, "name": "CTDL&GT Java", "createdAt": "2026-12-08T08:30:00Z",
+  "mainDocument": { "id": 11, "filename": "scan.pdf", "role": "MAIN", "status": "READY", "pageCount": 25,
+    "warning": "Giáo trình không có mục lục (bookmark). Hệ thống chia theo trang, mỗi phần 10 trang.", "jobId": 7 } }

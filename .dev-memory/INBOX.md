@@ -1,0 +1,3 @@
+# INBOX
+- [x] 2026-12-01 | "bỏ qua phần chia task theo giờ và theo thành viên. hãy đọc toàn bộ dự án và chạy full sprint 1 cho tôi ngay bây giờ. sau khi hoàn thành sprint thì hãy double-check với spec để kiểm tra lỗi và tạo bản nghiệm thu và tạo dev memory cho dự án để các sprint sau không phải đọc lại dự án từ đầu" | → Sprint 1 (US-00, US-01, US-11), ngày 2026-12-01
+- [x] 2026-12-03 | "S2, S3 bỏ chia việc theo thành viên/giờ (chạy full sprint trong 1 phiên Claude) → giao task đơn giản cho Gemini 3.8 (Antigravity), Claude review; thêm rule git cho 3 sprint: mỗi US một nhánh, code → test → ok thì commit + push nhánh rồi tự merge vào main" | → sửa SDD-TDD.md §8–9, AGENT_HANDOFF.md, IMPL_PLAN S2/S3, CLAUDE.md, specs owner/tasks, sdd-spec skill

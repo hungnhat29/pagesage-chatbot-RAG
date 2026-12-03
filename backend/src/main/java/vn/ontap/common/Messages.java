@@ -1,0 +1,38 @@
+package vn.ontap.common;
+
+/** Thông điệp tiếng Việt cố định — trích nguyên văn từ specs/US-01, US-11 (và DESIGN.md mục Voice & Content). */
+public final class Messages {
+    private Messages() {}
+
+    public static final String COURSE_NAME_REQUIRED = "Tên môn học không được để trống.";
+    public static final String COURSE_NAME_TOO_LONG = "Tên môn học tối đa 200 ký tự.";
+    public static final String COURSE_NOT_FOUND = "Không tìm thấy môn học.";
+
+    public static final String INVALID_FORMAT = "Tệp không phải PDF. Hãy chọn giáo trình định dạng .pdf.";
+    public static final String FILE_TOO_LARGE = "Tệp lớn hơn 100 MB. Hãy tách giáo trình hoặc nén lại.";
+    public static final String FILE_REQUIRED = "Bạn hãy chọn một tệp PDF.";
+    public static final String INVALID_ROLE = "Sprint này chỉ nhận giáo trình CHÍNH (role=MAIN).";
+    public static final String MAIN_EXISTS = "Môn này đã có giáo trình CHÍNH. Bạn có muốn thay thế không?";
+    public static final String DOCUMENT_NOT_FOUND = "Không tìm thấy tài liệu.";
+
+    public static final String JOB_NOT_FOUND = "Không tìm thấy tác vụ xử lý.";
+    public static final String JOB_NOT_FAILED = "Chỉ chạy lại được tác vụ đang lỗi.";
+    public static final String PDF_UNREADABLE =
+            "Không đọc được tệp PDF (tệp hỏng hoặc có mật khẩu). Hãy kiểm tra tệp rồi bấm Chạy lại.";
+    public static final String NO_BOOKMARK_WARNING =
+            "Giáo trình không có mục lục (bookmark). Hệ thống chia theo trang, mỗi phần 10 trang.";
+    public static final String RESTARTED = "Máy chủ khởi động lại khi đang xử lý. Hãy bấm Chạy lại.";
+    public static final String EMBEDDING_QUOTA = "Hết hạn mức Gemini khi tạo chỉ mục. Bạn chờ một lúc rồi bấm Chạy lại.";
+    public static final String INGEST_FAILED = "Có lỗi khi xử lý giáo trình. Bạn bấm Chạy lại; nếu vẫn lỗi, báo nhóm phát triển.";
+
+    public static final String EMPTY_QUESTION = "Bạn hãy nhập câu hỏi.";
+    public static final String QUESTION_TOO_LONG = "Câu hỏi dài quá 1000 ký tự. Bạn rút gọn giúp mình nhé.";
+    public static final String NO_DOCUMENT =
+            "Môn này chưa có giáo trình đã xử lý xong. Hãy tải giáo trình trước khi hỏi.";
+    public static final String NOT_FOUND_IN_DOCS =
+            "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.";
+    public static final String QUOTA_EXCEEDED = "Hôm nay đã dùng hết lượt hỏi. Bạn quay lại sau nhé.";
+    public static final String AI_NOT_CONFIGURED = "Chưa cấu hình khóa Gemini trên máy chủ.";
+    public static final String AI_ERROR = "Có lỗi khi tạo câu trả lời. Bạn thử lại sau ít phút.";
+    public static final String CHUNK_NOT_FOUND = "Không tìm thấy đoạn trích.";
+}

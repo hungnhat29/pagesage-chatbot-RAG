@@ -1,0 +1,66 @@
+import type { ChunkView, Course, Job, QaResult, Toc, UploadResult } from "./types";
+
+export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
+
+/** Lỗi từ backend dạng {code, message}; message là tiếng Việt theo spec, hiển thị thẳng cho người dùng. */
+export class ApiError extends Error {
+  constructor(public status: number, public code: string, message: string) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, init);
+  } catch {
+    throw new ApiError(0, "NETWORK", GENERIC_ERROR);
+  }
+  if (!res.ok) {
+    let code = `HTTP_${res.status}`;
+    let message = GENERIC_ERROR;
+    try {
+      const body = (await res.json()) as { code?: string; message?: string };
+      if (body?.code) code = body.code;
+      if (body?.message) message = body.message;
+    } catch {
+      // thân lỗi không phải JSON → giữ thông điệp chung
+    }
+    throw new ApiError(res.status, code, message);
+  }
+  return (await res.json()) as T;
+}
+
+/** Thông điệp khi TẢI dữ liệu trang thất bại (S-01-X): lỗi máy chủ/mạng → câu chung; 4xx → thông điệp của backend. */
+export function loadErrorMessage(e: unknown): string {
+  if (e instanceof ApiError && e.status >= 400 && e.status < 500) return e.message;
+  return GENERIC_ERROR;
+}
+
+const jsonInit =(method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+export const api = {
+  listCourses: () => request<Course[]>("/api/courses"),
+  createCourse: (name: string) => request<Course>("/api/courses", jsonInit("POST", { name })),
+  getCourse: (id: number) => request<Course>(`/api/courses/${id}`),
+  uploadDocument: (courseId: number, file: File, replace: boolean) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("role", "MAIN");
+    form.append("replace", String(replace));
+    return request<UploadResult>(`/api/courses/${courseId}/documents`, { method: "POST", body: form });
+  },
+  getJob: (id: number) => request<Job>(`/api/jobs/${id}`),
+  retryJob: (id: number) => request<Job>(`/api/jobs/${id}/retry`, { method: "POST" }),
+  getToc: (documentId: number) => request<Toc>(`/api/documents/${documentId}/toc`),
+  ask: (courseId: number, question: string) => request<QaResult>(`/api/courses/${courseId}/qa`, jsonInit("POST", { question })),
+  getChunk: (id: number) => request<ChunkView>(`/api/chunks/${id}`),
+};
+
+export const MAX_UPLOAD_BYTES = 104_857_600;
+export const FILE_TOO_LARGE = "Tệp lớn hơn 100 MB. Hãy tách giáo trình hoặc nén lại.";
