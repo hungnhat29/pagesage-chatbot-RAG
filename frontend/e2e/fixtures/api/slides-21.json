@@ -1,0 +1,8 @@
+{ "documentId": 21, "filename": "2A-Stacks.ppt", "role": "SECONDARY", "status": "READY",
+  "slides": [
+    { "number": 1, "title": "Stacks", "text": "", "hasImage": false },
+    { "number": 2, "title": "Stack ADT", "text": "push(e): insert e\npop(): remove top\ntop(): read top", "hasImage": false },
+    { "number": 3, "title": "Complexity", "text": "Method | Time\npush | O(1)", "hasImage": false },
+    { "number": 4, "title": "", "text": "", "hasImage": true },
+    { "number": 5, "title": "Applications", "text": "Undo in text editors\nMatching parentheses", "hasImage": false }
+  ] }
