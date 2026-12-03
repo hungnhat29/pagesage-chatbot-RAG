@@ -3,7 +3,7 @@ id: US-06
 title: Bản đồ đối chiếu slide → mục sách
 sprint: S2
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -71,6 +71,7 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 - **S-06-E (rỗng):** Chưa chạy đối chiếu → `GET` trả `status:"NONE"`, `slides:[]`; giao diện `alignment-empty` "Chưa đối chiếu bộ slide này. Bấm Chạy đối chiếu để xem mỗi slide ứng với mục nào trong sách." Môn chưa có slide → `alignment-no-slides` "Môn chưa có slide. Tải slide ở tab Tài liệu phụ trước." với link sang tab đó.
 - **S-06-L (đang tải):** Job đang chạy → `status:"RUNNING"`, giao diện `alignment-progress` (thanh tiến độ) + "Đang đối chiếu… <n>%"; nút "Chạy đối chiếu" bị vô hiệu.
 - **S-06-X (lỗi):** Giáo trình CHÍNH chưa `READY` → 409 `NO_DOCUMENT` "Môn chưa có giáo trình CHÍNH đã xử lý xong để đối chiếu."; tài liệu không phải slide → 409 `NOT_SECONDARY`; slide chưa `READY` → 409 `SLIDES_NOT_READY` "Bộ slide chưa xử lý xong."; job lỗi → `status:"FAILED"` + `error`, giao diện `alignment-error` + nút "Chạy lại".
+- **S-06-X (chế độ):** `mode` khác `hybrid`/`keyword` → 400 `INVALID_MODE` "Chế độ đối chiếu không hợp lệ.". Ở chế độ `keyword`, slide nội dung không khớp từ khóa nào → `NOT_IN_BOOK`.
 - **S-06-B (biên):** Đang có job đối chiếu chạy cho cùng bộ và chế độ → 409 `ALIGN_RUNNING` "Đang đối chiếu bộ slide này, bạn chờ chút nhé."; chạy lại sau khi xong → thay kết quả cũ. Bộ toàn slide không nội dung → `DONE`, mọi slide `content:false`.
 
 ## Đo bằng eval (không phải unit test)
@@ -85,3 +86,4 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-03 | Cách tính tất định (RRF, ngưỡng, nhãn lúc đọc), scenario đầy đủ; R-06-3 chuyển sang eval | Chủ dự án (ủy quyền) |
+| 3 | 2026-12-03 | Thêm INVALID_MODE; keyword không khớp → NOT_IN_BOOK; job đối chiếu không đổi trạng thái tài liệu slide | Chủ dự án (ủy quyền) |
