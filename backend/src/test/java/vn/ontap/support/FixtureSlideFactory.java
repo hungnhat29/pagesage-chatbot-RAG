@@ -136,6 +136,45 @@ public final class FixtureSlideFactory {
         return Arrays.copyOf(full, 200);
     }
 
+    /**
+     * .pptx 2 slide mô phỏng slide thật của giảng viên: mỗi slide có chân trang "Data Structures and Algorithms in Java"
+     * và ô số trang; slide 2 không có ô tiêu đề (chỉ có hộp chữ) — S-02-3.
+     */
+    public static byte[] pptxWithFooter() {
+        try (XMLSlideShow ppt = new XMLSlideShow(); var out = new ByteArrayOutputStream()) {
+            var master = ppt.getSlideMasters().get(0);
+            XSLFSlide s1 = ppt.createSlide(master.getLayout(SlideLayout.TITLE_AND_CONTENT));
+            s1.getPlaceholder(0).setText("What is a stack?");
+            XSLFTextShape body = s1.getPlaceholder(1);
+            body.clearText();
+            body.addNewTextParagraph().addNewTextRun().setText("A stack is a LIFO structure");
+            footer(s1, "1");
+            XSLFSlide s2 = ppt.createSlide(master.getLayout(SlideLayout.BLANK));
+            var star = s2.createTextBox(); // trường số trang kiểu cũ không gắn placeholder, hiện thành "*"
+            star.setAnchor(new Rectangle(600, 10, 40, 20));
+            star.setText("*");
+            var box = s2.createTextBox();
+            box.setAnchor(new Rectangle(50, 50, 500, 200));
+            box.clearText();
+            box.addNewTextParagraph().addNewTextRun().setText("Tree Terminology");
+            box.addNewTextParagraph().addNewTextRun().setText("Root, parent, child");
+            footer(s2, "2");
+            ppt.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void footer(XSLFSlide slide, String number) {
+        var f = slide.createTextBox();
+        f.setPlaceholder(org.apache.poi.sl.usermodel.Placeholder.FOOTER);
+        f.setText("Data Structures and Algorithms in Java");
+        var n = slide.createTextBox();
+        n.setPlaceholder(org.apache.poi.sl.usermodel.Placeholder.SLIDE_NUMBER);
+        n.setText(number);
+    }
+
     /** .pptx hợp lệ nhưng không có slide nào (S-02-B). */
     public static byte[] emptyPptx() {
         try (XMLSlideShow ppt = new XMLSlideShow(); var out = new ByteArrayOutputStream()) {

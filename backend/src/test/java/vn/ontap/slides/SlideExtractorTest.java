@@ -51,6 +51,17 @@ class SlideExtractorTest {
     }
 
     @Test
+    @DisplayName("S-02-3: bỏ chân trang/số trang lặp trên mọi slide; slide không có ô tiêu đề lấy dòng đầu làm tiêu đề")
+    void footerAndMissingTitle() throws Exception {
+        List<SlideText> slides = extractor.extract(write("real-like.pptx", FixtureSlideFactory.pptxWithFooter()));
+        assertThat(slides.get(0).title()).isEqualTo("What is a stack?");
+        assertThat(slides.get(0).text()).isEqualTo("A stack is a LIFO structure");
+        assertThat(slides.get(1).title()).isEqualTo("Tree Terminology");
+        assertThat(slides.get(1).text()).isEqualTo("Root, parent, child");
+        assertThat(slides).allSatisfy(s -> assertThat(s.fullText()).doesNotContain("Data Structures and Algorithms in Java"));
+    }
+
+    @Test
     @DisplayName("S-02-2: .ppt 4 slide (HSLF) → đúng số slide, tiêu đề và các dòng")
     void pptLegacy() throws Exception {
         List<SlideText> slides = extractor.extract(write("sample-stacks.ppt", FixtureSlideFactory.ppt()));

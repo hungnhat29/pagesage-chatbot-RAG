@@ -3,7 +3,7 @@ id: US-02
 title: Tải slide làm nguồn phụ và nhập danh sách đọc
 sprint: S2
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -39,6 +39,7 @@ Là sinh viên, tôi muốn tải slide của giảng viên (.ppt, .pptx, .pdf) 
 - **Given** slide 2 của `sample-stacks.pptx` có tiêu đề "Stack ADT" và 3 dòng "push(e): insert e", "pop(): remove top", "top(): read top"; slide 3 có bảng 2×2 "Method | Time", "push | O(1)"; slide 4 chỉ có hình
 - **When** `GET /api/documents/{id}/slides`
 - **Then** slide 2 `{number:2, title:"Stack ADT", text}` với `text` chứa đủ 3 dòng theo đúng thứ tự, mỗi dòng một dòng; slide 3 `text` chứa "Method", "Time", "push", "O(1)"; slide 4 `{hasImage:true, text:""}`.
+- **And** (slide thật của giảng viên) chữ chân trang, số trang, ngày lặp trên mọi slide và dòng chỉ có ký hiệu (vd "*") bị bỏ; slide không có ô tiêu đề lấy dòng chữ đầu làm `title` (fixture `pptxWithFooter`: "Tree Terminology" / "Root, parent, child").
 
 ### S-02-4 (R-02-3) — Sai định dạng bị chặn ngay khi tải
 - **Given** tệp `notes.docx`
@@ -77,3 +78,4 @@ Là sinh viên, tôi muốn tải slide của giảng viên (.ppt, .pptx, .pdf) 
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-03 | Scenario đầy đủ, hợp đồng API, thông điệp lỗi | Chủ dự án (ủy quyền) |
+| 3 | 2026-12-03 | S-02-3: bỏ chân trang/số trang, lấy dòng đầu làm tiêu đề khi thiếu ô tiêu đề (phát hiện trên 4 bộ slide thật) | Chủ dự án (ủy quyền) |

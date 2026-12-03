@@ -22,11 +22,10 @@ GET /api/courses/{id}/reading-list:
 ```
 Thông điệp tiếng Việt ở `common/Messages` (nguyên văn spec).
 
-## Dữ liệu — `V2__slides_alignment.sql`
+## Dữ liệu — `V2__slides_reading_list.sql` (bảng đối chiếu của US-06 để ở migration riêng)
 - `slide_unit(id, document_id FK cascade, number int, title text, text text, has_image bool, unique(document_id, number))`
 - `chunk.section_id` cho phép NULL; thêm `chunk.slide_id FK slide_unit cascade`; check `(section_id is not null) <> (slide_id is not null)`.
 - `reading_list(course_id PK FK cascade, text varchar(500), items jsonb, updated_at)`
-- (US-06 dùng chung migration) `alignment`.
 - `job.type`: `INGEST` (CHÍNH), `INGEST_SLIDES`, `ALIGN`, `ALIGN_KEYWORD`.
 
 ## Backend
@@ -34,6 +33,7 @@ Thông điệp tiếng Việt ở `common/Messages` (nguyên văn spec).
 - `slides/SlideExtractor` (POI `poi-scratchpad` HSLF + `poi-ooxml` XSLF, PDFBox): trả `List<SlideText(number, title, text, hasImage)>`; ném `SlideEncryptedException`, `SlideUnreadableException`.
   - Chữ: duyệt shape theo thứ tự: placeholder tiêu đề → `title`; các `TextShape` khác → từng đoạn (paragraph) một dòng; `TableShape` → mỗi hàng "ô | ô"; `GroupShape` đệ quy; `PictureShape` → `hasImage`.
   - PDF: mỗi trang một slide; dòng đầu không rỗng là `title`.
+- `ingest/Embedder`: embedding có giới hạn hạn mức dùng chung cho giáo trình và slide.
 - `slides/SlideIngestPipeline`: 0–40% đọc, lưu `slide_unit`; 40–100% embedding mỗi slide có chữ thành 1 chunk (`kind='SLIDE'`, `page`=`pdf_page`=số slide, `slide_id`), dùng chung `EmbeddingRateLimiter`. `document.page_count` = số slide.
 - `JobService.submit`: rẽ nhánh theo `job.type`.
 - `course/ReadingListService` + `ReadingList.parse(text)` (thuần, test unit) + `ReadingList.contains(sectionNumber)` so tiền tố theo từng thành phần số (S-02-7).
