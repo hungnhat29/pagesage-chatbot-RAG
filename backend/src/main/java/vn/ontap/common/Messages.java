@@ -11,7 +11,7 @@ public final class Messages {
     public static final String INVALID_FORMAT = "Tệp không phải PDF. Hãy chọn giáo trình định dạng .pdf.";
     public static final String FILE_TOO_LARGE = "Tệp lớn hơn 100 MB. Hãy tách giáo trình hoặc nén lại.";
     public static final String FILE_REQUIRED = "Bạn hãy chọn một tệp PDF.";
-    public static final String INVALID_ROLE = "Sprint này chỉ nhận giáo trình CHÍNH (role=MAIN).";
+    public static final String INVALID_ROLE = "Vai trò tài liệu phải là MAIN hoặc SECONDARY.";
     public static final String MAIN_EXISTS = "Môn này đã có giáo trình CHÍNH. Bạn có muốn thay thế không?";
     public static final String DOCUMENT_NOT_FOUND = "Không tìm thấy tài liệu.";
 
@@ -35,4 +35,11 @@ public final class Messages {
     public static final String AI_NOT_CONFIGURED = "Chưa cấu hình khóa Gemini trên máy chủ.";
     public static final String AI_ERROR = "Có lỗi khi tạo câu trả lời. Bạn thử lại sau ít phút.";
     public static final String CHUNK_NOT_FOUND = "Không tìm thấy đoạn trích.";
+    // US-02: slide nguồn PHỤ + danh sách đọc
+    public static final String INVALID_SLIDE_FORMAT = "Tệp không phải slide hỗ trợ. Hãy chọn tệp .ppt, .pptx hoặc .pdf.";
+    public static final String SLIDE_UNREADABLE = "Không đọc được tệp slide (tệp có thể bị hỏng). Hãy xuất lại tệp rồi tải lên.";
+    public static final String SLIDE_ENCRYPTED = "Tệp slide có mật khẩu. Hãy gỡ mật khẩu rồi tải lại.";
+    public static final String SLIDE_EMPTY = "Tệp slide không có trang nào.";
+    public static final String NOT_SECONDARY = "Tài liệu này không phải slide.";
+    public static final String READING_LIST_INVALID = "Danh sách đọc chưa đúng định dạng. Ví dụ: 6.1; 3.1–3.4";
 }
