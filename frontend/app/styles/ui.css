@@ -3,6 +3,10 @@
  * Chỉ dùng biến token trong tokens.css. Không thêm màu, font, bóng, easing ngoài token.
  */
 
+/* Lớp components: utility Tailwind (p-*, text-left…) đặt trên thẻ vẫn thắng lớp thành phần. */
+@layer components {
+
+
 /* ---------- Chữ ---------- */
 .t-display { font-family: var(--font-display); font-size: var(--text-display-mobile); font-weight: 800; line-height: var(--leading-display-mobile); letter-spacing: var(--tracking-display); color: var(--color-ink); }
 @media (min-width: 768px) { .t-display { font-size: var(--text-display); line-height: var(--leading-display); } }
@@ -154,4 +158,5 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
 }
