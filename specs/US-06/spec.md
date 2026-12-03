@@ -3,7 +3,7 @@ id: US-06
 title: Bản đồ đối chiếu slide → mục sách
 sprint: S2
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -26,7 +26,7 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 
 ## Cách tính (tất định, test được bằng mô hình giả)
 1. Truy vấn của slide = `title + text` của slide; vector truy vấn = embedding đã lưu của chunk slide (US-02), không gọi thêm Gemini.
-2. Hai danh sách ứng viên trên các đoạn của giáo trình CHÍNH: **vector** (top-20 theo cosine) và **từ khóa** (top-20 theo `ts_rank_cd`, truy vấn OR các từ gốc tiếng Anh của slide).
+2. Hai danh sách ứng viên trên các đoạn của giáo trình CHÍNH: **vector** (top-20 theo cosine) và **từ khóa** (top-20 theo `ts_rank_cd` **chia cho độ dài đoạn** (cờ chuẩn hóa 2), truy vấn OR các từ gốc tiếng Anh của slide).
 3. **RRF:** điểm đoạn = Σ 1/(60 + hạng) trên hai danh sách. Điểm mục = điểm lớn nhất trong các đoạn của mục đó. Mục thuộc danh sách đọc được cộng `app.align.reading-list-boost` (mặc định 0,005).
 4. Top-3 mục khác nhau theo điểm giảm dần (bằng điểm → số mục nhỏ hơn đứng trước).
 5. **Không có trong sách:** cosine lớn nhất giữa slide và mọi đoạn CHÍNH < `app.align.not-in-book-similarity` (mặc định 0,60; hiệu chỉnh chỉ trên 35 slide Stacks/List).
@@ -86,4 +86,5 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-03 | Cách tính tất định (RRF, ngưỡng, nhãn lúc đọc), scenario đầy đủ; R-06-3 chuyển sang eval | Chủ dự án (ủy quyền) |
+| 4 | 2026-12-03 | Điểm từ khóa chia theo độ dài đoạn: không chuẩn hóa thì đoạn nối dài lặp "stack/keeps" (6.1.5) lấn đoạn 6.1 khớp gần trọn câu (S-06-2 đỏ) | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-03 | Thêm INVALID_MODE; keyword không khớp → NOT_IN_BOOK; job đối chiếu không đổi trạng thái tài liệu slide | Chủ dự án (ủy quyền) |
