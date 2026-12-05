@@ -133,13 +133,15 @@ export default function QaPage() {
               result.citations.map((c) => (
                 <div key={c.chunkId} data-testid="source-row" className="source-row">
                   <span className="flex items-center gap-sm">
-                    <span className={`pill-tag ${c.role === "MAIN" ? "badge-main" : "badge-secondary"}`}>
+                    <span data-testid="source-role" className={`pill-tag ${c.role === "MAIN" ? "badge-main" : "badge-secondary"}`}>
                       {c.role === "MAIN" ? "CHÍNH" : "PHỤ"}
                     </span>
-                    <strong className="text-ink">{c.section} · tr. {c.page}</strong>
+                    <strong className="text-ink">
+                      {c.section} · {c.role === "MAIN" ? `tr. ${c.page}` : `slide ${c.page}`}
+                    </strong>
                   </span>
                   <button type="button" className="btn btn-link btn-sm self-start px-0" onClick={() => openChunk(c.chunkId)}>
-                    Mở đoạn gốc
+                    {c.role === "MAIN" ? "Mở đoạn gốc" : "Mở slide"}
                   </button>
                 </div>
               ))
