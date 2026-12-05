@@ -72,7 +72,7 @@ class TrustedQaContractTest extends IntegrationTest {
         ask("Ngăn xếp hoạt động thế nào?").andExpect(status().isOk());
 
         String rewritePrompt = FakeChatModel.systemText(fakeRewrite.lastRequest()) + FakeChatModel.userText(fakeRewrite.lastRequest());
-        assertThat(rewritePrompt).contains("prompt: qa-rewrite v1").contains("Ngăn xếp hoạt động thế nào?");
+        assertThat(rewritePrompt).contains("prompt: qa-rewrite v2").contains("Ngăn xếp hoạt động thế nào?");
         String answerUser = FakeChatModel.userText(fakeChat.lastRequest());
         List<CtxLine> ctx = context(answerUser);
         assertThat(ctx.get(0).id()).isEqualTo(chunk61);

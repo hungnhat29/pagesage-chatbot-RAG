@@ -3,7 +3,7 @@ id: US-12
 title: Câu trả lời tin được: ưu tiên sách, biết từ chối (gồm R-11-2)
 sprint: S2
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03/06) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -27,10 +27,11 @@ Là sinh viên, tôi muốn câu trả lời dựa trên giáo trình trước, 
 
 ## Cách xử lý (tất định, test được bằng mô hình giả)
 1. Kiểm đầu vào như US-11 (rỗng, > 1000 ký tự, môn, giáo trình READY, 0 đoạn).
-2. **Viết lại:** AiService `QueryRewriter` (prompt `prompts/qa-rewrite.md`, có dòng phiên bản) trả một câu truy vấn tiếng Anh ≤ 40 từ. Dùng bean `rewriteChatModel` (= mô hình dự phòng nếu có, ngược lại mô hình chính). Lỗi bất kỳ hoặc chuỗi rỗng → dùng nguyên câu hỏi gốc (không làm hỏng câu hỏi).
+2. **Viết lại:** AiService `QueryRewriter` (prompt `prompts/qa-rewrite.md` v2 — không thêm từ ngoài câu hỏi, không nhắc tên sách) trả một câu truy vấn tiếng Anh ≤ 40 từ. Dùng bean `rewriteChatModel` (= mô hình dự phòng nếu có, ngược lại mô hình chính). Lỗi bất kỳ hoặc chuỗi rỗng → dùng nguyên câu hỏi gốc (không làm hỏng câu hỏi).
 3. **Tìm kết hợp trên CHÍNH:** vector (embedding câu truy vấn, top-20) + từ khóa (OR từ gốc tiếng Anh, top-20, chuẩn hóa độ dài) → RRF k=60 theo đoạn → **5 đoạn CHÍNH**.
 4. **PHỤ:** cùng cách trên các bộ slide READY của môn → tối đa **2 đoạn PHỤ**, đặt sau 5 đoạn CHÍNH.
-5. **Từ chối tầng 1 (không gọi mô hình trả lời):** độ tương đồng lớn nhất với đoạn CHÍNH < `app.qa.min-similarity` **và** không đoạn CHÍNH nào khớp từ khóa → `answer` = `NOT_FOUND_IN_DOCS`, `citations: []`.
+5. **Từ chối tầng 1 (không gọi mô hình trả lời):** độ tương đồng lớn nhất giữa câu truy vấn và đoạn CHÍNH < `app.qa.min-similarity` (0,60 với gemini-embedding-001) → `answer` = `NOT_FOUND_IN_DOCS`, `citations: []`.
+   > Hiệu chỉnh 2026-12-06 trên 10 câu thử riêng (`eval/manual/qa-calib-10.csv`): câu có trong sách 0,726–0,774; câu ngoài môn kỹ thuật 0,504–0,519. Điều kiện cũ "và không khớp từ khóa" bỏ vì truy vấn OR gần như luôn khớp từ chung (tầng 1 không bao giờ chạy).
 6. **Ngữ cảnh:** `[#id] [CHÍNH] (6.1, tr. 226) …` và `[#id] [PHỤ] (2A-Stacks, slide 5) …`. Prompt `qa-system` v2: theo CHÍNH khi lệch; nếu PHỤ nói khác thì thêm câu "Slide nói khác: …" có trích dẫn PHỤ; không thấy thì trả `chunkIds` rỗng và câu "Mình không thấy…".
 7. **Hậu kiểm (R-12-2):** bỏ ID ngoài các đoạn đã gửi; tách câu theo dấu `.` `!` `?` hoặc xuống dòng — câu có dấu `[#…]` mà không dấu nào hợp lệ bị bỏ cả câu; câu không có dấu nào giữ nguyên (câu dẫn, kết luận). Dấu hợp lệ thay bằng nhãn từ DB.
 8. **Từ chối tầng 2:** mô hình trả `chunkIds` rỗng và câu trả lời bắt đầu "Mình không thấy" → chuẩn hóa thành `NOT_FOUND_IN_DOCS`, `citations: []`.
@@ -58,7 +59,7 @@ Là sinh viên, tôi muốn câu trả lời dựa trên giáo trình trước, 
 - **Then** ngữ cảnh có 5 đoạn `[CHÍNH]` rồi 1–2 đoạn `[PHỤ] (2A-Stacks, slide <n>)`; prompt hệ thống `qa-system v2` có quy tắc "Slide nói khác"; `citations` có phần tử `{role:"SECONDARY", section:"2A-Stacks", page:<n>, label:"[2A-Stacks, slide <n>]"}`; `GET /api/chunks/{id}` của đoạn slide trả `{section:"2A-Stacks", sectionTitle:<tiêu đề slide>, page:<n>, role:"SECONDARY"}`.
 
 ### S-12-5 (R-12-1) — Từ chối tầng 1: không gọi mô hình trả lời
-- **Given** môn A; câu "Kubernetes horizontal pod autoscaler" (FakeEmbedding: cosine ~0, không khớp từ khóa)
+- **Given** môn A; câu "Kubernetes horizontal pod autoscaler" (FakeEmbedding: cosine ~0 < ngưỡng test 0,05)
 - **When** hỏi
 - **Then** 200 `answer` = "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.", `citations: []`; mô hình trả lời không được gọi.
 
@@ -90,4 +91,5 @@ Là sinh viên, tôi muốn câu trả lời dựa trên giáo trình trước, 
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
+| 3 | 2026-12-06 | Hiệu chỉnh thật: tầng 1 chỉ theo ngưỡng 0,60; prompt viết lại v2 (bản v1 tự chèn tên sách vào câu ngoài môn → độ tương đồng giả 0,66–0,72) | Chủ dự án (ủy quyền) |
 | 2 | 2026-12-06 | Scenario đầy đủ, gộp R-11-2, từ chối 2 tầng, hậu kiểm theo câu, trích dẫn PHỤ | Chủ dự án (ủy quyền) |
