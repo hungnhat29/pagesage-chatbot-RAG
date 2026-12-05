@@ -1,0 +1,61 @@
+slide_id,deck,slide_number,slide_title,gold_section,gold_section_title,gold_printed_page,in_kappa_subset,alt_sections,split,notes
+AL-01,2A-Stacks.ppt,3,What is a stack?,6.1,6.1 Stacks,226,false,6.1.1,dev,"Định nghĩa stack, LIFO"
+AL-02,2A-Stacks.ppt,4,Operations on a stack,6.1.1,6.1.1 The Stack Abstract Data Type,227,false,,dev,Các phép push/pop/top/isEmpty
+AL-03,2A-Stacks.ppt,5,Stack Exceptions,6.1.1,6.1.1 The Stack Abstract Data Type,227,false,,dev,Sách: pop() trên stack rỗng trả null (bàn ở 6.1.1)
+AL-04,2A-Stacks.ppt,6,Applications of Stacks,6.1,6.1 Stacks,226,false,6.1.5,dev,"Ứng dụng: lồng ngoặc, biểu thức, lời gọi hàm"
+AL-05,2A-Stacks.ppt,7,Stack in computer memory,15.1.1,15.1.1 Stacks in the Java Virtual Machine,688,false,,dev,Activation record / stack frame — R-06-4: NGOÀI danh sách đọc 6.1; 3.1–3.4
+AL-06,2A-Stacks.ppt,8,Array-based Stack - 1,6.1.2,6.1.2 A Simple Array-Based Stack Implementation,230,false,,dev,
+AL-07,2A-Stacks.ppt,9,Array-based Stack - 2,6.1.2,6.1.2 A Simple Array-Based Stack Implementation,230,false,,dev,Mảng đầy → ngoại lệ
+AL-08,2A-Stacks.ppt,10,Array implementation of a stack,6.1.2,6.1.2 A Simple Array-Based Stack Implementation,230,false,,dev,Mã ArrayStack
+AL-09,2A-Stacks.ppt,11,Linked implementation of a stack,6.1.3,6.1.3 Implementing a Stack with a Singly Linked List,233,false,,dev,Mã LinkedStack
+AL-10,2A-Stacks.ppt,12,Implementing a stack using ArrayList & LinkedList classes in Java,6.1.3,6.1.3 Implementing a Stack with a Singly Linked List,233,false,6.1.2,dev,Sách không có stack dựa trên ArrayList; gần nhất là adapter 6.1.3
+AL-11,2A-Stacks.ppt,13,Convert decimal integer number to binary number using a stack,NOT_IN_BOOK,Không có trong sách,,false,,dev,R-06-4: không có trong sách
+AL-12,2A-Stacks.ppt,14,Validate expression using stack - 1,6.1.5,6.1.5 Matching Parentheses and HTML Tags,235,false,,dev,
+AL-13,2A-Stacks.ppt,15,Validate expression using stack - 2,6.1.5,6.1.5 Matching Parentheses and HTML Tags,235,false,,dev,Thuật toán so khớp dấu ngoặc
+AL-14,2A-Stacks.ppt,16,Matching Parentheses and HTML Tags,6.1.5,6.1.5 Matching Parentheses and HTML Tags,235,false,,dev,
+AL-15,2A-Stacks.ppt,17,Stack class in Java,6.1.1,6.1.1 The Stack Abstract Data Type,227,false,,dev,java.util.Stack so với ADT (Bảng 6.1)
+AL-16,2A-Stacks.ppt,18,Summary,6.1,6.1 Stacks,226,false,6.1.1,dev,
+AL-17,1-ListDataStructures.ppt,3,List Data Structures,7.1,7.1 The List ADT,258,false,3.2,dev,"Danh sách tuần tự, thêm/xóa ở mọi vị trí"
+AL-18,1-ListDataStructures.ppt,4,Drawbacks of Arrays,3.2,3.2 Singly Linked Lists,122,false,3.1,dev,Nhược điểm mảng — mở đầu 3.2
+AL-19,1-ListDataStructures.ppt,5,Self-Referential Structures,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,Lớp Node tự tham chiếu
+AL-20,1-ListDataStructures.ppt,6,Linked Lists,3.2,3.2 Singly Linked Lists,122,false,,dev,
+AL-21,1-ListDataStructures.ppt,7,Singly Linked Lists,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,
+AL-22,1-ListDataStructures.ppt,8,Singly Linked List Implementation,3.2.1,3.2.1 Implementing a Singly Linked List Class,126,false,3.2,dev,Mã
+AL-23,1-ListDataStructures.ppt,9,Singly Linked Lists - 1,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,Chèn ở đầu
+AL-24,1-ListDataStructures.ppt,10,Singly Linked Lists - 2,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,Chèn ở cuối
+AL-25,1-ListDataStructures.ppt,11,Singly Linked Lists - 3,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,Xóa ở đầu
+AL-26,1-ListDataStructures.ppt,12,Singly Linked List - 4,3.2,3.2 Singly Linked Lists,122,false,3.2.1,dev,Xóa ở cuối
+AL-27,1-ListDataStructures.ppt,13,Circular Lists - 1,3.3,3.3 Circularly Linked Lists,128,false,3.3.2,dev,
+AL-28,1-ListDataStructures.ppt,14,Circular Lists - 2,3.3.2,3.3.2 Designing and Implementing a Circularly Linked List,129,false,3.3,dev,Chèn nút vào danh sách vòng
+AL-29,1-ListDataStructures.ppt,15,Circular List application,3.3.1,3.3.1 Round-Robin Scheduling,128,false,,dev,Round-Robin
+AL-30,1-ListDataStructures.ppt,16,Doubly Linked Lists - 1,3.4,3.4 Doubly Linked Lists,132,false,3.4.1,dev,
+AL-31,1-ListDataStructures.ppt,17,Doubly Linked Lists - 2,3.4,3.4 Doubly Linked Lists,132,false,3.4.1,dev,Thêm ở cuối
+AL-32,1-ListDataStructures.ppt,18,Doubly Linked Lists -3,3.4,3.4 Doubly Linked Lists,132,false,3.4.1,dev,Xóa ở cuối
+AL-33,1-ListDataStructures.ppt,19,Lists in java.util - LinkedList class,7.5,7.5 The Java Collections Framework,288,false,3.4,dev,java.util.LinkedList
+AL-34,1-ListDataStructures.ppt,20,Lists in java.util - LinkedList class example,7.5,7.5 The Java Collections Framework,288,false,3.4,dev,Mã ví dụ LinkedList
+AL-35,1-ListDataStructures.ppt,21,Lists in java.util - ArrayList class,7.2,7.2 Array Lists,260,false,7.5,dev,java.util.ArrayList
+AL-36,2B-Queues.ppt,3,What is a queue?,6.2.1,6.2.1 The Queue Abstract Data Type,239,true,,test,Định nghĩa hàng đợi FIFO
+AL-37,2B-Queues.ppt,4,Operations on a queue,6.2.1,6.2.1 The Queue Abstract Data Type,239,true,,test,Các thao tác enqueue/dequeue/front/isEmpty
+AL-38,2B-Queues.ppt,6,Applications of Queues,6.2,6.2 Queues,238,true,,test,Ứng dụng trực tiếp và gián tiếp của hàng đợi
+AL-39,2B-Queues.ppt,7,Application: Round Robin Schedulers,3.3.1,3.3.1 Round-Robin Scheduling,128,true,,test,Lập lịch Round-Robin dùng hàng đợi/danh sách vòng
+AL-40,2B-Queues.ppt,8,Array-based Queue - 1,6.2.2,6.2.2 Array-Based Queue Implementation,241,true,,test,Cài đặt hàng đợi bằng mảng vòng
+AL-41,2B-Queues.ppt,12,Linked list implementation of a queue,6.2.3,6.2.3 Implementing a Queue with a Singly Linked List,245,false,,test,Cài đặt hàng đợi bằng danh sách liên kết đơn
+AL-42,2B-Queues.ppt,13,A Circular Queue,6.2.4,6.2.4 A Circular Queue,246,false,,test,Giao diện CircularQueue với phương thức rotate()
+AL-43,2B-Queues.ppt,15,Double-Ended Queues (Deque) - 1,6.3.1,6.3.1 The Deque Abstract Data Type,248,true,,test,Giới thiệu hàng đợi hai đầu Deque
+AL-44,4A-Trees1.ppt,3,What is a Tree?,8.1.1,8.1.1 Tree Definitions and Properties,309,true,,test,Định nghĩa cây phân cấp và ứng dụng
+AL-45,4A-Trees1.ppt,4,Tree Terminology - 1,8.1.1,8.1.1 Tree Definitions and Properties,309,true,,test,Thuật ngữ root/internal/external/ancestors/height
+AL-46,4A-Trees1.ppt,8,Pre-order Traversal of a tree,8.4.1,8.4.1 Preorder and Postorder Traversals of General Trees,334,true,,test,Duyệt tiền thứ tự trên cây tổng quát
+AL-47,4A-Trees1.ppt,10,Breadth-first Traversal of a tree,8.4.2,8.4.2 Breadth-First Tree Traversal,336,true,,test,Duyệt theo chiều rộng trên cây
+AL-48,4A-Trees1.ppt,11,Binary Trees,8.2,8.2 Binary Trees,317,false,,test,Định nghĩa cây nhị phân tối đa 2 con
+AL-49,4A-Trees1.ppt,13,Binary Tree example - Expression Tree,8.2,8.2 Binary Trees,317,false,,test,Ví dụ cây biểu thức số học
+AL-50,4A-Trees1.ppt,15,Depth-First Traversals,8.4.3,8.4.3 Inorder Traversal of a Binary Tree,337,true,,test,Duyệt sâu NLR/LNR/LRN trên cây nhị phân
+AL-51,4A-Trees1.ppt,18,Implementing Binary Trees - 1,8.3.2,8.3.2 Array-Based Representation of a Binary Tree,331,false,,test,Cài đặt cây nhị phân bằng mảng vs liên kết
+AL-52,4A-Trees1.ppt,22,Binary Search Trees,11.1,11.1 Binary Search Trees,460,true,,test,Định nghĩa và tính chất cây nhị phân tìm kiếm BST
+AL-53,4B-Trees2.ppt,3,Balanced Binary Tree Definitions,11.2,11.2 Balanced Search Trees,472,true,,test,Khái niệm cây cân bằng độ sâu O(log n)
+AL-54,4B-Trees2.ppt,7,Rotations on Binary Search Tree,11.2.1,11.2.1 Java Framework for Balancing Search Trees,475,false,,test,Phép xoay trái/xoay phải trên BST
+AL-55,4B-Trees2.ppt,10,AVL Trees,11.3,11.3 AVL Trees,479,true,,test,Định nghĩa cây AVL và hệ số cân bằng
+AL-56,4B-Trees2.ppt,11,Insertion algorithm in an AVL Tree,11.3.1,11.3.1 Update Operations,481,false,,test,Thuật toán chèn và xoay tái cân bằng AVL
+AL-57,4B-Trees2.ppt,13,Deletion algorithm in an AVL Tree,11.3.1,11.3.1 Update Operations,481,false,,test,Thuật toán xóa và xoay tái cân bằng AVL
+AL-58,4B-Trees2.ppt,15,Heaps - 1,9.3.1,9.3.1 The Heap Data Structure,370,true,,test,Định nghĩa cấu trúc Heap (max/min heap)
+AL-59,4B-Trees2.ppt,16,Heaps - 2,9.3.2,9.3.2 Implementing a Priority Queue with a Heap,372,false,,test,Biểu diễn Heap bằng mảng và công thức chỉ số
+AL-60,4B-Trees2.ppt,29,Polish Notation and Expression Trees - 1,NOT_IN_BOOK,Không có trong sách,,false,,test,Ký pháp Ba Lan tiền tố (prefix) cần Claude đối chiếu/phân xử với 8.4.5
