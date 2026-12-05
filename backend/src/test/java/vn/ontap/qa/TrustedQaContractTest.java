@@ -89,6 +89,37 @@ class TrustedQaContractTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("S-12-X: viết lại gặp hết hạn mức (429) → câu hỏi vẫn thành công bằng câu gốc, không trả QUOTA_EXCEEDED")
+    void rewriteQuotaDoesNotFailQuestion() throws Exception {
+        fakeRewrite.failWith(new dev.langchain4j.exception.RateLimitException("429 RESOURCE_EXHAUSTED"));
+        fakeChat.respondWith(req -> "{\"answer\":\"Ok.\",\"chunkIds\":[]}");
+        ask("Stack là gì?").andExpect(status().isOk());
+        assertThat(fakeChat.calls()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("S-12-X: mô hình trả lời hết hạn mức → 429 QUOTA_EXCEEDED, thông điệp không lộ lỗi kỹ thuật")
+    void answerQuotaFriendly() throws Exception {
+        fakeChat.failWith(new dev.langchain4j.exception.RateLimitException("429 RESOURCE_EXHAUSTED quota metric generativelanguage"));
+        fakeFallback.failWith(new dev.langchain4j.exception.RateLimitException("429"));
+        JsonNode err = body(ask("Stack là gì?").andExpect(status().isTooManyRequests()).andReturn());
+        assertThat(err.get("code").asText()).isEqualTo("QUOTA_EXCEEDED");
+        assertThat(err.get("message").asText()).isEqualTo("Hôm nay đã dùng hết lượt hỏi. Bạn quay lại sau nhé.")
+                .doesNotContain("429").doesNotContain("Exception").doesNotContain("RESOURCE_EXHAUSTED");
+    }
+
+    @Test
+    @DisplayName("S-12-E: môn không có slide → ngữ cảnh chỉ 5 đoạn CHÍNH")
+    void noSlidesOnlyMain() throws Exception {
+        long[] other = courseWithDocument("QA không slide", FixturePdfFactory.goodrichLike());
+        fakeChat.respondWith(req -> "{\"answer\":\"Ok.\",\"chunkIds\":[]}");
+        mvc.perform(post("/api/courses/{id}/qa", other[0]).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("question", "What is a stack?")))).andExpect(status().isOk());
+        assertThat(context(FakeChatModel.userText(fakeChat.lastRequest())))
+                .hasSize(5).allSatisfy(l -> assertThat(l.role()).isEqualTo("CHÍNH"));
+    }
+
+    @Test
     @DisplayName("S-12-3: câu có trích dẫn không hợp lệ bị bỏ khỏi câu trả lời (qua API)")
     void postCheckViaApi() throws Exception {
         fakeChat.respondWith(req -> {
