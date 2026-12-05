@@ -35,12 +35,15 @@ public abstract class IntegrationTest {
     @Autowired protected FakeChatModel fakeChat;
     @Autowired @org.springframework.beans.factory.annotation.Qualifier("fallbackChatModel") protected FakeChatModel fakeFallback;
     @Autowired protected FakeEmbeddingModel fakeEmbedding;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("rewriteChatModel") protected FakeChatModel fakeRewrite;
 
     @BeforeEach
     void resetFakes() {
         fakeChat.reset();
         fakeFallback.reset();
         fakeEmbedding.reset();
+        fakeRewrite.reset();
+        fakeRewrite.respondWith(req -> "");
     }
 
     protected JsonNode body(MvcResult r) throws Exception {
