@@ -10,6 +10,9 @@ app:
     requests-per-minute: 100000000
     rate-limit-retries: 3
     rate-limit-wait-ms: 10
+  qa:
+    # FakeEmbedding (túi từ) cho cosine nhỏ hơn nhiều so với embedding thật → ngưỡng test riêng (spec US-12 S-12-5)
+    min-similarity: 0.05
 logging:
   level:
     vn.ontap: INFO

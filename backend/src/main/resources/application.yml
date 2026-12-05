@@ -50,6 +50,9 @@ app:
   qa:
     top-k: 5
     max-question-chars: 1000
+    # US-12: từ chối tầng 1 khi cosine lớn nhất < ngưỡng (hiệu chỉnh 2026-12-06: trong sách ≥ 0,726, ngoài môn ≤ 0,519)
+    min-similarity: ${QA_MIN_SIMILARITY:0.60}
+    secondary-k: 2
   # US-06: đối chiếu slide → mục sách. Ngưỡng/boost hiệu chỉnh 2026-12-06 trên 35 slide dev (specs/US-06 v5).
   align:
     vector-k: 20

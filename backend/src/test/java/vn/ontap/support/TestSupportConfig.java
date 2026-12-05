@@ -27,6 +27,10 @@ public class TestSupportConfig {
     @Bean("fallbackChatModel")
     FakeChatModel fakeFallbackChatModel() { return new FakeChatModel(); }
 
+    /** Mô hình viết lại câu hỏi giả (US-12). Mặc định trả "" → hệ thống dùng câu hỏi gốc. */
+    @Bean("rewriteChatModel")
+    FakeChatModel fakeRewriteChatModel() { return new FakeChatModel(); }
+
     @Bean
     FakeEmbeddingModel fakeEmbeddingModel() { return new FakeEmbeddingModel(768); }
 }

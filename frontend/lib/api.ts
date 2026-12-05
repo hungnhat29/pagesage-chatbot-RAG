@@ -1,6 +1,8 @@
 import type { AlignmentView, ChunkView, Course, Job, QaResult, ReadingList, SlidesView, Toc, UploadResult } from "./types";
 
 export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
+/** S-12-7: thao tác (hỏi, tải tệp…) không tới được máy chủ. Tải trang lỗi vẫn hiện GENERIC_ERROR qua loadErrorMessage. */
+export const NETWORK_ERROR = "Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại.";
 
 /** Lỗi từ backend dạng {code, message}; message là tiếng Việt theo spec, hiển thị thẳng cho người dùng. */
 export class ApiError extends Error {
@@ -15,7 +17,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(path, init);
   } catch {
-    throw new ApiError(0, "NETWORK", GENERIC_ERROR);
+    throw new ApiError(0, "NETWORK", NETWORK_ERROR);
   }
   if (!res.ok) {
     let code = `HTTP_${res.status}`;

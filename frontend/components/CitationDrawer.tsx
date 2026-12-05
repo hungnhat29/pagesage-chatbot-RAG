@@ -17,7 +17,7 @@ export function CitationDrawer({ chunk, loading, error, onClose }: Props) {
   return (
     <aside
       role="dialog"
-      aria-label="Đoạn gốc trong giáo trình"
+      aria-label={chunk?.role === "SECONDARY" ? "Slide gốc" : "Đoạn gốc trong giáo trình"}
       data-testid="citation-drawer"
       className="drawer flex flex-col gap-md"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
@@ -35,7 +35,9 @@ export function CitationDrawer({ chunk, loading, error, onClose }: Props) {
               {chunk.role === "MAIN" ? "CHÍNH" : "PHỤ"}
             </span>
             <strong className="t-body text-ink">{chunk.section} {chunk.sectionTitle}</strong>
-            <span className="pill-tag tag-neutral">tr. {chunk.page}</span>
+            <span data-testid="chunk-location" className="pill-tag tag-neutral">
+              {chunk.role === "MAIN" ? `tr. ${chunk.page}` : `slide ${chunk.page}`}
+            </span>
           </div>
           <p className="t-body whitespace-pre-line text-text">{chunk.text}</p>
         </>
