@@ -61,6 +61,7 @@ def parse_thresholds(path):
                 out[m.group(1)] = float(v) if "." in v or v.isdigit() else v
             except ValueError:
                 out[m.group(1)] = v
+    out["locked_on"] = locked.group(1).strip()
     return out
 
 
