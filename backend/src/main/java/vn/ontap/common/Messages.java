@@ -41,5 +41,12 @@ public final class Messages {
     public static final String SLIDE_ENCRYPTED = "Tệp slide có mật khẩu. Hãy gỡ mật khẩu rồi tải lại.";
     public static final String SLIDE_EMPTY = "Tệp slide không có trang nào.";
     public static final String NOT_SECONDARY = "Tài liệu này không phải slide.";
+    // US-06: đối chiếu slide → mục sách
+    public static final String ALIGN_NO_DOCUMENT = "Môn chưa có giáo trình CHÍNH đã xử lý xong để đối chiếu.";
+    public static final String SLIDES_NOT_READY = "Bộ slide chưa xử lý xong.";
+    public static final String ALIGN_RUNNING = "Đang đối chiếu bộ slide này, bạn chờ chút nhé.";
+    public static final String INVALID_LABEL = "Nhãn lọc không hợp lệ.";
+    public static final String INVALID_MODE = "Chế độ đối chiếu không hợp lệ.";
+    public static final String ALIGN_FAILED = "Có lỗi khi đối chiếu. Bạn bấm Chạy lại.";
     public static final String READING_LIST_INVALID = "Danh sách đọc chưa đúng định dạng. Ví dụ: 6.1; 3.1–3.4";
 }

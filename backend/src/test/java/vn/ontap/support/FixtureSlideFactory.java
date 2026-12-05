@@ -175,6 +175,37 @@ public final class FixtureSlideFactory {
         n.setText(number);
     }
 
+    /**
+     * Bộ 5 slide để đối chiếu với {@link FixturePdfFactory#goodrichLike()} (US-06):
+     * 1 chỉ tiêu đề "Stacks" (không nội dung), 2 "What is a stack?" + {@link FixturePdfFactory#STACK_INTRO} (→ 6.1),
+     * 3 Kubernetes (→ không có trong sách), 4 chỉ có hình, 5 "Queues" + đúng chữ thân mục 6.2 của sách giả.
+     */
+    public static byte[] alignmentDeck() {
+        try (XMLSlideShow ppt = new XMLSlideShow(); var out = new ByteArrayOutputStream()) {
+            var master = ppt.getSlideMasters().get(0);
+            XSLFSlideLayout titleOnly = master.getLayout(SlideLayout.TITLE_ONLY);
+            XSLFSlideLayout titleContent = master.getLayout(SlideLayout.TITLE_AND_CONTENT);
+            titleSlide(ppt, titleOnly, "Stacks");
+            bodySlide(ppt, titleContent, "What is a stack?", FixturePdfFactory.STACK_INTRO);
+            bodySlide(ppt, titleContent, "Kubernetes", "Horizontal pod autoscaler scales replicas from cluster metrics");
+            ppt.createSlide(master.getLayout(SlideLayout.BLANK))
+                    .createPicture(ppt.addPicture(PNG, PictureData.PictureType.PNG)).setAnchor(new Rectangle(100, 100, 200, 200));
+            bodySlide(ppt, titleContent, "Queues", FixturePdfFactory.body("6.2 Queues", 60).get(0));
+            ppt.write(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void bodySlide(XMLSlideShow ppt, XSLFSlideLayout layout, String title, String text) {
+        XSLFSlide s = ppt.createSlide(layout);
+        s.getPlaceholder(0).setText(title);
+        XSLFTextShape body = s.getPlaceholder(1);
+        body.clearText();
+        body.addNewTextParagraph().addNewTextRun().setText(text);
+    }
+
     /** .pptx hợp lệ nhưng không có slide nào (S-02-B). */
     public static byte[] emptyPptx() {
         try (XMLSlideShow ppt = new XMLSlideShow(); var out = new ByteArrayOutputStream()) {
