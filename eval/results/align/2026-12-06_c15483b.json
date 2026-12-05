@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-06",
+  "commit": "c15483b",
+  "course": 5,
+  "gold": "eval\\gold\\align.csv",
+  "thresholds": {
+    "gold": "eval/gold/align.csv",
+    "n_slides": 60.0,
+    "hit_at_3_floor": 0.85,
+    "hit_at_3_target": 0.9,
+    "kappa_target": 0.6,
+    "baseline": "keyword_only",
+    "locked_on": "2026-12-06"
+  },
+  "config": {
+    "embedding": "gemini-embedding-001 (768 chiều)",
+    "align": "xem backend application.yml app.align.* (boost 0,002, ngưỡng không có trong sách 0,68, RRF k=60, top-20 mỗi nhánh)"
+  },
+  "metrics": {
+    "hybrid/all": {
+      "n": 60,
+      "hit1": 0.7166666666666667,
+      "hit3": 0.8333333333333334,
+      "mrr": 0.775,
+      "hit3_lenient": 0.9,
+      "missing": 0,
+      "nib_precision": 1.0,
+      "nib_recall": 1.0
+    },
+    "hybrid/dev": {
+      "n": 35,
+      "hit1": 0.8571428571428571,
+      "hit3": 0.8857142857142857,
+      "mrr": 0.8714285714285714,
+      "hit3_lenient": 0.9714285714285714,
+      "missing": 0,
+      "nib_precision": 1.0,
+      "nib_recall": 1.0
+    },
+    "hybrid/test": {
+      "n": 25,
+      "hit1": 0.52,
+      "hit3": 0.76,
+      "mrr": 0.64,
+      "hit3_lenient": 0.8,
+      "missing": 0,
+      "nib_precision": 1.0,
+      "nib_recall": 1.0
+    },
+    "keyword/all": {
+      "n": 60,
+      "hit1": 0.35,
+      "hit3": 0.6666666666666666,
+      "mrr": 0.49444444444444435,
+      "hit3_lenient": 0.7,
+      "missing": 0,
+      "nib_precision": null,
+      "nib_recall": 0.0
+    },
+    "keyword/dev": {
+      "n": 35,
+      "hit1": 0.5142857142857142,
+      "hit3": 0.8857142857142857,
+      "mrr": 0.6904761904761904,
+      "hit3_lenient": 0.9428571428571428,
+      "missing": 0,
+      "nib_precision": null,
+      "nib_recall": 0.0
+    },
+    "keyword/test": {
+      "n": 25,
+      "hit1": 0.12,
+      "hit3": 0.36,
+      "mrr": 0.22,
+      "hit3_lenient": 0.36,
+      "missing": 0,
+      "nib_precision": null,
+      "nib_recall": 0.0
+    }
+  },
+  "misses": [
+    {
+      "slide_id": "AL-17",
+      "deck": "1-ListDataStructures.ppt",
+      "slide": 3,
+      "title": "List Data Structures",
+      "gold": "7.1",
+      "split": "dev",
+      "predicted": [
+        "7",
+        "7.3.3",
+        "7.3.2"
+      ]
+    },
+    {
+      "slide_id": "AL-18",
+      "deck": "1-ListDataStructures.ppt",
+      "slide": 4,
+      "title": "Drawbacks of Arrays",
+      "gold": "3.2",
+      "split": "dev",
+      "predicted": [
+        "7.2.3",
+        "3.1.1",
+        "7.2"
+      ]
+    },
+    {
+      "slide_id": "AL-33",
+      "deck": "1-ListDataStructures.ppt",
+      "slide": 19,
+      "title": "Lists in java.util - LinkedList class",
+      "gold": "7.5",
+      "split": "dev",
+      "predicted": [
+        "3.4.1",
+        "7.5.2",
+        "3.2.1"
+      ]
+    },
+    {
+      "slide_id": "AL-34",
+      "deck": "1-ListDataStructures.ppt",
+      "slide": 20,
+      "title": "Lists in java.util - LinkedList class example",
+      "gold": "7.5",
+      "split": "dev",
+      "predicted": [
+        "3.2.1",
+        "7.3.3",
+        "3.4.1"
+      ]
+    },
+    {
+      "slide_id": "AL-45",
+      "deck": "4A-Trees1.ppt",
+      "slide": 4,
+      "title": "Tree Terminology - 1",
+      "gold": "8.1.1",
+      "split": "test",
+      "predicted": [
+        "8.1.3",
+        "8.2.2",
+        "8.5"
+      ]
+    },
+    {
+      "slide_id": "AL-47",
+      "deck": "4A-Trees1.ppt",
+      "slide": 10,
+      "title": "Breadth-first Traversal of a tree",
+      "gold": "8.4.2",
+      "split": "test",
+      "predicted": [
+        "8",
+        "8.4.1",
+        "8.4"
+      ]
+    },
+    {
+      "slide_id": "AL-51",
+      "deck": "4A-Trees1.ppt",
+      "slide": 18,
+      "title": "Implementing Binary Trees - 1",
+      "gold": "8.3.2",
+      "split": "test",
+      "predicted": [
+        "8.3.3",
+        "8.3.1",
+        "8"
+      ]
+    },
+    {
+      "slide_id": "AL-52",
+      "deck": "4A-Trees1.ppt",
+      "slide": 22,
+      "title": "Binary Search Trees",
+      "gold": "11.1",
+      "split": "test",
+      "predicted": [
+        "8.4.3",
+        "11.1.1",
+        "8.2"
+      ]
+    },
+    {
+      "slide_id": "AL-53",
+      "deck": "4B-Trees2.ppt",
+      "slide": 3,
+      "title": "Balanced Binary Tree Definitions",
+      "gold": "11.2",
+      "split": "test",
+      "predicted": [
+        "8.2.2",
+        "11.3",
+        "8.1.3"
+      ]
+    },
+    {
+      "slide_id": "AL-59",
+      "deck": "4B-Trees2.ppt",
+      "slide": 16,
+      "title": "Heaps - 2",
+      "gold": "9.3.2",
+      "split": "test",
+      "predicted": [
+        "8.3.2",
+        "9.3.1",
+        "9.4.2"
+      ]
+    }
+  ],
+  "kappa": null
+}
