@@ -223,6 +223,20 @@ class AlignmentContractTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("S-06-X: job đối chiếu lỗi → GET trả FAILED + lý do, slides rỗng; POST chạy lại được")
+    void failedJob() throws Exception {
+        long[] c = courseWithSlides("Môn đối chiếu lỗi");
+        jdbc.update("insert into job(document_id, type, status, progress, stage, error) values (?, 'ALIGN', 'FAILED', 40, 'Lỗi', ?)",
+                c[2], "Có lỗi khi đối chiếu. Bạn bấm Chạy lại.");
+        JsonNode res = results(c[2], null);
+        assertThat(res.get("status").asText()).isEqualTo("FAILED");
+        assertThat(res.get("error").asText()).isEqualTo("Có lỗi khi đối chiếu. Bạn bấm Chạy lại.");
+        assertThat(res.get("slides")).isEmpty();
+        runAlignment(c[2], null);
+        assertThat(results(c[2], null).get("status").asText()).isEqualTo("DONE");
+    }
+
+    @Test
     @DisplayName("S-06-B: chạy lại sau khi xong → thay kết quả cũ, không nhân đôi")
     void rerunReplaces() throws Exception {
         long[] c = courseWithSlides("Môn chạy lại");
