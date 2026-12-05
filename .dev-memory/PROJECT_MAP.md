@@ -55,3 +55,10 @@ Web ôn thi cho SV IT: giáo trình tiếng Anh (CHÍNH) + slide (PHỤ, từ S2
 - `.env` (khóa Gemini) — không commit. `.gitignore` chặn `*.pdf` trừ `backend/src/test/resources/fixtures/**`.
 - Thư mục chưa phải git repo → hook `check-spec-sync` tự bỏ qua (cần `git init` để hook có tác dụng). Quy trình Git + agent phụ: `docs/process/SDD-TDD.md` §8–9, `docs/process/AGENT_HANDOFF.md`.
 - `_to_delete/_bundle.zip` — rác của bộ khung, chưa xóa (chờ người dùng).
+
+## Bổ sung S2 (2026-12-06)
+- Backend mới: `slides/` (SlideExtractor POI+PDFBox, SlideIngestPipeline, SlidesController), `course/ReadingList*`, `ingest/Embedder` (hạn mức dùng chung), `align/` (HybridRanker, ScopeLabel, SearchRepository, AlignmentPipeline/Repository/Controller), `qa/QueryRewriter`, `qa/Rrf`. Migration V2 (slide_unit, chunk.slide_id, reading_list), V3 (alignment, alignment_slide). Job type: INGEST, INGEST_SLIDES, ALIGN, ALIGN_KEYWORD.
+- Bean AI: chatModel (@Primary), fallbackChatModel, rewriteChatModel; test có 3 FakeChatModel (fakeChat, fakeFallback, fakeRewrite).
+- Frontend mới: `/courses/[id]/slides`, `/courses/[id]/alignment`; components ReadingListForm, CourseHeader, Loader; `app/styles/ui.css` (@layer components) thay paper.css.
+- Eval: `eval/scripts/eval_align.py` (+ test), `eval/scripts/qa_live.py`; gold `eval/gold/align.csv` (60, dev/test), `qa.csv` (50); kết quả `eval/results/align/`, `eval/results/qa-s2/`.
+- Cấu hình hiệu chỉnh: `app.align.reading-list-boost=0.002`, `not-in-book-similarity=0.68`; `app.qa.min-similarity=0.60` (test 0.05).
