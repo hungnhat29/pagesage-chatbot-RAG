@@ -1,4 +1,4 @@
-import type { ChunkView, Course, Job, QaResult, ReadingList, SlidesView, Toc, UploadResult } from "./types";
+import type { AlignmentView, ChunkView, Course, Job, QaResult, ReadingList, SlidesView, Toc, UploadResult } from "./types";
 
 export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
 
@@ -65,6 +65,9 @@ export const api = {
   getReadingList: (courseId: number) => request<ReadingList>(`/api/courses/${courseId}/reading-list`),
   saveReadingList: (courseId: number, text: string) =>
     request<ReadingList>(`/api/courses/${courseId}/reading-list`, jsonInit("PUT", { text })),
+  getAlignments: (documentId: number) => request<AlignmentView>(`/api/documents/${documentId}/alignments`),
+  runAlignment: (documentId: number) =>
+    request<{ jobId: number }>(`/api/documents/${documentId}/alignments`, { method: "POST" }),
   getJob: (id: number) => request<Job>(`/api/jobs/${id}`),
   retryJob: (id: number) => request<Job>(`/api/jobs/${id}/retry`, { method: "POST" }),
   getToc: (documentId: number) => request<Toc>(`/api/documents/${documentId}/toc`),
