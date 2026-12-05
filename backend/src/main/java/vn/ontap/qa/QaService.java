@@ -57,7 +57,7 @@ public class QaService {
                      @Value("${app.qa.top-k}") int topK,
                      @Value("${app.qa.secondary-k:2}") int secondaryK,
                      @Value("${app.qa.max-question-chars}") int maxChars,
-                     @Value("${app.qa.min-similarity:0.55}") double minSimilarity) {
+                     @Value("${app.qa.min-similarity:0.60}") double minSimilarity) {
         this.courses = courses;
         this.documents = documents;
         this.chunks = chunks;
@@ -89,7 +89,7 @@ public class QaService {
             List<ChunkSim> mainVec = search.vectorTopK(List.of(main.id()), q, CANDIDATES);
             List<Long> mainKw = search.keywordTopK(List.of(main.id()), query, CANDIDATES);
             double maxSim = mainVec.isEmpty() ? 0 : mainVec.get(0).similarity();
-            if (maxSim < minSimilarity && mainKw.isEmpty()) {
+            if (maxSim < minSimilarity) {
                 log.info("qa course={} từ chối tầng 1 maxSim={} query='{}'", courseId, round(maxSim), query);
                 return notFound();
             }
