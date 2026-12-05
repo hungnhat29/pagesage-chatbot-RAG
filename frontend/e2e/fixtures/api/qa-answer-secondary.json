@@ -1,0 +1,5 @@
+{ "answer": "Khi gọi pop() trên stack rỗng, giáo trình trả về null [6.1.1, tr. 227]. Slide nói khác: slide nói pop() ném StackEmptyException [2A-Stacks, slide 5].",
+  "citations": [
+    { "chunkId": 111, "section": "6.1.1", "page": 227, "role": "MAIN", "label": "[6.1.1, tr. 227]" },
+    { "chunkId": 555, "section": "2A-Stacks", "page": 5, "role": "SECONDARY", "label": "[2A-Stacks, slide 5]" }
+  ] }

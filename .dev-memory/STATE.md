@@ -21,3 +21,23 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - Rule Git cả 3 sprint (`docs/process/SDD-TDD.md` §9, CLAUDE.md): mỗi US nhánh `feat/US-xx-…` từ main → spec → test đỏ → xanh → commit + push nhánh → cổng 9.2 xanh → Claude tự merge --no-ff vào main + push. Tag v0.1/v0.2/v1.0.
 - Việc đầu tiên trước S2: `git init`, commit baseline S1 lên `main`, tag v0.1, thêm remote (chờ Q-5). Khi có git, hook check-spec-sync bắt đầu có hiệu lực.
 - S3: tập test lệch khóa ở `eval/gold/locked/`, thêm deny `Read(eval/gold/locked/**)` vào .claude/settings.json ở T-39.
+
+## Cập nhật 2026-12-03 (tối) — UI v2 + Git + mở S2
+- UI S1 đã chuyển sang design/DESIGN.md v2: `frontend/app/styles/ui.css` thay `paper.css`, tokens.css chép từ design/tokens.css, `Loader` thay `PaperLoader`, `CourseHeader` mới, CourseTabs dạng pill bar, QA có cột "Nguồn của câu trả lời". Vitest 12/12, e2e mock 20/20, tsc/eslint sạch. Ảnh: docs/sprints/sprint-1/evidence/S1-v2-*.png. design-guard skill đã cập nhật luật v2.
+- Git: `git init -b main`, `.gitattributes` (eol=lf, *.pdf binary), commit baseline + tag `v0.1` (CỤC BỘ). user.name hungnhat29 (repo config).
+- GitHub: đã cài gh 2.106 (winget, scope user — PowerShell cần nạp lại Path). CHƯA đăng nhập: auto-mode chặn lấy token từ Credential Manager → người dùng phải tự `gh auth login`. Sau đó: `gh repo create <tên> --private --source . --push` → `git push origin --tags` → `gh release create v0.1 -F docs/releases/v0.1.md`.
+- File Gemini S2 (eval/gold/qa.csv, align_draft_25_gemini.csv, GEMINI_S2_RESULT.md) chưa commit — chờ review, sẽ vào nhánh feat/US-19-gold-qa và feat/US-17-eval-align.
+
+## Checkpoint 2026-12-03 — S2: US-02 XONG (merge main e0678b9)
+- Remote: https://github.com/hungnhat29/pagesage-chatbot-RAG.git (origin). main đã có v0.1 (tag đã push), US-19 gold 25 câu, PR #1 (người dùng tự merge feat/US-17-eval-align trên GitHub), US-02.
+- Release GitHub v0.1: CHƯA tạo — cần người dùng `gh auth login` (gh đã cài, Path user) rồi `gh release create v0.1 -F docs/releases/v0.1.md`.
+- US-02: spec v3; backend 99/99; Vitest 12/12; e2e mock 30/30. Claude tự làm T-28(US-02)/T-32 thay Gemini.
+- Quy tắc người dùng: sau MỖI US (code→test→commit→push→merge main) DỪNG và hỏi có tiếp tục không.
+- Tiếp theo (khi người dùng đồng ý): US-06 — spec v2 đã commit ở nhánh feat/US-06-alignment (fe3ac1f); cần rebase/merge main vào nhánh, viết V3 migration bảng alignment + alignment_slide, HybridRanker, SearchRepository, AlignmentService/Pipeline/Controller, trang Đối chiếu. Sau đó US-12 (spec chưa viết), US-17 (cần 35 slide Stacks/List + κ do người dùng gán), T-35/T-20b cần người dùng.
+
+## Checkpoint 2026-12-06 — S2: US-02, US-06, US-12 XONG (main a581e19)
+- US-06: hiệu chỉnh thật trên 35 slide dev (boost 0,002, ngưỡng 0,68, slide nội dung theo phần thân) → Hit@3 31/35, R-06-4 đạt. Gold `eval/gold/align.csv` 60 dòng (35 dev Claude gán sau khi thấy đầu ra; 25 test Gemini) trên nhánh feat/US-17-eval-align.
+- US-12: viết lại VI→EN (rewriteChatModel = dự phòng), RRF 5 CHÍNH + 2 PHỤ, từ chối tầng 1 cosine < 0,60, hậu kiểm theo câu + dấu gộp [#a, #b]. T-35 thật: 15/15, 5/5, R-11-2 10/10 (chờ người dùng xác nhận `eval/results/qa-s2/GRADING.md`).
+- DB dev (Docker): môn 5 = sách thật (doc 4) + 2A-Stacks (doc 7) + 1-ListDataStructures (doc 8); danh sách đọc "6.1; 3.1–3.4".
+- Mô hình chính gemini-3.8-flash quá tải ~90% lượt (2026-12-06) — dự phòng gánh.
+- Tiếp: US-17 (spec, eval_align.py, khóa thresholds, đo test 25 slide), US-19 T-36 (25 câu gold), nghiệm thu S2.

@@ -19,6 +19,11 @@ public class QaConfig {
         return new QaAssistants(build(chatModel), fb == null ? null : build(fb));
     }
 
+    @Bean
+    QueryRewriter queryRewriter(@Qualifier("rewriteChatModel") ChatModel model) {
+        return AiServices.builder(QueryRewriter.class).chatModel(model).build();
+    }
+
     private static QaAssistant build(ChatModel model) {
         return AiServices.builder(QaAssistant.class).chatModel(model).build();
     }

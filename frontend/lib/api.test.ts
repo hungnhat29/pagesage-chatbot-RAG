@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, GENERIC_ERROR, api, loadErrorMessage } from "./api";
+import { ApiError, GENERIC_ERROR, NETWORK_ERROR, api, loadErrorMessage } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -13,6 +13,15 @@ describe("loadErrorMessage", () => {
 });
 
 describe("api client", () => {
+  it("S-12-7: không tới được máy chủ khi thao tác → ApiError(0) với thông điệp mất mạng, không lộ lỗi kỹ thuật", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("Failed to fetch"); }));
+    const err = await api.ask(1, "Stack là gì?").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(0);
+    expect((err as ApiError).message).toBe(NETWORK_ERROR);
+    expect(loadErrorMessage(err)).toBe(GENERIC_ERROR);
+  });
+
   it("S-01-2: lỗi {code, message} của backend thành ApiError giữ nguyên thông điệp tiếng Việt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(
       JSON.stringify({ code: "INVALID_FORMAT", message: "Tệp không phải PDF. Hãy chọn giáo trình định dạng .pdf." }),

@@ -20,7 +20,7 @@ Là sinh viên, tôi muốn hỏi bằng tiếng Việt và nhận câu trả l�
 
 ## Requirement (từ AC)
 - **R-11-1 (S1):** Trên bản deploy, hỏi một câu PHẢI nhận trả lời tiếng Việt có ít nhất một trích dẫn mục + trang.
-- **R-11-2 (S2 — ngoài phạm vi S1):** Viết lại câu hỏi sang tiếng Anh, tìm kết hợp vector + từ khóa; 10 câu thử, ≥ 8 câu có đoạn đúng.
+- **R-11-2 (S2 — làm trong spec US-12 v4, kiểm thật T-35 đạt 10/10):** Viết lại câu hỏi sang tiếng Anh, tìm kết hợp vector + từ khóa; 10 câu thử, ≥ 8 câu có đoạn đúng.
 - **R-11-3 (S1, vạch cắt: được hạ thành chip chỉ hiện chữ):** Mỗi trích dẫn bấm được, mở đúng đoạn có số trang đó, kèm nhãn CHÍNH/PHỤ.
 - **R-11-4 (S1 đo, S2 giữ):** Thời gian trả lời một câu ≤ 20 giây trong điều kiện bình thường.
 
@@ -57,7 +57,7 @@ Là sinh viên, tôi muốn hỏi bằng tiếng Việt và nhận câu trả l�
 
 ### Trạng thái bắt buộc
 - **S-11-E (rỗng):** Câu hỏi rỗng/chỉ khoảng trắng → 400 `EMPTY_QUESTION` "Bạn hãy nhập câu hỏi."; nút "Hỏi" bị vô hiệu khi ô trống. Môn chưa có giáo trình READY → 409 `NO_DOCUMENT` "Môn này chưa có giáo trình đã xử lý xong. Hãy tải giáo trình trước khi hỏi."; giao diện `qa-empty` hiện thông điệp này. Giáo trình READY nhưng không tìm được đoạn nào → **không gọi mô hình**, 200 với `answer` = "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình." và `citations: []`.
-- **S-11-L (đang tải):** Trong lúc chờ, nút hiện "Đang xử lý…", `qa-loading` hiện 3 tấm giấy lật (không spinner tròn).
+- **S-11-L (đang tải):** Trong lúc chờ, nút hiện "Đang xử lý…", `qa-loading` hiện chỉ báo ba chấm và "Mình đang đọc giáo trình…" (DESIGN.md v2).
 - **S-11-X (lỗi):** Mô hình báo hết hạn mức (RateLimitException/429) → 429 `QUOTA_EXCEEDED` "Hôm nay đã dùng hết lượt hỏi. Bạn quay lại sau nhé."; thiếu khóa → 503 `AI_NOT_CONFIGURED` "Chưa cấu hình khóa Gemini trên máy chủ."; lỗi khác → 502 `AI_ERROR` "Có lỗi khi tạo câu trả lời. Bạn thử lại sau ít phút.". Giao diện hiện `qa-error` với đúng thông điệp.
 - **S-11-B (biên):** Câu hỏi > 1000 ký tự → 400 `QUESTION_TOO_LONG` "Câu hỏi dài quá 1000 ký tự. Bạn rút gọn giúp mình nhé."; đúng 1000 ký tự được nhận. Mô hình trả không có trích dẫn hợp lệ nào → 200, `citations: []`, giao diện hiện "Câu trả lời này chưa có trích dẫn hợp lệ — bạn nên kiểm tra lại trong giáo trình."
 

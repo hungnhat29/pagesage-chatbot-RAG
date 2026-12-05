@@ -3,6 +3,7 @@ package vn.ontap.document;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -51,6 +52,18 @@ public class DocumentRepository {
                 rs.getLong("id"), rs.getString("filename"), rs.getString("role"), rs.getString("status"),
                 (Integer) rs.getObject("page_count"), rs.getString("warning"), (Long) rs.getObject("job_id")),
                 courseId).stream().findFirst();
+    }
+
+    /** Tài liệu PHỤ của môn theo thứ tự tải (US-02). */
+    public List<DocumentSummary> findSecondarySummaries(long courseId) {
+        return jdbc.query("""
+                select d.id, d.filename, d.role, d.status, d.page_count, d.warning,
+                       (select j.id from job j where j.document_id = d.id order by j.id desc limit 1) as job_id
+                from document d where d.course_id = ? and d.role = 'SECONDARY'
+                order by d.created_at, d.id""", (rs, i) -> new DocumentSummary(
+                rs.getLong("id"), rs.getString("filename"), rs.getString("role"), rs.getString("status"),
+                (Integer) rs.getObject("page_count"), rs.getString("warning"), (Long) rs.getObject("job_id")),
+                courseId);
     }
 
     public void delete(long id) {

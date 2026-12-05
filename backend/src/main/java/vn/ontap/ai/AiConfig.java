@@ -69,6 +69,16 @@ public class AiConfig {
         return gemini(p, p.chatFallbackModel(), p.maxRetries(), p.timeoutSeconds());
     }
 
+    /**
+     * US-12: mô hình viết lại câu hỏi Việt → Anh. Dùng mô hình dự phòng (nhẹ, rẻ) nếu có, ngược lại mô hình chính.
+     * Không tự thử lại, timeout ngắn: viết lại lỗi thì QaService dùng câu gốc.
+     */
+    @Bean("rewriteChatModel")
+    public ChatModel rewriteChatModel(AiProperties p) {
+        if (!p.hasKey()) return new UnconfiguredChatModel();
+        return gemini(p, hasFallback(p) ? p.chatFallbackModel() : p.chatModel(), 0, p.chatTimeoutSeconds());
+    }
+
     public static boolean hasFallback(AiProperties p) {
         return p.hasKey() && p.chatFallbackModel() != null && !p.chatFallbackModel().isBlank();
     }

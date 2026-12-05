@@ -3,6 +3,10 @@
  * Chỉ dùng biến token trong tokens.css. Không thêm màu, font, bóng, easing ngoài token.
  */
 
+/* Lớp components: utility Tailwind (p-*, text-left…) đặt trên thẻ vẫn thắng lớp thành phần. */
+@layer components {
+
+
 /* ---------- Chữ ---------- */
 .t-display { font-family: var(--font-display); font-size: var(--text-display-mobile); font-weight: 800; line-height: var(--leading-display-mobile); letter-spacing: var(--tracking-display); color: var(--color-ink); }
 @media (min-width: 768px) { .t-display { font-size: var(--text-display); line-height: var(--leading-display); } }
@@ -101,9 +105,9 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 
 /* ---------- Pill bar (tab của môn học) ---------- */
 .pill-bar { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-full); box-shadow: var(--shadow-raise); align-self: flex-start; }
-.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: var(--radius-full); color: var(--color-text); text-decoration: none; font-family: var(--font-label); font-size: var(--text-label); font-weight: 600; line-height: 1; transition: background-color var(--duration-fast) var(--ease-fast), color var(--duration-fast) var(--ease-fast); }
+.pill { border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: var(--radius-full); color: var(--color-text); text-decoration: none; font-family: var(--font-label); font-size: var(--text-label); font-weight: 600; line-height: 1; transition: background-color var(--duration-fast) var(--ease-fast), color var(--duration-fast) var(--ease-fast); }
 .pill:hover { background: var(--color-bg); }
-.pill[aria-current="page"] { background: var(--color-ink); color: var(--color-surface); font-weight: 700; }
+.pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--color-ink); color: var(--color-surface); font-weight: 700; }
 
 /* ---------- Tiến độ ---------- */
 .progress-track { height: 8px; background: var(--color-surface-muted); border-radius: var(--radius-full); overflow: hidden; }
@@ -154,4 +158,5 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
 }

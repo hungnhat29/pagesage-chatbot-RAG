@@ -18,6 +18,28 @@ export interface Course {
   name: string;
   createdAt: string;
   mainDocument: DocumentSummary | null;
+  /** US-02: slide nguồn PHỤ theo thứ tự tải (backend cũ có thể chưa trả → coi như []). */
+  secondaryDocuments?: DocumentSummary[];
+}
+
+export interface SlideView {
+  number: number;
+  title: string;
+  text: string;
+  hasImage: boolean;
+}
+
+export interface SlidesView {
+  documentId: number;
+  filename: string;
+  role: Role;
+  status: DocumentStatus;
+  slides: SlideView[];
+}
+
+export interface ReadingList {
+  text: string;
+  items: { from: string; to: string }[];
 }
 
 export interface Job {
@@ -71,4 +93,37 @@ export interface ChunkView {
 export interface UploadResult {
   documentId: number;
   jobId: number;
+}
+
+/** US-06: đối chiếu slide → mục sách. Nhãn tính phía máy chủ lúc đọc theo danh sách đọc hiện tại. */
+export type ScopeLabel = "IN_LIST" | "OUT_OF_LIST" | "NOT_IN_BOOK" | "IN_BOOK";
+
+export interface AlignmentSuggestion {
+  rank: number;
+  sectionId: number;
+  number: string | null;
+  title: string;
+  printedPage: number;
+  score: number;
+}
+
+export interface AlignmentSlide {
+  slideId: number;
+  number: number;
+  title: string;
+  content: boolean;
+  label: ScopeLabel | null;
+  suggestions: AlignmentSuggestion[];
+}
+
+export interface AlignmentView {
+  documentId: number;
+  filename: string;
+  mode: "hybrid" | "keyword";
+  status: "NONE" | "RUNNING" | "DONE" | "FAILED";
+  jobId: number | null;
+  progress: number;
+  error: string | null;
+  readingList: string;
+  slides: AlignmentSlide[];
 }

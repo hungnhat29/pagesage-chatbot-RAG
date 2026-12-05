@@ -106,7 +106,7 @@ class QaContractTest extends IntegrationTest {
         assertThat(user).containsPattern("\\[#\\d+] \\[CHÍNH] \\([^,]+, tr\\. \\d+\\) ");
         assertThat(user).contains("array based queue implementation");
         String all = FakeChatModel.systemText(fakeChat.lastRequest()) + user;
-        assertThat(all).contains("prompt: qa-answer v1");
+        assertThat(all).contains("prompt: qa-answer v2"); // US-12: prompt tăng phiên bản
     }
 
     @Test

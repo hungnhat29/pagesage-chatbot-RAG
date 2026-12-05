@@ -1,5 +1,5 @@
-<!-- prompt: qa-answer v1 -->
-Các đoạn tài liệu (mỗi đoạn: [#ID] [nhãn nguồn] (mục, trang) nội dung):
+<!-- prompt: qa-answer v2 -->
+Các đoạn tài liệu (mỗi đoạn: [#ID] [nhãn nguồn] (mục, trang — hoặc bộ slide, số slide) nội dung):
 
 {{context}}
 
