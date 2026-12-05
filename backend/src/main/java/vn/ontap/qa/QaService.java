@@ -6,6 +6,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import vn.ontap.ai.AiErrors;
+import vn.ontap.align.SearchRepository;
+import vn.ontap.align.SearchRepository.ChunkSim;
 import vn.ontap.common.ApiException;
 import vn.ontap.common.Messages;
 import vn.ontap.course.CourseController;
@@ -21,37 +23,52 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Hỏi đáp tối giản S1 (US-11): top-k vector trong giáo trình CHÍNH → AiService → trích dẫn lấy từ metadata.
- * Mô hình chỉ trả ID đoạn; ID ngoài các đoạn đã tìm bị loại (S-11-2). Không có đoạn → không gọi mô hình.
+ * Hỏi đáp tin được (US-11 + US-12): viết lại câu hỏi sang tiếng Anh → tìm kết hợp (vector + từ khóa, RRF)
+ * 5 đoạn CHÍNH + tối đa 2 đoạn PHỤ → AiService → hậu kiểm trích dẫn theo câu. Mô hình chỉ trả ID đoạn;
+ * nhãn [mục, trang] / [bộ slide, slide] luôn lấy từ DB. Từ chối 2 tầng (spec US-12 bước 5 và 8).
  */
 @Service
 public class QaService {
-
     private static final Logger log = LoggerFactory.getLogger(QaService.class);
     private static final Pattern MARKER = Pattern.compile("\\[#(\\d+)]");
+    private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
+    private static final String MODEL_REFUSAL = "Mình không thấy";
+    private static final int CANDIDATES = 20;
+    private static final int RRF_K = 60;
 
     public record Citation(long chunkId, String section, int page, String role, String label) {}
-
     public record QaResult(String answer, List<Citation> citations) {}
 
     private final CourseRepository courses;
     private final DocumentRepository documents;
     private final ChunkRepository chunks;
+    private final SearchRepository search;
     private final EmbeddingModel embeddingModel;
     private final QaConfig.QaAssistants assistants;
+    private final QueryRewriter rewriter;
     private final int topK;
+    private final int secondaryK;
     private final int maxChars;
+    private final double minSimilarity;
 
     public QaService(CourseRepository courses, DocumentRepository documents, ChunkRepository chunks,
-                     EmbeddingModel embeddingModel, QaConfig.QaAssistants assistants,
-                     @Value("${app.qa.top-k}") int topK, @Value("${app.qa.max-question-chars}") int maxChars) {
+                     SearchRepository search, EmbeddingModel embeddingModel, QaConfig.QaAssistants assistants,
+                     QueryRewriter rewriter,
+                     @Value("${app.qa.top-k}") int topK,
+                     @Value("${app.qa.secondary-k:2}") int secondaryK,
+                     @Value("${app.qa.max-question-chars}") int maxChars,
+                     @Value("${app.qa.min-similarity:0.55}") double minSimilarity) {
         this.courses = courses;
         this.documents = documents;
         this.chunks = chunks;
+        this.search = search;
         this.embeddingModel = embeddingModel;
         this.assistants = assistants;
+        this.rewriter = rewriter;
         this.topK = topK;
+        this.secondaryK = secondaryK;
         this.maxChars = maxChars;
+        this.minSimilarity = minSimilarity;
     }
 
     public QaResult ask(long courseId, String rawQuestion) {
@@ -61,24 +78,51 @@ public class QaService {
         if (!courses.exists(courseId)) throw CourseController.notFound();
         var main = documents.findMain(courseId).filter(d -> "READY".equals(d.status()))
                 .orElseThrow(() -> ApiException.conflict("NO_DOCUMENT", Messages.NO_DOCUMENT));
-
-        if (chunks.countByDocument(main.id()) == 0) return new QaResult(Messages.NOT_FOUND_IN_DOCS, List.of());
-
+        if (chunks.countByDocument(main.id()) == 0) return notFound();
+        List<Long> slideDocs = documents.findSecondarySummaries(courseId).stream()
+                .filter(d -> "READY".equals(d.status())).map(DocumentRepository.DocumentSummary::id).toList();
         long started = System.currentTimeMillis();
         try {
-            float[] q = embeddingModel.embed(question).content().vector();
-            List<ChunkMeta> retrieved = chunks.topKByVector(main.id(), q, topK);
-            if (retrieved.isEmpty()) return new QaResult(Messages.NOT_FOUND_IN_DOCS, List.of());
+            String query = rewrite(question);
+            float[] q = embeddingModel.embed(query).content().vector();
 
+            List<ChunkSim> mainVec = search.vectorTopK(List.of(main.id()), q, CANDIDATES);
+            List<Long> mainKw = search.keywordTopK(List.of(main.id()), query, CANDIDATES);
+            double maxSim = mainVec.isEmpty() ? 0 : mainVec.get(0).similarity();
+            if (maxSim < minSimilarity && mainKw.isEmpty()) {
+                log.info("qa course={} từ chối tầng 1 maxSim={} query='{}'", courseId, round(maxSim), query);
+                return notFound();
+            }
+            List<Long> ids = new ArrayList<>(Rrf.fuse(List.of(idsOf(mainVec), mainKw), RRF_K, topK));
+            if (!slideDocs.isEmpty() && secondaryK > 0) {
+                ids.addAll(Rrf.fuse(List.of(idsOf(search.vectorTopK(slideDocs, q, CANDIDATES)),
+                        search.keywordTopK(slideDocs, query, CANDIDATES)), RRF_K, secondaryK));
+            }
+            List<ChunkMeta> retrieved = chunks.findByIds(ids);
+            if (retrieved.isEmpty()) return notFound();
             AnswerWithCitations raw = answer(question, context(retrieved));
             QaResult result = resolve(raw, retrieved);
-            log.info("qa course={} retrieved={} citations={} ms={}", courseId, retrieved.size(),
-                    result.citations().size(), System.currentTimeMillis() - started);
+            log.info("qa course={} maxSim={} retrieved={} citations={} ms={} query='{}' sections={}", courseId, round(maxSim),
+                    retrieved.size(), result.citations().size(), System.currentTimeMillis() - started, query,
+                    retrieved.stream().map(ChunkMeta::where).toList());
             return result;
         } catch (RuntimeException e) {
             ApiException mapped = AiErrors.toApi(e);
             if ("AI_ERROR".equals(mapped.code())) log.warn("qa lỗi mô hình", e);
             throw mapped;
+        }
+    }
+
+    /** S-12-1/2: viết lại Việt → Anh; lỗi hoặc rỗng → dùng câu gốc. */
+    private String rewrite(String question) {
+        try {
+            String q = rewriter.rewrite(question);
+            if (q == null || q.isBlank()) return question;
+            q = q.strip().replaceAll("^[\"'`]+|[\"'`]+$", "");
+            return q.length() > 400 ? q.substring(0, 400) : q;
+        } catch (RuntimeException e) {
+            log.info("qa viết lại câu hỏi lỗi ({}), dùng câu gốc", e.toString());
+            return question;
         }
     }
 
@@ -97,16 +141,18 @@ public class QaService {
         StringBuilder sb = new StringBuilder();
         for (ChunkMeta c : retrieved) {
             sb.append("[#").append(c.id()).append("] [").append("MAIN".equals(c.role()) ? "CHÍNH" : "PHỤ").append("] (")
-                    .append(c.section()).append(", tr. ").append(c.page()).append(") ")
-                    .append(c.text()).append("\n\n");
+                    .append(c.where()).append(") ").append(c.text()).append("\n\n");
         }
         return sb.toString().strip();
     }
 
+    /**
+     * Hậu kiểm (S-11-2, S-12-3, S-12-6, S-12-B): ID ngoài các đoạn đã gửi bị loại; câu có dấu trích dẫn mà không dấu
+     * nào hợp lệ bị bỏ cả câu; dấu hợp lệ thay bằng nhãn DB; mô hình từ chối hoặc không còn câu nào → câu từ chối chuẩn.
+     */
     static QaResult resolve(AnswerWithCitations raw, List<ChunkMeta> retrieved) {
         Map<Long, ChunkMeta> allowed = new LinkedHashMap<>();
         for (ChunkMeta c : retrieved) allowed.put(c.id(), c);
-
         List<Citation> citations = new ArrayList<>();
         List<Long> ids = raw == null || raw.chunkIds() == null ? List.of() : raw.chunkIds();
         for (Long id : ids) {
@@ -115,16 +161,51 @@ public class QaService {
                 citations.add(new Citation(c.id(), c.section(), c.page(), c.role(), c.label()));
             }
         }
-
         String answer = raw == null || raw.answer() == null ? "" : raw.answer();
-        Matcher m = MARKER.matcher(answer);
+        if (citations.isEmpty() && answer.strip().startsWith(MODEL_REFUSAL)) return notFound();
+
+        List<String> keptLines = new ArrayList<>();
+        for (String line : answer.split("\n", -1)) {
+            List<String> kept = new ArrayList<>();
+            for (String sentence : SENTENCE_END.split(line)) {
+                String s = keepSentence(sentence, allowed);
+                if (s != null && !s.isBlank()) kept.add(s);
+            }
+            String joined = String.join(" ", kept).strip();
+            if (!joined.isEmpty() || line.isBlank()) keptLines.add(joined);
+        }
+        String cleaned = String.join("\n", keptLines).replaceAll("[ \\t]{2,}", " ")
+                .replaceAll("[ \\t]+([.,;:!?])", "$1").replaceAll("\\n{3,}", "\n\n").strip();
+        if (cleaned.isEmpty()) return notFound();
+        return new QaResult(cleaned, citations);
+    }
+
+    /** @return câu sau khi thay dấu, hoặc null nếu câu có dấu mà không dấu nào hợp lệ. */
+    private static String keepSentence(String sentence, Map<Long, ChunkMeta> allowed) {
+        Matcher m = MARKER.matcher(sentence);
+        boolean hasMarker = false;
+        boolean hasValid = false;
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
+            hasMarker = true;
             ChunkMeta c = allowed.get(Long.parseLong(m.group(1)));
+            if (c != null) hasValid = true;
             m.appendReplacement(sb, Matcher.quoteReplacement(c == null ? "" : c.label()));
         }
         m.appendTail(sb);
-        String cleaned = sb.toString().replaceAll("[ \\t]{2,}", " ").replaceAll("\\s+([.,;:!?])", "$1").strip();
-        return new QaResult(cleaned, citations);
+        if (hasMarker && !hasValid) return null;
+        return sb.toString().strip();
+    }
+
+    private static List<Long> idsOf(List<ChunkSim> hits) {
+        return hits.stream().map(ChunkSim::chunkId).toList();
+    }
+
+    private static QaResult notFound() {
+        return new QaResult(Messages.NOT_FOUND_IN_DOCS, List.of());
+    }
+
+    private static double round(double x) {
+        return Math.round(x * 1000) / 1000.0;
     }
 }

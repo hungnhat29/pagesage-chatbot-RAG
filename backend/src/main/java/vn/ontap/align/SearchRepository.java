@@ -58,4 +58,47 @@ public class SearchRepository {
                 (rs, i) -> new Hit(rs.getLong("id"), rs.getLong("section_id"), rs.getString("number")),
                 text, documentId, k);
     }
+
+    /** Đoạn + cosine, không cần mục (dùng được cho cả đoạn slide) — US-12. */
+    public record ChunkSim(long chunkId, double similarity) {}
+
+    /** Top-k đoạn của các tài liệu {@code documentIds} gần nhất với vector {@code query}. */
+    public List<ChunkSim> vectorTopK(List<Long> documentIds, float[] query, int k) {
+        if (documentIds.isEmpty()) return List.of();
+        Long[] ids = documentIds.toArray(Long[]::new);
+        return tx.execute(status -> {
+            jdbc.queryForObject("select set_config('hnsw.iterative_scan', 'relaxed_order', true)", String.class);
+            return jdbc.query(con -> {
+                var ps = con.prepareStatement("""
+                        select c.id, 1 - (c.embedding <=> ?::vector) as sim from chunk c
+                        where c.document_id = any(?) and c.embedding is not null
+                        order by c.embedding <=> ?::vector limit ?""");
+                String v = vn.ontap.ingest.IndexRepository.vectorLiteral(query);
+                ps.setString(1, v);
+                ps.setArray(2, con.createArrayOf("bigint", ids));
+                ps.setString(3, v);
+                ps.setInt(4, k);
+                return ps;
+            }, (rs, i) -> new ChunkSim(rs.getLong("id"), rs.getDouble("sim")));
+        });
+    }
+
+    /** Top-k đoạn của các tài liệu theo từ khóa (OR từ gốc tiếng Anh, chuẩn hóa độ dài) — US-12. */
+    public List<Long> keywordTopK(List<Long> documentIds, String text, int k) {
+        if (documentIds.isEmpty() || text == null || text.isBlank()) return List.of();
+        Long[] ids = documentIds.toArray(Long[]::new);
+        return jdbc.query(con -> {
+            var ps = con.prepareStatement("""
+                    with q as (
+                      select string_agg(quote_literal(l), ' | ')::tsquery as query
+                      from unnest(tsvector_to_array(to_tsvector('english', ?))) l)
+                    select c.id from chunk c, q
+                    where q.query is not null and c.document_id = any(?) and c.tsv @@ q.query
+                    order by ts_rank_cd(c.tsv, q.query, 2) desc, c.id limit ?""");
+            ps.setString(1, text);
+            ps.setArray(2, con.createArrayOf("bigint", ids));
+            ps.setInt(3, k);
+            return ps;
+        }, (rs, i) -> rs.getLong(1));
+    }
 }
