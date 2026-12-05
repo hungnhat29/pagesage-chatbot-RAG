@@ -109,5 +109,89 @@ class ThresholdTest(unittest.TestCase):
             self.assertNotIn("precision_min", t)
 
 
+class _FakeApi:
+    """Máy chủ HTTP giả tại chỗ: môn 5 có giáo trình READY và bộ d.ppt; đối chiếu RUNNING 1 lần rồi DONE (hoặc FAILED)."""
+
+    def __init__(self, fail=False):
+        import http.server
+        import threading
+        state = {"gets": 0}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, obj, code=200):
+                body = __import__("json").dumps(obj).encode()
+                self.send_response(code)
+                self.send_header("content-type", "application/json")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_GET(self):
+                if self.path == "/api/courses/5":
+                    return self._send({"mainDocument": {"status": "READY"},
+                                       "secondaryDocuments": [{"id": 9, "filename": "d.ppt", "status": "READY"}]})
+                state["gets"] += 1
+                if state["gets"] == 1:
+                    return self._send({"status": "RUNNING", "progress": 40, "slides": []})
+                if fail:
+                    return self._send({"status": "FAILED", "progress": 40, "error": "Có lỗi khi đối chiếu.", "slides": []})
+                return self._send({"status": "DONE", "progress": 100, "slides": [
+                    {"number": 1, "label": "IN_BOOK", "content": True, "suggestions": [{"number": "6.1"}]}]})
+
+            def do_POST(self):
+                state["gets"] = 0
+                return self._send({"jobId": 1}, 202)
+
+        self.server = http.server.HTTPServer(("127.0.0.1", 0), H)
+        self.base = f"http://127.0.0.1:{self.server.server_port}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+
+
+class RunTest(unittest.TestCase):
+    def test_s17_l_progress_then_done(self):
+        api = _FakeApi()
+        try:
+            import io
+            import contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                ea.time.sleep = lambda s: None
+                res = ea.run_alignment(api.base, 9, "d.ppt", "hybrid")
+            self.assertEqual(res["status"], "DONE")
+            self.assertIn("Đang đối chiếu d.ppt [hybrid]… 40%", buf.getvalue())
+        finally:
+            api.close()
+
+    def test_s17_x_failed_job_stops_with_reason(self):
+        api = _FakeApi(fail=True)
+        try:
+            ea.time.sleep = lambda s: None
+            with self.assertRaises(ea.EvalError) as cm:
+                ea.run_alignment(api.base, 9, "d.ppt", "hybrid")
+            self.assertIn("Có lỗi khi đối chiếu.", str(cm.exception))
+        finally:
+            api.close()
+
+    def test_s17_x_unreachable_api_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            th = pathlib.Path(d) / "t.yaml"
+            th.write_text('locked_on: "2026-12-06"\nalign:\n  hit_at_3_floor: 0.85\n  hit_at_3_target: 0.9\n', encoding="utf-8")
+            out = pathlib.Path(d) / "out"
+            argv = sys.argv
+            sys.argv = ["eval_align.py", "--base", "http://127.0.0.1:9", "--course", "5", "--thresholds", str(th), "--out", str(out)]
+            try:
+                with self.assertRaises(SystemExit) as cm:
+                    ea.main()
+                self.assertEqual(cm.exception.code, 2)
+            finally:
+                sys.argv = argv
+            self.assertFalse(out.exists() and any(out.iterdir()))
+
+
 if __name__ == "__main__":
     unittest.main()
