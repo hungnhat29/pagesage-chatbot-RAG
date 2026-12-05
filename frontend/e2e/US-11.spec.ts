@@ -26,7 +26,7 @@ test.describe("US-11 — Hỏi bằng tiếng Việt, nhận trả lời có s�
     await expect(ask).toBeDisabled();
   });
 
-  test("S-11-1 / S-11-L: hỏi 'Stack khác queue thế nào?' → đang xử lý → trả lời có [6.1, tr. 226]", async ({ page }) => {
+  test("S-11-1 / S-11-L / S-12-L: hỏi 'Stack khác queue thế nào?' → đang xử lý → trả lời có [6.1, tr. 226]", async ({ page }) => {
     const slow = deferred(fixture("qa-answer"));
     let sent: unknown = null;
     await mockApi(page, {
