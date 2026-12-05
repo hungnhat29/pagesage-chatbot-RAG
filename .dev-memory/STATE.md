@@ -41,3 +41,10 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - DB dev (Docker): môn 5 = sách thật (doc 4) + 2A-Stacks (doc 7) + 1-ListDataStructures (doc 8); danh sách đọc "6.1; 3.1–3.4".
 - Mô hình chính gemini-3.8-flash quá tải ~90% lượt (2026-12-06) — dự phòng gánh.
 - Tiếp: US-17 (spec, eval_align.py, khóa thresholds, đo test 25 slide), US-19 T-36 (25 câu gold), nghiệm thu S2.
+
+## Cập nhật 2026-12-06 — S2 HOÀN THÀNH (tag v0.2, đề xuất Đạt có điều kiện)
+- Biên bản: docs/sprints/sprint-2/ACCEPTANCE.md; release notes docs/releases/v0.2.md; bằng chứng docs/sprints/sprint-2/evidence/S2-*.png.
+- Test: backend 136, Python eval 14, Vitest 13, e2e mock 41, live 4/4 (LIVE_SLIDES=2A-Stacks.ppt giải nén từ docs/demo/1_CSD201.zip).
+- Số đo: align Hit@3 0,833/60 (DƯỚI sàn 0,85), test 0,76; QA T-35 15/15 + 5/5 (chờ người dùng xác nhận GRADING.md).
+- Chờ người dùng: xác nhận T-35; κ (eval/gold/align_kappa_second.csv); NotebookLM T-20b; giao Gemini handoff/T-36.md; gh auth login (release v0.1, v0.2); VM demo (Q-4); đọc lại spec US-02/06/12/17.
+- Tiếp: Sprint 3 (docs/sprints/sprint-3/IMPL_PLAN.md) — US-08, US-18, US-19 eval, US-22, US-14 (Should).

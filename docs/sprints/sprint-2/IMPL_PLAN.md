@@ -110,7 +110,8 @@ Nếu đến điểm cắt (hết pha 4) vẫn chưa xanh: (1) bộ lọc nhãn 
 - Gemini và Claude sửa cùng file → mỗi task Gemini một worktree; brief liệt kê file được sửa.
 
 ## 9. Ghi chép trong sprint
-- Quyết định ở điểm cắt:
+- Quyết định ở điểm cắt (2026-12-06): không cắt hạng mục nào — bộ lọc nhãn và slide .pdf đều xong. Hit@3 dưới sàn được ghi nhận (không cắt AC, không đổi ngưỡng).
 - Task giao Gemini: số task / đạt vòng 1 / trả lại / Claude tự làm: T-20, T-29 (nháp) đạt vòng 1 (`handoff/REVIEW-gemini-round1.md`). T-28 phần US-02 và T-32 do **Claude tự làm** (2026-12-03): phiên Claude không gọi được Gemini và người dùng yêu cầu mỗi US xong trọn code → test rồi hỏi tiếp.
 - Lệch kế hoạch: `ui.css` bọc trong `@layer components` để utility Tailwind thắng lớp thành phần; migration tách `V2__slides_reading_list.sql` (US-02) và migration riêng cho bảng đối chiếu (US-06).
-- Việc chuyển sang sprint sau:
+- Việc chuyển sang sprint sau: cải thiện Hit@3 (dev mới + tập giữ riêng mới); lọc dòng chân trang lặp ở mức bộ slide; κ (người dùng); NotebookLM T-20b; Gemini rà chéo T-36; xác nhận chấm T-35; deploy máy demo công khai.
+- Hiệu chỉnh trên dữ liệu thật trong sprint: US-06 v5 (boost 0,002, ngưỡng 0,68, slide nội dung theo phần thân), US-12 v3–v4 (tầng 1 theo ngưỡng 0,60, prompt viết lại v2, dấu gộp nhiều ID).

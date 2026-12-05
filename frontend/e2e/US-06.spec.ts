@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import path from "node:path";
 import { error, fixture, json, mockApi } from "./support/mock-api";
 
 const withSlides = fixture<Record<string, unknown>>("course-with-slides");
@@ -113,5 +114,37 @@ test.describe("US-06 — Bản đồ đối chiếu slide → mục sách", () =
     await mockApi(page, { "GET /api/courses/1": json(error("INTERNAL", "boom"), 500) });
     await page.goto("/courses/1/alignment");
     await expect(page.getByTestId("page-error")).toHaveText("Không tải được dữ liệu. Bạn thử tải lại trang.");
+  });
+});
+
+const LIVE_PDF = process.env.LIVE_PDF ?? path.join(__dirname, "..", "..", "backend", "src", "test", "resources", "fixtures", "sample-goodrich-like.pdf");
+// Slide thật (vd 2A-Stacks.ppt giải nén từ docs/demo/1_CSD201.zip); mặc định dùng PDF fixture làm bộ slide (mỗi trang = 1 slide).
+const LIVE_SLIDES = process.env.LIVE_SLIDES ?? path.join(__dirname, "..", "..", "backend", "src", "test", "resources", "fixtures", "sample-no-bookmark.pdf");
+
+test.describe("US-02 + US-06 @live — slide PHỤ, danh sách đọc, đối chiếu trên bản deploy", () => {
+  test("S-02-1/S-02-6/S-06-1/S-06-2 @live: tải giáo trình + slide → lưu danh sách đọc → chạy đối chiếu ra bảng", async ({ page }) => {
+    test.setTimeout(30 * 60_000);
+    await page.goto("/");
+    await page.getByLabel("Tên môn học").fill(`S2 live ${Date.now()}`);
+    await page.getByRole("button", { name: "Tạo môn học" }).click();
+    await expect(page).toHaveURL(/\/courses\/\d+$/);
+    await page.getByLabel("Chọn tệp PDF").setInputFiles(LIVE_PDF);
+    await expect(page.getByTestId("toc-tree")).toBeVisible({ timeout: 25 * 60_000 });
+
+    await page.getByRole("link", { name: "Tài liệu phụ" }).click();
+    await page.getByLabel("Chọn tệp slide").setInputFiles(LIVE_SLIDES);
+    const card = page.getByTestId("deck-card").first();
+    await expect(card).toContainText(/\d+ slide/, { timeout: 10 * 60_000 });
+    await expect(card.getByTestId("badge-secondary")).toHaveText("PHỤ");
+    await page.getByLabel("Danh sách đọc").fill("6.1; 3.1–3.4");
+    await page.getByRole("button", { name: "Lưu" }).click();
+    await expect(page.getByTestId("reading-list-saved")).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Danh sách đọc")).toHaveValue("6.1; 3.1–3.4");
+
+    await page.getByRole("link", { name: "Đối chiếu" }).click();
+    await page.getByRole("button", { name: "Chạy đối chiếu" }).click();
+    await expect(page.getByTestId("alignment-row").first()).toBeVisible({ timeout: 2 * 60_000 });
+    expect(await page.getByTestId("alignment-row").count()).toBeGreaterThan(0);
   });
 });
