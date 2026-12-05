@@ -34,3 +34,10 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - US-02: spec v3; backend 99/99; Vitest 12/12; e2e mock 30/30. Claude tự làm T-28(US-02)/T-32 thay Gemini.
 - Quy tắc người dùng: sau MỖI US (code→test→commit→push→merge main) DỪNG và hỏi có tiếp tục không.
 - Tiếp theo (khi người dùng đồng ý): US-06 — spec v2 đã commit ở nhánh feat/US-06-alignment (fe3ac1f); cần rebase/merge main vào nhánh, viết V3 migration bảng alignment + alignment_slide, HybridRanker, SearchRepository, AlignmentService/Pipeline/Controller, trang Đối chiếu. Sau đó US-12 (spec chưa viết), US-17 (cần 35 slide Stacks/List + κ do người dùng gán), T-35/T-20b cần người dùng.
+
+## Checkpoint 2026-12-06 — S2: US-02, US-06, US-12 XONG (main a581e19)
+- US-06: hiệu chỉnh thật trên 35 slide dev (boost 0,002, ngưỡng 0,68, slide nội dung theo phần thân) → Hit@3 31/35, R-06-4 đạt. Gold `eval/gold/align.csv` 60 dòng (35 dev Claude gán sau khi thấy đầu ra; 25 test Gemini) trên nhánh feat/US-17-eval-align.
+- US-12: viết lại VI→EN (rewriteChatModel = dự phòng), RRF 5 CHÍNH + 2 PHỤ, từ chối tầng 1 cosine < 0,60, hậu kiểm theo câu + dấu gộp [#a, #b]. T-35 thật: 15/15, 5/5, R-11-2 10/10 (chờ người dùng xác nhận `eval/results/qa-s2/GRADING.md`).
+- DB dev (Docker): môn 5 = sách thật (doc 4) + 2A-Stacks (doc 7) + 1-ListDataStructures (doc 8); danh sách đọc "6.1; 3.1–3.4".
+- Mô hình chính gemini-3.8-flash quá tải ~90% lượt (2026-12-06) — dự phòng gánh.
+- Tiếp: US-17 (spec, eval_align.py, khóa thresholds, đo test 25 slide), US-19 T-36 (25 câu gold), nghiệm thu S2.

@@ -1,7 +1,7 @@
 # Ngưỡng ĐĂNG KÝ TRƯỚC khi chạy benchmark. Không sửa sau khi đã thấy kết quả.
 # Ghi ngày khóa và người khóa. Sửa (nếu bắt buộc) phải ghi lý do và giữ dòng cũ.
-locked_on: "<YYYY-MM-DD>"
-locked_by: "<tên>"
+locked_on: "2026-12-06"
+locked_by: "Claude (ủy quyền chủ dự án) — khóa trước lượt chạy eval-align đầu tiên; chưa đổi giá trị nào"
 
 align:              # US-17
   gold: eval/gold/align.csv
