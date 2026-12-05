@@ -21,6 +21,20 @@ public class JobRepository {
 
     public static final String INGEST = "INGEST";
     public static final String INGEST_SLIDES = "INGEST_SLIDES";
+    public static final String ALIGN = "ALIGN";
+    public static final String ALIGN_KEYWORD = "ALIGN_KEYWORD";
+
+    public static boolean isIngest(String type) {
+        return INGEST.equals(type) || INGEST_SLIDES.equals(type);
+    }
+
+    /** Job mới nhất của một loại cho tài liệu (US-06: trạng thái đối chiếu theo chế độ). */
+    public Optional<JobView> latest(long documentId, String type) {
+        return jdbc.query("""
+                select id, document_id, status, progress, stage, error from job
+                where document_id = ? and type = ? order by id desc limit 1""", MAPPER, documentId, type)
+                .stream().findFirst();
+    }
 
     public long insert(long documentId) {
         return insert(documentId, INGEST);
@@ -67,7 +81,7 @@ public class JobRepository {
     public int failInterrupted(String error) {
         jdbc.update("""
                 update document set status='FAILED' where id in
-                (select document_id from job where status in ('PENDING','RUNNING'))""");
+                (select document_id from job where status in ('PENDING','RUNNING') and type in ('INGEST','INGEST_SLIDES'))""");
         return jdbc.update("""
                 update job set status='FAILED', stage='Lỗi', error=?, updated_at=now()
                 where status in ('PENDING','RUNNING')""", error);

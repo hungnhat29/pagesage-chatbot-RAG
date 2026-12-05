@@ -1,0 +1,11 @@
+id,question,answerable,expected_sections,note
+C-01,"Cây đỏ đen (red-black tree) có tính chất gì?",true,11.6,
+C-02,"Bucket sort hoạt động như thế nào?",true,12.3.2,
+C-03,"Bảng băm dùng hàm nén (compression function) để làm gì?",true,10.2.1,
+C-04,"Thuật toán Prim xây cây khung nhỏ nhất thế nào?",true,14.7.1,
+C-05,"Heap được biểu diễn bằng mảng như thế nào?",true,9.3.2,
+C-06,"Docker container khác máy ảo thế nào?",false,,
+C-07,"React useEffect dùng khi nào?",false,,
+C-08,"TCP bắt tay ba bước diễn ra thế nào?",false,,
+C-09,"Cách nấu phở bò ngon?",false,,
+C-10,"Chiến tranh thế giới thứ hai kết thúc năm nào?",false,,

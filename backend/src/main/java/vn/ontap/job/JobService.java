@@ -9,6 +9,7 @@ import vn.ontap.common.ApiException;
 import vn.ontap.common.Messages;
 import vn.ontap.document.DocumentRepository;
 import vn.ontap.ingest.IngestPipeline;
+import vn.ontap.align.AlignmentPipeline;
 import vn.ontap.slides.SlideIngestPipeline;
 
 /** Chạy job nền xử lý giáo trình, chạy lại job lỗi (S-01-4, S-01-5). */
@@ -19,20 +20,25 @@ public class JobService {
     private final DocumentRepository documents;
     private final IngestPipeline pipeline;
     private final SlideIngestPipeline slidePipeline;
+    private final AlignmentPipeline alignmentPipeline;
     private final TaskExecutor executor;
 
-    public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline,
+    public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline, AlignmentPipeline alignmentPipeline,
                       @Qualifier("ingestExecutor") TaskExecutor executor) {
         this.jobs = jobs;
         this.documents = documents;
         this.pipeline = pipeline;
         this.slidePipeline = slidePipeline;
+        this.alignmentPipeline = alignmentPipeline;
         this.executor = executor;
     }
 
     public void submit(long jobId) {
         String type = jobs.type(jobId);
         if (JobRepository.INGEST_SLIDES.equals(type)) executor.execute(() -> slidePipeline.run(jobId));
+        else if (JobRepository.ALIGN.equals(type) || JobRepository.ALIGN_KEYWORD.equals(type)) {
+            executor.execute(() -> alignmentPipeline.run(jobId));
+        }
         else executor.execute(() -> pipeline.run(jobId));
     }
 
@@ -44,7 +50,7 @@ public class JobService {
         var job = get(jobId);
         if (!"FAILED".equals(job.status())) throw ApiException.conflict("JOB_NOT_FAILED", Messages.JOB_NOT_FAILED);
         jobs.resetForRetry(jobId);
-        documents.setStatus(job.documentId(), "PROCESSING");
+        if (JobRepository.isIngest(jobs.type(jobId))) documents.setStatus(job.documentId(), "PROCESSING");
         var view = get(jobId);
         submit(jobId);
         return view;
