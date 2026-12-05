@@ -3,7 +3,7 @@ id: US-06
 title: Bản đồ đối chiếu slide → mục sách
 sprint: S2
 status: approved     # draft → review → approved
-version: 4
+version: 5
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -27,11 +27,11 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 ## Cách tính (tất định, test được bằng mô hình giả)
 1. Truy vấn của slide = `title + text` của slide; vector truy vấn = embedding đã lưu của chunk slide (US-02), không gọi thêm Gemini.
 2. Hai danh sách ứng viên trên các đoạn của giáo trình CHÍNH: **vector** (top-20 theo cosine) và **từ khóa** (top-20 theo `ts_rank_cd` **chia cho độ dài đoạn** (cờ chuẩn hóa 2), truy vấn OR các từ gốc tiếng Anh của slide).
-3. **RRF:** điểm đoạn = Σ 1/(60 + hạng) trên hai danh sách. Điểm mục = điểm lớn nhất trong các đoạn của mục đó. Mục thuộc danh sách đọc được cộng `app.align.reading-list-boost` (mặc định 0,005).
+3. **RRF:** điểm đoạn = Σ 1/(60 + hạng) trên hai danh sách. Điểm mục = điểm lớn nhất trong các đoạn của mục đó. Mục thuộc danh sách đọc được cộng `app.align.reading-list-boost` (mặc định 0,002).
 4. Top-3 mục khác nhau theo điểm giảm dần (bằng điểm → số mục nhỏ hơn đứng trước).
-5. **Không có trong sách:** cosine lớn nhất giữa slide và mọi đoạn CHÍNH < `app.align.not-in-book-similarity` (mặc định 0,60; hiệu chỉnh chỉ trên 35 slide Stacks/List).
+5. **Không có trong sách:** cosine lớn nhất giữa slide và mọi đoạn CHÍNH < `app.align.not-in-book-similarity` (mặc định 0,68; hiệu chỉnh chỉ trên 35 slide Stacks/List `split=dev` của `eval/gold/align.csv`, embedding gemini-embedding-001 768 chiều).
 6. **Nhãn phạm vi** tính lúc đọc (đổi danh sách đọc không cần chạy lại): `NOT_IN_BOOK` theo bước 5; nếu môn chưa có danh sách đọc → `IN_BOOK`; mục top-1 thuộc danh sách → `IN_LIST`; ngược lại `OUT_OF_LIST`.
-7. Slide nội dung = slide có ≥ 4 từ; slide khác (tiêu đề, chỉ có hình) có `content:false`, không gợi ý, không nhãn.
+7. Slide nội dung = slide có **phần thân (không tính tiêu đề)** ≥ 4 từ; slide khác (slide bìa, chỉ tiêu đề, chỉ có hình) có `content:false`, không gợi ý, không nhãn.
 
 ## Scenario
 ### S-06-1 (R-06-1) — Chạy đối chiếu thành job, lưu kết quả
@@ -53,6 +53,8 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 - **Given** kết quả S-06-2; danh sách đọc `3.1–3.4`
 - **When** đọc kết quả; rồi `PUT` danh sách `6.1` và đọc lại
 - **Then** lần 1 slide 2 `OUT_OF_LIST`; lần 2 slide 2 `IN_LIST`, không có job mới. Chưa có danh sách đọc → `IN_BOOK`.
+
+> **Hiệu chỉnh (2026-12-06, 35 slide thật `split=dev`):** boost 0,005 / ngưỡng 0,60 → Hit@3 30/35 nhưng trượt cả hai ý R-06-4 (slide 7 → 6.1 vì boost; slide 13 cosine 0,662 > 0,60). Boost 0,002 / ngưỡng 0,68 → Hit@1 30/35, Hit@3 31/35, slide 7 `OUT_OF_LIST` (15.1.1), slide 13 `NOT_IN_BOOK`. Số độc lập đo trên `split=test` (US-17).
 
 ### S-06-5 (thuật toán) — RRF và cộng điểm danh sách đọc
 - **Given** danh sách vector `[a(6.2), b(6.1), c(3.3)]`, danh sách từ khóa `[b(6.1), a(6.2)]`
@@ -86,5 +88,6 @@ Là sinh viên, tôi muốn thấy mỗi slide ứng với tiểu mục nào, tr
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-03 | Cách tính tất định (RRF, ngưỡng, nhãn lúc đọc), scenario đầy đủ; R-06-3 chuyển sang eval | Chủ dự án (ủy quyền) |
+| 5 | 2026-12-06 | Hiệu chỉnh trên 35 slide thật (dev): boost 0,002, ngưỡng 0,68; slide nội dung tính theo phần thân — để đạt R-06-4 | Chủ dự án (ủy quyền) |
 | 4 | 2026-12-03 | Điểm từ khóa chia theo độ dài đoạn: không chuẩn hóa thì đoạn nối dài lặp "stack/keeps" (6.1.5) lấn đoạn 6.1 khớp gần trọn câu (S-06-2 đỏ) | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-03 | Thêm INVALID_MODE; keyword không khớp → NOT_IN_BOOK; job đối chiếu không đổi trạng thái tài liệu slide | Chủ dự án (ủy quyền) |
