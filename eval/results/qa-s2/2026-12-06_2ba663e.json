@@ -1,0 +1,456 @@
+{
+  "date": "2026-12-06",
+  "commit": "2ba663e",
+  "course": 5,
+  "results": [
+    {
+      "id": "S2Q-01",
+      "question": "Khi gọi pop() trên stack rỗng thì sao? Slide và sách có nói khác nhau không?",
+      "answerable": "true",
+      "expected_sections": "6.1.1;6.1.2",
+      "note": "Demo US-12: sách trả null; slide 5 'Stack Exceptions' nói ném ngoại lệ → kỳ vọng có câu 'Slide nói khác' + chip PHỤ",
+      "status": 200,
+      "seconds": 3.3,
+      "answer": "Khi gọi phương thức pop() trên một stack rỗng, trong tài liệu chính thì phương thức này sẽ trả về giá trị null [6.1.1, tr. 227]. Slide nói khác: Slide nói rằng việc cố gắng thực hiện thao tác pop trên một stack rỗng sẽ gây ra ngoại lệ (exception) gọi là StackEmptyException [2A-Stacks, slide 5].",
+      "citations": [
+        "[6.1.1, tr. 227]",
+        "[2A-Stacks, slide 5] PHỤ"
+      ],
+      "refused": false,
+      "retrieved": [
+        "6.1.1",
+        "6.1.1",
+        "6.1",
+        "6.1.2",
+        "6.4",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-02",
+      "question": "Stack khác queue thế nào?",
+      "answerable": "true",
+      "expected_sections": "6.1;6.1.1;6.2;6.2.1",
+      "note": "",
+      "status": 200,
+      "seconds": 3.1,
+      "answer": "Chào bạn, stack (ngăn xếp) là cấu trúc dữ liệu lưu trữ các đối tượng tuân theo nguyên tắc last-in, first-out (LIFO - vào sau ra trước), trong đó việc truy cập và xóa chỉ giới hạn ở một đầu gọi là \"top\" của stack [6.1, tr. 226] [6.1.1, tr. 227]. Ngược lại, queue (hàng đợi) là cấu trúc dữ liệu giữ các đối tượng trong một trình tự mà việc truy cập và xóa phần tử bị giới hạn ở phần tử đầu tiên, còn việc chèn phần tử giới hạn ở cuối dãy, tuân theo nguyên tắc first-in, first-out (FIFO - vào trước ra sau) [6.2.1, tr. 239].",
+      "citations": [
+        "[6.1, tr. 226]",
+        "[6.1.1, tr. 227]",
+        "[6.2.1, tr. 239]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "6.2.1",
+        "6",
+        "6.1.1",
+        "6.1",
+        "9.1",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-03",
+      "question": "Cài đặt deque bằng danh sách liên kết đôi như thế nào?",
+      "answerable": "true",
+      "expected_sections": "6.3.2",
+      "note": "",
+      "status": 200,
+      "seconds": 3.3,
+      "answer": "Chào bạn, vì deque yêu cầu các thao tác thêm và xóa ở cả hai đầu, danh sách liên kết đôi (doubly linked list) là cấu trúc phù hợp nhất để hiện thực hóa tất cả các thao tác một cách hiệu quả [6.3.2, tr. 250]. Thực tế, lớp DoublyLinkedList đã hiện thực hóa toàn bộ giao diện Deque, bạn chỉ cần thêm khai báo \"implements Deque<E>\" vào định nghĩa lớp đó để sử dụng [6.3.2, tr. 250].",
+      "citations": [
+        "[6.3.2, tr. 250]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "6.3.2",
+        "3.4.1",
+        "3.4",
+        "6.2.3",
+        "7.3.3",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-04",
+      "question": "Danh sách liên kết vòng được dùng vào việc gì?",
+      "answerable": "true",
+      "expected_sections": "3.3;3.3.1",
+      "note": "",
+      "status": 200,
+      "seconds": 4.4,
+      "answer": "Chào bạn, danh sách liên kết vòng (circularly linked list) có thể được ứng dụng để lập lịch vòng tròn (round-robin scheduling) một cách hiệu quả bằng cách lặp lại việc cấp một khoảng thời gian cho tiến trình ở đầu danh sách rồi gọi phương thức rotate() để chuyển phần tử đầu xuống cuối [3.3.2, tr. 129]. Ngoài ra, cấu trúc này cũng có thể được khái quát hóa thành hàng đợi vòng (circular queue) rất thích hợp cho các ứng dụng mà các phần tử được sắp xếp theo chu kỳ, chẳng hạn như trò chơi nhiều người chơi theo lượt hoặc lập lịch vòng tròn cho các tiến trình máy tính [6.2.4, tr. 246].",
+      "citations": [
+        "[3.3.2, tr. 129]",
+        "[6.2.4, tr. 246]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "3.7",
+        "3.3.2",
+        "3.3.2",
+        "3",
+        "6.2.4",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-05",
+      "question": "Làm sao đảo ngược một mảng bằng stack?",
+      "answerable": "true",
+      "expected_sections": "6.1.4",
+      "note": "",
+      "status": 200,
+      "seconds": 5.6,
+      "answer": "Chào bạn! Nhờ vào cơ chế LIFO (Last-In, First-Out), bạn có thể dùng stack như một công cụ tổng quát để đảo ngược một chuỗi dữ liệu [6.1.4, tr. 234]. Cụ thể để đảo ngược một mảng, bạn có thể tạo một stack rỗng dùng làm bộ nhớ phụ (auxiliary storage), đẩy (push) tất cả các phần tử của mảng vào stack, sau đó lấy (pop) các phần tử đó ra khỏi stack để ghi đè ngược lại các ô của mảng từ đầu đến cuối [6.1.4, tr. 234].",
+      "citations": [
+        "[6.1.4, tr. 234]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "6.1.4",
+        "6.1.2",
+        "6.1.2",
+        "6",
+        "6.1",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-06",
+      "question": "Vì sao chèn một phần tử vào giữa mảng lại tốn thời gian?",
+      "answerable": "true",
+      "expected_sections": "3.1;3.1.1;7.2;7.2.1",
+      "note": "",
+      "status": 200,
+      "seconds": 13.4,
+      "answer": "Khi chèn một phần tử vào vị trí i trong mảng (phương thức add(i, e)), thao tác này tốn thời gian vì các phần tử tại chỉ số i và cao hơn đều phải dịch chuyển để nhường chỗ, mất thời gian O(n - i + 1) [7.2, tr. 262]. Do đó, khi chèn vào giữa mảng, trung bình bạn sẽ phải dịch chuyển n/2 phần tử, dẫn đến thời gian thực thi trung bình là O(n) [7.2, tr. 262]. Việc dịch chuyển các phần tử này là bắt buộc để giữ nguyên thứ tự vốn có của các phần tử trước đó [3.1.2, tr. 110].",
+      "citations": [
+        "[7.2, tr. 262]",
+        "[3.1.2, tr. 110]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "7.2",
+        "3.1.2",
+        "7.2.3",
+        "7.2.3",
+        "7.2.3",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-07",
+      "question": "Giải thích hàm đệ quy tính giai thừa.",
+      "answerable": "true",
+      "expected_sections": "5.1.1",
+      "note": "",
+      "status": 200,
+      "seconds": 4.9,
+      "answer": "Chào bạn, hàm đệ quy tính giai thừa (factorial function) là một ví dụ minh họa kinh điển cho kỹ thuật đệ quy, dùng để tính giá trị $n!$ của một số nguyên dương $n$ hoặc trường hợp $n = 0$ [5, tr. 190] [5.1.1, tr. 191]. Định nghĩa đệ quy của hàm giai thừa gồm hai phần: trường hợp cơ sở (base case) quy định rằng $0! = 1$, và trường hợp đệ quy (recursive case) định nghĩa $n! = n \\cdot (n-1)!$ với $n \\ge 1$ [5.1.1, tr. 191]. Trong cài đặt bằng Java, phương pháp này lặp lại thông qua các lần gọi đệ quy chính nó mà không cần dùng các vòng lặp tường minh, với tiến trình kết thúc khi chạm đến trường hợp cơ sở [5.1.1, tr. 191].",
+      "citations": [
+        "[5, tr. 190]",
+        "[5.1.1, tr. 191]",
+        "[5.1.1, tr. 191]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "5.1.1",
+        "5.1.1",
+        "5",
+        "5.3",
+        "5",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-08",
+      "question": "Positional list là gì?",
+      "answerable": "true",
+      "expected_sections": "7.3;7.3.1;7.3.2",
+      "note": "",
+      "status": 200,
+      "seconds": 3.7,
+      "answer": "Chào bạn, positional list (danh sách có vị trí) được xem xét như một tập hợp các position (vị trí), trong đó mỗi position lưu trữ một phần tử [7.3.2, tr. 272]. Position đóng vai trò là một trừu tượng hóa tổng quát cho vị trí của một phần tử trong cấu trúc và hỗ trợ phương thức duy nhất là getElement() để trả về phần tử được lưu trữ tại vị trí đó [7.3.1, tr. 272].",
+      "citations": [
+        "[7.3.1, tr. 272]",
+        "[7.3.2, tr. 272]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "7.3.1",
+        "7.3.2",
+        "7.3.2",
+        "7",
+        "7.3.2",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-09",
+      "question": "Iterator trong Java dùng để làm gì?",
+      "answerable": "true",
+      "expected_sections": "7.4;7.4.1;7.4.2",
+      "note": "",
+      "status": 200,
+      "seconds": 3.6,
+      "answer": "Chào bạn, một iterator (trình lặp) đơn lẻ hỗ trợ đúng một lượt duyệt qua một collection (tập hợp); các lần gọi next() có thể được thực hiện cho đến khi tất cả các phần tử đã được báo cáo, nhưng không có cách nào để \"đặt lại\" iterator về đầu chuỗi [7.4.1, tr. 283]. Ngoài ra, một cấu trúc dữ liệu muốn cho phép lặp lại nhiều lần có thể hỗ trợ một phương thức trả về một iterator mới mỗi khi nó được gọi [7.4.1, tr. 283].",
+      "citations": [
+        "[7.4.1, tr. 283]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "7.4.1",
+        "7.4.2",
+        "8.4.4",
+        "7.4.2",
+        "7.5.1",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-10",
+      "question": "Merge sort chia để trị như thế nào?",
+      "answerable": "true",
+      "expected_sections": "12.1;12.1.1",
+      "note": "",
+      "status": 200,
+      "seconds": 2.8,
+      "answer": "Thuật toán merge-sort sử dụng mô hình thiết kế thuật toán divide-and-conquer (chia để trị) thông qua ba bước chính gồm: 1. Divide (Chia): Nếu chuỗi S có không hoặc một phần tử thì trả về S ngay lập tức vì nó đã được sắp xếp; ngược lại, loại bỏ tất cả các phần tử khỏi S và đưa chúng vào hai chuỗi S1 và S2, mỗi chuỗi chứa khoảng một nửa số phần tử của S (S1 chứa ⌊n/2⌋ phần tử đầu và S2 chứa ⌈n/2⌉ phần tử còn lại) [12.1.1, tr. 532]. 2. Conquer (Trị): Giải quyết đệ quy các bài toán con bằng cách sắp xếp các chuỗi S1 và S2 [12.1.1, tr. 532]. 3. Combine (Kết hợp): Đưa các phần tử trở lại S bằng cách hợp nhất hai chuỗi đã được sắp xếp S1 và S2 thành một chuỗi đã sắp xếp [12.1.1, tr. 532].",
+      "citations": [
+        "[12.1.1, tr. 532]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "12.1",
+        "12.1.1",
+        "12",
+        "12.1.1",
+        "Contents",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-11",
+      "question": "Hàng đợi ưu tiên (priority queue) là gì?",
+      "answerable": "true",
+      "expected_sections": "9.1",
+      "note": "",
+      "status": 200,
+      "seconds": 2.9,
+      "answer": "Mình xin giải đáp câu hỏi của bạn: Hàng đợi ưu tiên (priority queue) là một tập hợp các phần tử có gắn độ ưu tiên, cho phép chèn phần tử tùy ý và cho phép loại bỏ phần tử có độ ưu tiên cao nhất [9.1.1, tr. 360]. Khi một phần tử được thêm vào hàng đợi ưu tiên, người dùng chỉ định độ ưu tiên của nó bằng cách cung cấp một key liên kết, và phần tử có key tối thiểu (minimal key) sẽ là phần tử tiếp theo được lấy ra khỏi hàng đợi [9.1.1, tr. 360].",
+      "citations": [
+        "[9.1.1, tr. 360]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "9.1",
+        "9",
+        "9.2",
+        "9.1.2",
+        "9.1.1",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-12",
+      "question": "Chèn một khóa mới vào cây nhị phân tìm kiếm như thế nào?",
+      "answerable": "true",
+      "expected_sections": "11.1;11.1.2",
+      "note": "",
+      "status": 200,
+      "seconds": 2.9,
+      "answer": "Chào bạn, thao tác chèn một khóa mới (put(k, v)) trong cây nhị phân tìm kiếm bắt đầu bằng việc tìm kiếm một mục có khóa k [11.1.2, tr. 463]. Nếu tìm thấy, giá trị hiện tại của mục đó sẽ được gán lại [11.1.2, tr. 463]. Nếu không tìm thấy, mục mới có thể được chèn vào cây bằng cách mở rộng nút lá (external position) đã đến được ở cuối quá trình tìm kiếm không thành công thành một nút trong (internal node) thông qua thao tác expandExternal(p, e) [11.1.2, tr. 463].",
+      "citations": [
+        "[11.1.2, tr. 463]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "11.1.2",
+        "11.1.1",
+        "11.1",
+        "11",
+        "8.4.3",
+        "1-ListDataStructures",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-13",
+      "question": "Duyệt cây theo chiều rộng dùng cấu trúc dữ liệu gì?",
+      "answerable": "true",
+      "expected_sections": "8.4.2",
+      "note": "",
+      "status": 200,
+      "seconds": 2.3,
+      "answer": "Chào bạn, duyệt cây theo chiều rộng (breadth-first traversal) sử dụng cấu trúc dữ liệu queue để tạo ra ngữ nghĩa FIFO (first-in first-out) cho thứ tự các nút mà chúng ta ghé thăm [8.4.2, tr. 336].",
+      "citations": [
+        "[8.4.2, tr. 336]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "6.2.1",
+        "6.2",
+        "8.4.2",
+        "6.3",
+        "6.2.3",
+        "1-ListDataStructures",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-14",
+      "question": "Thuật toán Kruskal tìm cây khung nhỏ nhất như thế nào?",
+      "answerable": "true",
+      "expected_sections": "14.7;14.7.2",
+      "note": "",
+      "status": 200,
+      "seconds": 2.5,
+      "answer": "Thuật toán Kruskal duy trì nhiều cây nhỏ hơn trong một forest (rừng), sau đó lặp đi lặp lại việc hợp nhất các cặp cây cho đến khi một cây duy nhất bao trùm toàn bộ đồ thị [14.7.2, tr. 667]. Ban đầu, mỗi đỉnh nằm trong một cluster (cụm) riêng của nó [14.7.2, tr. 667]. Thuật toán xem xét từng cạnh theo thứ tự trọng số tăng dần [14.7.2, tr. 667]. Nếu một cạnh kết nối hai đỉnh trong hai cluster khác nhau, cạnh đó được thêm vào tập hợp các cạnh của cây khung nhỏ nhất (minimum spanning tree) và hai cây được hợp lại; nếu cạnh nối hai đỉnh trong cùng một cluster, nó sẽ bị loại bỏ [14.7.2, tr. 667].",
+      "citations": [
+        "[14.7.2, tr. 667]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "14.7.2",
+        "14.7",
+        "14.7",
+        "14.7.1",
+        "14",
+        "2A-Stacks",
+        "1-ListDataStructures"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-15",
+      "question": "Quick sort chọn pivot và phân hoạch mảng như thế nào?",
+      "answerable": "true",
+      "expected_sections": "12.2;12.2.1",
+      "note": "",
+      "status": 200,
+      "seconds": 2.7,
+      "answer": "Trong thuật toán quick-sort, để phân hoạch (divide) một dãy S, bạn chọn một phần tử cụ thể x từ S làm pivot (thường được chọn là phần tử cuối cùng trong S). Sau đó, bạn loại bỏ tất cả các phần tử khỏi S và đưa chúng vào ba dãy: L (chứa các phần tử nhỏ hơn pivot), E (chứa các phần tử bằng pivot), và G (chứa các phần tử lớn hơn pivot) [12.2, tr. 544]. Đối với quick-sort cài đặt tại chỗ (in-place) trên mảng, thuật toán sử dụng dãy đầu vào để lưu trữ các dãy con một cách ngầm định thông qua một dải vị trí được xác định bởi chỉ số bên trái a và chỉ số bên phải b, chọn pivot là phần tử ở vị trí b (S[b]) và thực hiện hoán đổi phần tử (element swapping) bằng hai con trỏ quét từ hai đầu vào giữa [12.2.2, tr. 553].",
+      "citations": [
+        "[12.2, tr. 544]",
+        "[12.2.2, tr. 553]"
+      ],
+      "refused": false,
+      "retrieved": [
+        "12.2",
+        "12.2.1",
+        "12",
+        "12.2",
+        "12.2.2",
+        "2A-Stacks",
+        "2A-Stacks"
+      ],
+      "expected_in_context": true
+    },
+    {
+      "id": "S2Q-16",
+      "question": "Kubernetes là gì và dùng để làm gì?",
+      "answerable": "false",
+      "expected_sections": "",
+      "note": "Demo US-12: phải từ chối",
+      "status": 200,
+      "seconds": 0.9,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": [],
+      "refused": true,
+      "retrieved": [
+        "<từ chối tầng 1>"
+      ],
+      "expected_in_context": null
+    },
+    {
+      "id": "S2Q-17",
+      "question": "Cách cấu hình Spring Security với JWT?",
+      "answerable": "false",
+      "expected_sections": "",
+      "note": "",
+      "status": 200,
+      "seconds": 1.1,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": [],
+      "refused": true,
+      "retrieved": [
+        "<từ chối tầng 1>"
+      ],
+      "expected_in_context": null
+    },
+    {
+      "id": "S2Q-18",
+      "question": "Định lý Pythagoras phát biểu thế nào?",
+      "answerable": "false",
+      "expected_sections": "",
+      "note": "",
+      "status": 200,
+      "seconds": 0.9,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": [],
+      "refused": true,
+      "retrieved": [
+        "<từ chối tầng 1>"
+      ],
+      "expected_in_context": null
+    },
+    {
+      "id": "S2Q-19",
+      "question": "Mạng nơ-ron tích chập (CNN) hoạt động thế nào?",
+      "answerable": "false",
+      "expected_sections": "",
+      "note": "",
+      "status": 200,
+      "seconds": 0.9,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": [],
+      "refused": true,
+      "retrieved": [
+        "<từ chối tầng 1>"
+      ],
+      "expected_in_context": null
+    },
+    {
+      "id": "S2Q-20",
+      "question": "SQL JOIN khác UNION thế nào?",
+      "answerable": "false",
+      "expected_sections": "",
+      "note": "",
+      "status": 200,
+      "seconds": 1.0,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": [],
+      "refused": true,
+      "retrieved": [
+        "<từ chối tầng 1>"
+      ],
+      "expected_in_context": null
+    }
+  ]
+}
