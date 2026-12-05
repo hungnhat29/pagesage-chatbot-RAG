@@ -1,0 +1,21 @@
+id,question,answerable,expected_sections,note
+S2Q-01,"Khi gọi pop() trên stack rỗng thì sao? Slide và sách có nói khác nhau không?",true,6.1.1;6.1.2,"Demo US-12: sách trả null; slide 5 'Stack Exceptions' nói ném ngoại lệ → kỳ vọng có câu 'Slide nói khác' + chip PHỤ"
+S2Q-02,"Stack khác queue thế nào?",true,6.1;6.1.1;6.2;6.2.1,
+S2Q-03,"Cài đặt deque bằng danh sách liên kết đôi như thế nào?",true,6.3.2,
+S2Q-04,"Danh sách liên kết vòng được dùng vào việc gì?",true,3.3;3.3.1,
+S2Q-05,"Làm sao đảo ngược một mảng bằng stack?",true,6.1.4,
+S2Q-06,"Vì sao chèn một phần tử vào giữa mảng lại tốn thời gian?",true,3.1;3.1.1;7.2;7.2.1,
+S2Q-07,"Giải thích hàm đệ quy tính giai thừa.",true,5.1.1,
+S2Q-08,"Positional list là gì?",true,7.3;7.3.1;7.3.2,
+S2Q-09,"Iterator trong Java dùng để làm gì?",true,7.4;7.4.1;7.4.2,
+S2Q-10,"Merge sort chia để trị như thế nào?",true,12.1;12.1.1,
+S2Q-11,"Hàng đợi ưu tiên (priority queue) là gì?",true,9.1,
+S2Q-12,"Chèn một khóa mới vào cây nhị phân tìm kiếm như thế nào?",true,11.1;11.1.2,
+S2Q-13,"Duyệt cây theo chiều rộng dùng cấu trúc dữ liệu gì?",true,8.4.2,
+S2Q-14,"Thuật toán Kruskal tìm cây khung nhỏ nhất như thế nào?",true,14.7;14.7.2,
+S2Q-15,"Quick sort chọn pivot và phân hoạch mảng như thế nào?",true,12.2;12.2.1,
+S2Q-16,"Kubernetes là gì và dùng để làm gì?",false,,Demo US-12: phải từ chối
+S2Q-17,"Cách cấu hình Spring Security với JWT?",false,,
+S2Q-18,"Định lý Pythagoras phát biểu thế nào?",false,,
+S2Q-19,"Mạng nơ-ron tích chập (CNN) hoạt động thế nào?",false,,
+S2Q-20,"SQL JOIN khác UNION thế nào?",false,,
