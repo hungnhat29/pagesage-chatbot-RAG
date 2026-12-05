@@ -50,6 +50,14 @@ app:
   qa:
     top-k: 5
     max-question-chars: 1000
+  # US-06: đối chiếu slide → mục sách. Ngưỡng/boost hiệu chỉnh 2026-12-06 trên 35 slide dev (specs/US-06 v5).
+  align:
+    vector-k: 20
+    keyword-k: 20
+    rrf-k: 60
+    reading-list-boost: ${ALIGN_READING_LIST_BOOST:0.002}
+    not-in-book-similarity: ${ALIGN_NOT_IN_BOOK_SIMILARITY:0.68}
+    min-content-words: 4
 
 springdoc:
   api-docs:

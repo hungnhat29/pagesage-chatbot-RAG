@@ -42,8 +42,8 @@ public class AlignmentPipeline {
                              @Value("${app.align.vector-k:20}") int vectorK,
                              @Value("${app.align.keyword-k:20}") int keywordK,
                              @Value("${app.align.rrf-k:60}") int rrfK,
-                             @Value("${app.align.reading-list-boost:0.005}") double boost,
-                             @Value("${app.align.not-in-book-similarity:0.60}") double notInBookSimilarity,
+                             @Value("${app.align.reading-list-boost:0.002}") double boost,
+                             @Value("${app.align.not-in-book-similarity:0.68}") double notInBookSimilarity,
                              @Value("${app.align.min-content-words:4}") int minContentWords) {
         this.jobs = jobs;
         this.documents = documents;
@@ -87,7 +87,7 @@ public class AlignmentPipeline {
 
     private void alignSlide(long mainDocId, SlideRow slide, String mode, ReadingList list) {
         String text = (slide.title() + "\n" + slide.text()).strip();
-        boolean content = words(text) >= minContentWords;
+        boolean content = isContent(slide.title(), slide.text(), minContentWords);
         if (!content) {
             results.saveSlide(slide.id(), mode, false, null, false);
             return;
@@ -107,6 +107,11 @@ public class AlignmentPipeline {
         List<SectionScore> top = HybridRanker.rank(vector.stream().map(SearchRepository.VectorHit::hit).toList(),
                 keyword, list::contains, boost, rrfK, 3);
         results.saveSuggestions(slide.id(), mode, top);
+    }
+
+    /** Slide nội dung: phần thân (không tính tiêu đề) có ít nhất {@code min} từ — slide bìa/chỉ tiêu đề thì không. */
+    static boolean isContent(String title, String body, int min) {
+        return words(body == null ? "" : body) >= min;
     }
 
     static int words(String text) {
