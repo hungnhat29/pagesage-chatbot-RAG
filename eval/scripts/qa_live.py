@@ -46,7 +46,7 @@ def sections_from_logs(since):
     for line in text.splitlines():
         m = re.search(r"qa course=\d+ .*sections=\[(.*)]", line)
         if m:
-            out.append([s.strip() for s in m.group(1).split(", ") if s.strip()])
+            out.append([x.strip() for x in re.findall(r"([^\[\],]+?), (?:tr\.|slide) \d+", m.group(1))])
         elif re.search(r"qa course=\d+ từ chối tầng 1", line):
             out.append(["<từ chối tầng 1>"])
     return out
@@ -82,7 +82,8 @@ def main():
             for r, secs_ in zip(results, found):
                 r["retrieved"] = secs_
                 exp = [x for x in r.get("expected_sections", "").split(";") if x]
-                r["expected_in_context"] = any(any(s.startswith(e + ",") for s in secs_) for e in exp) if exp else None
+                # mục kỳ vọng hoặc mục con của nó (vd 3.3.2 thuộc 3.3) có trong ngữ cảnh
+                r["expected_in_context"] = any(any(x == e or x.startswith(e + ".") for x in secs_) for e in exp) if exp else None
         else:
             print(f"cảnh báo: {len(found)} dòng log cho {len(results)} câu — bỏ qua phần ngữ cảnh")
 

@@ -30,7 +30,9 @@ import java.util.regex.Pattern;
 @Service
 public class QaService {
     private static final Logger log = LoggerFactory.getLogger(QaService.class);
-    private static final Pattern MARKER = Pattern.compile("\\[#(\\d+)]");
+    /** Dấu trích dẫn [#12] hoặc dấu gộp [#12, #34] (mô hình thật đôi khi gộp dù prompt cấm — S-12-3). */
+    private static final Pattern MARKER = Pattern.compile("\\[#(\\d+(?:\\s*,\\s*#?\\d+)*)]");
+    private static final Pattern ID = Pattern.compile("\\d+");
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
     private static final String MODEL_REFUSAL = "Mình không thấy";
     private static final int CANDIDATES = 20;
@@ -188,9 +190,14 @@ public class QaService {
         StringBuilder sb = new StringBuilder();
         while (m.find()) {
             hasMarker = true;
-            ChunkMeta c = allowed.get(Long.parseLong(m.group(1)));
-            if (c != null) hasValid = true;
-            m.appendReplacement(sb, Matcher.quoteReplacement(c == null ? "" : c.label()));
+            List<String> labels = new ArrayList<>();
+            Matcher id = ID.matcher(m.group(1));
+            while (id.find()) {
+                ChunkMeta c = allowed.get(Long.parseLong(id.group()));
+                if (c != null && !labels.contains(c.label())) labels.add(c.label());
+            }
+            if (!labels.isEmpty()) hasValid = true;
+            m.appendReplacement(sb, Matcher.quoteReplacement(String.join(" ", labels)));
         }
         m.appendTail(sb);
         if (hasMarker && !hasValid) return null;

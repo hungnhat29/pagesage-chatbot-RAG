@@ -3,7 +3,7 @@ id: US-12
 title: Câu trả lời tin được: ưu tiên sách, biết từ chối (gồm R-11-2)
 sprint: S2
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 2", 2026-12-03/06) — cần chủ dự án đọc lại ở buổi review S2
 priority: Must
@@ -52,6 +52,7 @@ Là sinh viên, tôi muốn câu trả lời dựa trên giáo trình trước, 
 - **Given** mô hình trả `"Stack là LIFO [#c1]. Queue là FIFO [#999999]. Tóm lại nên ôn kỹ."`, `chunkIds:[c1, 999999]`
 - **When** hỏi
 - **Then** `answer` = `"Stack là LIFO [6.1, tr. 226]. Tóm lại nên ôn kỹ."`; `citations` chỉ có `c1`.
+- **And** dấu gộp nhiều ID `[#c1, #42]` (mô hình thật hay viết dù prompt cấm) được xử lý như từng dấu riêng: ID hợp lệ thay bằng nhãn cách nhau một khoảng trắng, ID lạ bỏ; không bao giờ còn chuỗi `[#` trong câu trả lời.
 
 ### S-12-4 (R-12-3) — Ngữ cảnh có PHỤ sau CHÍNH; trích dẫn slide có nhãn PHỤ
 - **Given** môn A có thêm bộ slide `2A-Stacks.pptx` READY (fixture `alignmentDeck`); mô hình trả câu trích một đoạn CHÍNH và một đoạn PHỤ
@@ -91,5 +92,6 @@ Là sinh viên, tôi muốn câu trả lời dựa trên giáo trình trước, 
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
+| 4 | 2026-12-06 | S-12-3: xử lý dấu gộp nhiều ID — T-35 thật cho thấy "[#360, #977]" lọt ra câu trả lời | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | Hiệu chỉnh thật: tầng 1 chỉ theo ngưỡng 0,60; prompt viết lại v2 (bản v1 tự chèn tên sách vào câu ngoài môn → độ tương đồng giả 0,66–0,72) | Chủ dự án (ủy quyền) |
 | 2 | 2026-12-06 | Scenario đầy đủ, gộp R-11-2, từ chối 2 tầng, hậu kiểm theo câu, trích dẫn PHỤ | Chủ dự án (ủy quyền) |

@@ -32,6 +32,17 @@ class AnswerPostCheckTest {
     }
 
     @Test
+    @DisplayName("S-12-3: dấu gộp nhiều ID [#a, #b] (mô hình thật hay viết) → giữ ID hợp lệ, bỏ ID lạ, không lộ '[#'")
+    void multiIdMarkers() {
+        var raw = new AnswerWithCitations(
+                "Stack là LIFO [#11, #42]. Cả hai nguồn [#11, #55]. Bịa [#998, #999]. Hết.", List.of(11L, 42L, 55L));
+        var r = QaService.resolve(raw, List.of(C1, S5));
+        assertThat(r.answer()).isEqualTo("Stack là LIFO [6.1, tr. 226]. Cả hai nguồn [6.1, tr. 226] [2A-Stacks, slide 5]. Hết.");
+        assertThat(r.answer()).doesNotContain("[#");
+        assertThat(r.citations()).extracting(QaService.Citation::chunkId).containsExactly(11L, 55L);
+    }
+
+    @Test
     @DisplayName("S-12-4: trích dẫn đoạn slide → nhãn [2A-Stacks, slide 5], vai trò SECONDARY")
     void secondaryLabel() {
         var raw = new AnswerWithCitations("Sách: pop() trả null [#11]. Slide nói khác: pop() ném ngoại lệ [#55].", List.of(11L, 55L));
