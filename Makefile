@@ -20,8 +20,11 @@ seed:          ## tạo môn demo: make seed SEED_PDF=/đường/dẫn/goodrich.
 	SEED_PDF=$(SEED_PDF) ./scripts/seed.sh
 dump:
 	mkdir -p backups && $(COMPOSE) exec -T postgres pg_dump -U app app | gzip > backups/$$(date +%F).sql.gz
+# US-17: make eval-align COURSE=<id môn có giáo trình CHÍNH> [BASE_URL=http://localhost:8080]
+BASE_URL ?= http://localhost:8080
 eval-align:
-	./scripts/eval.sh align
+	python -m unittest eval/scripts/test_eval_align.py
+	python -I eval/scripts/eval_align.py --base $(BASE_URL) --course $(COURSE) --zip docs/demo/1_CSD201.zip
 eval-discrepancy:
 	./scripts/eval.sh discrepancy
 eval-qa:
