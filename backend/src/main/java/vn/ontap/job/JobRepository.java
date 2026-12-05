@@ -19,10 +19,21 @@ public class JobRepository {
 
     public JobRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    public static final String INGEST = "INGEST";
+    public static final String INGEST_SLIDES = "INGEST_SLIDES";
+
     public long insert(long documentId) {
+        return insert(documentId, INGEST);
+    }
+
+    public long insert(long documentId, String type) {
         return jdbc.queryForObject("""
                 insert into job(document_id, type, status, progress, stage)
-                values (?, 'INGEST', 'PENDING', 0, 'Chờ xử lý') returning id""", Long.class, documentId);
+                values (?, ?, 'PENDING', 0, 'Chờ xử lý') returning id""", Long.class, documentId, type);
+    }
+
+    public String type(long id) {
+        return jdbc.query("select type from job where id = ?", (rs, i) -> rs.getString(1), id).stream().findFirst().orElse(INGEST);
     }
 
     public Optional<JobView> findById(long id) {

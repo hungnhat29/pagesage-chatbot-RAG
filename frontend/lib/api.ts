@@ -1,4 +1,4 @@
-import type { ChunkView, Course, Job, QaResult, Toc, UploadResult } from "./types";
+import type { ChunkView, Course, Job, QaResult, ReadingList, SlidesView, Toc, UploadResult } from "./types";
 
 export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
 
@@ -55,6 +55,16 @@ export const api = {
     form.append("replace", String(replace));
     return request<UploadResult>(`/api/courses/${courseId}/documents`, { method: "POST", body: form });
   },
+  uploadSlides: (courseId: number, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("role", "SECONDARY");
+    return request<UploadResult>(`/api/courses/${courseId}/documents`, { method: "POST", body: form });
+  },
+  getSlides: (documentId: number) => request<SlidesView>(`/api/documents/${documentId}/slides`),
+  getReadingList: (courseId: number) => request<ReadingList>(`/api/courses/${courseId}/reading-list`),
+  saveReadingList: (courseId: number, text: string) =>
+    request<ReadingList>(`/api/courses/${courseId}/reading-list`, jsonInit("PUT", { text })),
   getJob: (id: number) => request<Job>(`/api/jobs/${id}`),
   retryJob: (id: number) => request<Job>(`/api/jobs/${id}/retry`, { method: "POST" }),
   getToc: (documentId: number) => request<Toc>(`/api/documents/${documentId}/toc`),

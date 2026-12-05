@@ -24,7 +24,8 @@ public class CourseController {
 
     public record CreateCourse(String name) {}
 
-    public record CourseView(long id, String name, String createdAt, DocumentSummary mainDocument) {}
+    public record CourseView(long id, String name, String createdAt, DocumentSummary mainDocument,
+                             List<DocumentSummary> secondaryDocuments) {}
 
     private final CourseRepository courses;
     private final DocumentRepository documents;
@@ -58,6 +59,7 @@ public class CourseController {
     }
 
     private CourseView view(CourseRepository.CourseRow c) {
-        return new CourseView(c.id(), c.name(), c.createdAt().toString(), documents.findMainSummary(c.id()).orElse(null));
+        return new CourseView(c.id(), c.name(), c.createdAt().toString(), documents.findMainSummary(c.id()).orElse(null),
+                documents.findSecondarySummaries(c.id()));
     }
 }

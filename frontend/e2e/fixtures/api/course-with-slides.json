@@ -1,0 +1,6 @@
+{ "id": 1, "name": "CTDL&GT Java", "createdAt": "2026-12-08T08:30:00Z",
+  "mainDocument": { "id": 11, "filename": "goodrich.pdf", "role": "MAIN", "status": "READY", "pageCount": 738, "warning": null, "jobId": 7 },
+  "secondaryDocuments": [
+    { "id": 21, "filename": "2A-Stacks.ppt", "role": "SECONDARY", "status": "READY", "pageCount": 5, "warning": null, "jobId": 31 },
+    { "id": 22, "filename": "broken.pptx", "role": "SECONDARY", "status": "FAILED", "pageCount": null, "warning": null, "jobId": 32 }
+  ] }

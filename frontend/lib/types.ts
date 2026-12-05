@@ -18,6 +18,28 @@ export interface Course {
   name: string;
   createdAt: string;
   mainDocument: DocumentSummary | null;
+  /** US-02: slide nguồn PHỤ theo thứ tự tải (backend cũ có thể chưa trả → coi như []). */
+  secondaryDocuments?: DocumentSummary[];
+}
+
+export interface SlideView {
+  number: number;
+  title: string;
+  text: string;
+  hasImage: boolean;
+}
+
+export interface SlidesView {
+  documentId: number;
+  filename: string;
+  role: Role;
+  status: DocumentStatus;
+  slides: SlideView[];
+}
+
+export interface ReadingList {
+  text: string;
+  items: { from: string; to: string }[];
 }
 
 export interface Job {
