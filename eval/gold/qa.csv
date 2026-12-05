@@ -24,3 +24,28 @@ QA-22,"Cơ chế bắt tay 0-RTT trong giao thức HTTP/3 trên nền QUIC hoạ
 QA-23,"PostgreSQL thực hiện cơ chế MVCC (Multi-Version Concurrency Control) để cô lập giao dịch SQL như thế nào?",false,,,"Không có trong tài liệu môn học (giáo trình không đề cập hệ quản trị cơ sở dữ liệu PostgreSQL hay MVCC)."
 QA-24,"Độ phức tạp tính toán của cơ chế Self-Attention trong kiến trúc Transformer theo độ dài chuỗi là bao nhiêu?",false,,,"Không có trong tài liệu môn học (giáo trình không đề cập mạng nơ-ron hay kiến trúc Transformer)."
 QA-25,"Thuật toán đồng thuận Raft bầu chọn Leader và xử lý split-brain như thế nào?",false,,,"Không có trong tài liệu môn học (giáo trình không đề cập hệ thống phân tán hay thuật toán Raft)."
+QA-26,Dùng toán tử == và Arrays.equals để so sánh hai mảng trong Java khác nhau thế nào?,true,3.5.1,139,"== chỉ so sánh hai biến có cùng tham chiếu tới một mảng; Arrays.equals(a,b) so sánh từng cặp phần tử tương ứng (cùng độ dài và các phần tử bằng nhau)."
+QA-27,Phương thức clone() của mảng tạo bản sao nông (shallow copy) nghĩa là gì?,true,3.6.1,142,Mảng mới có các ô tham chiếu tới cùng các đối tượng của mảng gốc; bản thân đối tượng không được sao chép.
+QA-28,Mật mã Caesar được cài đặt bằng mảng ký tự như thế nào?,true,3.1.4,115,Mỗi chữ cái được thay bằng chữ cách nó r vị trí trong bảng chữ cái (quay vòng); dùng mảng ký tự để mã hóa/giải mã qua phép cộng có modulo.
+QA-29,Thuật toán sắp xếp chèn (insertion sort) trên mảng hoạt động thế nào?,true,3.1.2,110,"Lần lượt lấy từng phần tử, dịch các phần tử lớn hơn nó ở phía trước sang phải rồi chèn nó vào đúng chỗ trong phần đầu đã được sắp xếp."
+QA-30,Hàm đệ quy vẽ thước kẻ kiểu Anh (English ruler) hoạt động ra sao?,true,5.1.2,193,"Một khoảng có vạch giữa dài L gồm: khoảng với vạch giữa L−1, một vạch dài L, rồi lại khoảng với vạch giữa L−1 (đệ quy tới L = 0)."
+QA-31,Đệ quy nhị phân (binary recursion) là gì? Cho ví dụ trong giáo trình.,true,5.3.2,211,Mỗi lần gọi thực hiện hai lời gọi đệ quy; ví dụ tính tổng mảng bằng cách chia đôi và cộng tổng hai nửa.
+QA-32,Bảy hàm số thường dùng trong phân tích thuật toán gồm những hàm nào?,true,4.2,156,"Hằng số, logarit, tuyến tính, n log n, bậc hai, bậc ba (đa thức) và hàm mũ."
+QA-33,ADT Map trong giáo trình cung cấp những phương thức chính nào?,true,10.1.1,403,"size, isEmpty, get(k), put(k,v), remove(k), keySet, values, entrySet."
+QA-34,Sorted map bổ sung những thao tác gì so với map thông thường?,true,10.3,428,"Truy vấn theo thứ tự khóa: firstEntry, lastEntry, ceilingEntry, floorEntry, lowerEntry, higherEntry, subMap."
+QA-35,Skip list là gì và thao tác tìm kiếm có độ phức tạp kỳ vọng bao nhiêu?,true,10.4,436,"Chuỗi nhiều tầng danh sách liên kết sắp xếp, tầng trên chứa ngẫu nhiên khoảng một nửa tầng dưới; tìm kiếm, chèn, xóa có thời gian kỳ vọng O(log n)."
+QA-36,ADT Set hỗ trợ những phép toán nào?,true,10.5.1,445,"add, remove, contains, iterator và các phép tập hợp addAll (hợp), retainAll (giao), removeAll (hiệu)."
+QA-37,"Cây (2,4) phải thỏa mãn những tính chất nào?",true,11.5.2,503,Tính chất kích thước: mỗi nút trong có tối đa 4 con; tính chất độ sâu: mọi nút ngoài có cùng độ sâu.
+QA-38,Splaying trong cây splay gồm những bước xoay nào?,true,11.4.1,488,"Các bước zig-zig, zig-zag và zig, lặp lại cho đến khi nút được đưa lên gốc."
+QA-39,Heap-sort sắp xếp một dãy như thế nào và chạy trong thời gian bao nhiêu?,true,9.4.2,388,"Đưa các phần tử vào heap (pha 1) rồi lần lượt removeMin (pha 2); tổng thời gian O(n log n), có thể làm tại chỗ trên mảng."
+QA-40,Biểu diễn đồ thị bằng ma trận kề (adjacency matrix) tốn bao nhiêu bộ nhớ và kiểm tra cạnh nhanh thế nào?,true,14.2.4,625,"Ma trận n×n, tốn O(n²) bộ nhớ; kiểm tra có cạnh (u,v) hay không trong O(1)."
+QA-41,Thuật toán Floyd-Warshall tính bao đóng bắc cầu của đồ thị có hướng thế nào?,true,14.4,643,"Duyệt các đỉnh trung gian k = 1..n, thêm cạnh (i,j) nếu đã có (i,k) và (k,j); thời gian O(n³)."
+QA-42,Sắp xếp topo (topological ordering) chỉ áp dụng được cho loại đồ thị nào?,true,14.5.1,647,"Đồ thị có hướng không có chu trình (DAG); mọi cạnh (vi, vj) có i < j trong thứ tự."
+QA-43,Thuật toán so khớp chuỗi brute-force hoạt động thế nào và tốn bao nhiêu thời gian?,true,13.2.1,576,Thử mọi vị trí đặt mẫu trên văn bản và so từng ký tự; trường hợp xấu nhất O(nm).
+QA-44,Thuật toán Boyer-Moore dùng những heuristic nào để so khớp chuỗi nhanh hơn?,true,13.2.2,578,Heuristic looking-glass (so từ cuối mẫu ngược lại) và character-jump (nhảy dựa vào ký tự không khớp).
+QA-45,Quy hoạch động giải bài toán chuỗi con chung dài nhất (LCS) như thế nào?,true,13.5.2,601,"Lập bảng L[j][k] là độ dài LCS của hai tiền tố, tính từ các ô nhỏ hơn: bằng L[j−1][k−1]+1 nếu ký tự khớp, ngược lại max của hai ô kề; thời gian O(nm)."
+QA-46,Git rebase khác git merge thế nào?,false,,,Không có trong tài liệu môn học (giáo trình không đề cập Git).
+QA-47,Giao thức OAuth 2.0 cấp access token như thế nào?,false,,,Không có trong tài liệu môn học (giáo trình không đề cập giao thức xác thực web).
+QA-48,Cách tính đạo hàm của hàm hợp?,false,,,Không có trong tài liệu môn học (giáo trình không dạy giải tích).
+QA-49,Python list comprehension viết như thế nào?,false,,,"Không có trong tài liệu môn học (giáo trình dùng Java, không đề cập Python)."
+QA-50,Mô hình MVC trong phát triển web là gì?,false,,,Không có trong tài liệu môn học (giáo trình không đề cập kiến trúc ứng dụng web).
