@@ -62,4 +62,45 @@ test.describe("US-19 — Trang Kết quả benchmark", () => {
     await page.goto("/results");
     await expect(page.getByTestId("results-qa")).toContainText("Mẫu nhỏ — chỉ báo");
   });
+
+  test("S-19-R: 375 px — mỗi hàng xếp dọc, 4 ô và nhãn nằm trọn trong thẻ, không cuộn ngang; header còn cho trình đọc màn hình", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await results(page, fixture("results"));
+    await page.goto("/results");
+    for (const id of ["align", "discrepancy", "qa"]) {
+      const card = page.getByTestId(`results-${id}`);
+      await expect(card).toBeVisible();
+      const box = (await card.boundingBox())!;
+      const scrolls = await card.evaluate((el) =>
+        [...el.querySelectorAll("*")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible").length);
+      expect(scrolls, `${id}: có khung cuộn ngang`).toBe(0);
+      await expect(card.getByRole("columnheader", { name: "Kết quả" })).toHaveCount(1);
+      const rows = card.locator("tbody tr");
+      const n = await rows.count();
+      expect(n).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        const row = rows.nth(i);
+        await expect(row.getByText("Ngưỡng đã khóa", { exact: true })).toBeVisible();
+        await expect(row.getByText("Kết quả", { exact: true })).toBeVisible();
+        const cells = row.locator("th, td");
+        await expect(cells).toHaveCount(4);
+        const parts = [cells.nth(0), cells.nth(1), cells.nth(2), cells.nth(3), row.getByTestId("verdict")];
+        for (const part of parts) {
+          if ((await part.count()) === 0) continue;
+          const b = (await part.boundingBox())!;
+          expect(b.x, `${id} hàng ${i}: lệch trái`).toBeGreaterThanOrEqual(box.x - 1);
+          expect(b.x + b.width, `${id} hàng ${i}: bị cắt bên phải`).toBeLessThanOrEqual(box.x + box.width + 1);
+        }
+      }
+    }
+  });
+
+  test("S-19-R: ≥ 640 px — dạng bảng 4 cột có hàng tiêu đề, không hiện nhãn ô", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 800 });
+    await results(page, fixture("results"));
+    await page.goto("/results");
+    const qa = page.getByTestId("results-qa");
+    await expect(qa.getByRole("columnheader", { name: "Ghi chú" })).toBeVisible();
+    await expect(qa.locator("tbody tr").first().getByText("Kết quả", { exact: true })).toBeHidden();
+  });
 });
