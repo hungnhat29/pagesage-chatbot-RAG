@@ -67,3 +67,21 @@
 - Trigger: viết số liệu cụ thể vào spec/landing ("Stacks 3 → 6.1.1", "slide Queues → 6.2")
 - Sai: số do suy đoán, không truy vấn → landing ghi sai số "đo thật"; test contract đỏ vì dữ liệu fixture
 - Quy tắc: mọi số trong spec/landing phải truy được về truy vấn DB hoặc eval/results; với fixture, chạy hệ thống một lần để lấy số thật trước khi viết Then
+
+### L-009 | count: 1 | lần cuối: 2026-12-06 | nguồn: nghiệm thu S3 (`@demo` live đỏ bước 9) | trạng thái: active
+- Trigger: tệp tĩnh trong `frontend/public/` (vd `/eval/results.json`) + Docker image Next `output: "standalone"`
+- Sai: standalone KHÔNG kèm `public/`. Dev server và e2e mock vẫn chạy (mock chặn fetch), nhưng trên Docker trả 404 → trang Kết quả trống. Tệp còn chưa từng được commit
+- Quy tắc: thêm tệp vào `public/` → kiểm `curl <docker>/<đường dẫn>` = 200 và `git ls-files` có tệp; e2e mock chặn route thì phải có thêm ít nhất 1 test live chạm route đó
+- Kiểm: `frontend/Dockerfile` có `COPY --from=build /app/public ./public`; S-22-4 `@demo` bước 9
+
+### L-010 | count: 1 | lần cuối: 2026-12-06 | nguồn: US-19 spec v3 (S-19-R) | trạng thái: active
+- Trigger: kiểm responsive bằng "trang không tràn ngang" (`scrollWidth` của document)
+- Sai: bảng `min-w-*` trong `overflow-x-auto` thì trang không tràn, nhưng cột cuối bị cắt khỏi khung nhìn. Ở 375 px nhãn verdict/ghi chú bị che, demo giả lập vẫn xanh
+- Quy tắc: với bảng/khối dữ liệu, test responsive phải kiểm phần tử QUAN TRỌNG (nhãn, giá trị) nằm trọn trong thẻ, không chỉ tràn trang; dưới 640 px ưu tiên xếp dọc thay vì cuộn ngang. Bỏ qua phần tử sr-only (rộng 1 px) khi đếm khung cuộn
+- Kiểm: `e2e/US-19.spec.ts` S-19-R; soát ảnh Docker 375 px trước nghiệm thu
+
+### L-011 | count: 1 | lần cuối: 2026-12-06 | nguồn: lượt QA 50 câu + soát DB trước dump | trạng thái: active
+- Trigger: chạy benchmark (`eval-discrepancy`) hoặc `e2e-live` trên DB có môn demo
+- Sai: `eval-discrepancy` tải deck tổng hợp vào môn demo, deck chen vào "Slide nói khác" của hỏi đáp; `e2e-live` để lại môn `… live <số>`; tải lỗi để lại thẻ trùng tên "CTDL&GT Java" → người trình bày dễ bấm nhầm. DEMO.md từng ghi sai "không ảnh hưởng demo"
+- Quy tắc: trước khi dump/demo, kiểm `select id, name from course` chỉ còn môn demo và môn demo không còn deck `eval-*`; dump `pre-clean` trước khi xóa
+- Kiểm: docs/DEMO.md mục 4 (bước 5 + "Lưu ý benchmark")

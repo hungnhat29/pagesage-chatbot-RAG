@@ -58,7 +58,7 @@ Bản dump ngày 2026-12-06 (8,7 MB) có môn 5 gồm sách 738 trang (864 đo�
 2. Tab **Tài liệu phụ**: tải `2A-Stacks.ppt` và `1-ListDataStructures.ppt` (trong `docs/demo/1_CSD201.zip`). Nhập danh sách đọc `6.1; 3.1–3.4`.
 3. Tab **Đối chiếu**: chọn từng bộ và chờ xong.
 4. Tab **Kiểm tra lệch**: chọn `2A-Stacks.ppt` → **Rà soát** (18 slide nội dung, khoảng 36 lượt chat; gặp 429 thì tự chờ rồi thử lại).
-5. `dump.bat` (hoặc `make dump`) để có bản khôi phục.
+5. `dump.bat` (hoặc `make dump`) để có bản khôi phục. Trước khi dump, mở `/courses` và kiểm chỉ còn **một** thẻ "CTDL&GT Java". `e2e-live.bat` tạo các môn `… live <số>`, còn lần tải lỗi để lại thẻ trùng tên. Hãy xóa chúng (ví dụ `delete from course where id <> <id môn demo>` trong psql) để người trình bày không bấm nhầm.
 
 Môn 5 trên máy dev còn các bộ khác (2B-Queues, 4A/4B-Trees). Kịch bản luôn chọn `2A-Stacks.ppt`.
 

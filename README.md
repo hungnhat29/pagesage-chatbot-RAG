@@ -23,7 +23,7 @@ Cần cài: **Docker Desktop** (đang chạy). Muốn chạy test thì thêm Jav
 | `seed.bat` | Tạo môn "CTDL&GT Java", tải giáo trình trong `docs/demo/`, chờ xử lý xong, in thời gian xử lý |
 | `stop-local.bat` | Dừng toàn bộ (dữ liệu vẫn giữ; xóa hẳn: `docker compose down -v`) |
 | `test-all.bat` | Chạy toàn bộ test: backend, lint, typecheck, Vitest, Playwright mock (`test-all.bat -SkipE2E` để bỏ Playwright) |
-| `e2e-live.bat` | Chạy 2 test `@live` (luồng chính, Gemini thật) trên bản đang chạy. Mặc định dùng PDF nhỏ cho nhanh; `e2e-live.bat -Pdf "docs\demo\...pdf"` để dùng sách thật (~17 phút) |
+| `e2e-live.bat` | Chạy 5 test `@live` của 3 sprint (luồng chính + `@demo`, Gemini thật) trên bản đang chạy. Mặc định dùng PDF nhỏ cho nhanh; `e2e-live.bat -Pdf "docs\demo\...pdf"` để dùng sách thật (~17 phút) |
 | `dump.bat` / `restore.bat -Dump backups\<ngày>.sql.gz` | Sao lưu DB vào `backups\` / khôi phục từ dump (XÓA dữ liệu hiện có). `backups\` không commit |
 | `eval-align.bat <id môn>` / `eval-discrepancy.bat <id môn> [dev\|test]` / `eval-qa.bat <id môn>` | Chạy benchmark qua API (xem mục "Benchmark") |
 | `dev-local.bat` | Chế độ sửa code: chỉ postgres chạy trong Docker; backend (`mvn spring-boot:run`) và frontend (`next dev`) mở hai cửa sổ riêng |
