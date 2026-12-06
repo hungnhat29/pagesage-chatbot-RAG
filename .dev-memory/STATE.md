@@ -48,3 +48,9 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - Số đo: align Hit@3 0,833/60 (DƯỚI sàn 0,85), test 0,76; QA T-35 15/15 + 5/5 (chờ người dùng xác nhận GRADING.md).
 - Chờ người dùng: xác nhận T-35; κ (eval/gold/align_kappa_second.csv); NotebookLM T-20b; giao Gemini handoff/T-36.md; gh auth login (release v0.1, v0.2); VM demo (Q-4); đọc lại spec US-02/06/12/17.
 - Tiếp: Sprint 3 (docs/sprints/sprint-3/IMPL_PLAN.md) — US-08, US-18, US-19 eval, US-22, US-14 (Should).
+
+## Checkpoint 2026-12-06 — S3: US-08, US-18 XONG (main e71c137)
+- US-08: backend `vn.ontap.discrepancy` (CachedChat + llm_cache, QuoteCheck, prompt v2, chờ-thử-lại 429), trang `/courses/[id]/discrepancy` theo artboard. R-08-4 thật 2/3 (slide 5, 10; trượt 17).
+- US-18: `eval/scripts/eval_discrepancy.py` (PDF bộ khẳng định → API), gold dev 30 (Claude) → P 1,00 R 0,92 (không độc lập). Test 70: chờ người dùng + Gemini (handoff/T-43.md), `.claude/settings.json` deny đọc eval/gold/locked.
+- DB dev môn 5 có thêm bộ "eval-dev-claims-*.pdf" (tài liệu PHỤ do eval tạo) và 2B-Queues/4A/4B-Trees.
+- Tiếp: US-19 (eval_qa + trang Kết quả), US-22 (landing "/", thư viện chuyển "/courses", kịch bản demo + chạy giả lập 3 viewport + live 3 lần, README, dump), US-14 quyết định ở điểm cắt.

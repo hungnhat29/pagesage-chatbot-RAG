@@ -23,3 +23,4 @@ frontend/test-results/
 **/tsconfig.tsbuildinfo
 **/next-env.d.ts
 **/__pycache__/
+eval/results/qa/partial.json

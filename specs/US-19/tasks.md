@@ -1,7 +1,9 @@
 # Tasks — US-19 (theo thứ tự TDD)
 
-- [ ] S-xx-1 – test contract (đỏ) → impl (xanh) → refactor
-- [ ] S-xx-2 – test unit (đỏ) → impl (xanh) → refactor
-- [ ] S-xx-E/L/X/B – test e2e mock (đỏ) → giao diện (xanh)
-- [ ] Toàn bộ test xanh (cổng 9.2), đã commit + push nhánh feat/US-19-… và merge vào main
-- [ ] Chạy trên bản deploy, ghi bằng chứng vào ACCEPTANCE.md
+- [x] R-19-1 gold 50 câu (S2: T-20 Gemini + T-36 Claude)
+- [x] S-19-1, 2 – test python `test_eval_qa.py` 7 test (đỏ) → `eval_qa.py` (xanh), có ghi dần + chạy tiếp khi hết hạn mức
+- [x] `test_build_results.py` 2 test (đỏ) → `build_results.py` (xanh)
+- [x] S-19-3, 4, E, L, X, B – e2e mock `US-19.spec.ts` 5 test (đỏ) → trang `/results` theo artboard (xanh)
+- [ ] Chạy 50 câu thật; Claude chấm A sơ bộ; brief Gemini chấm B; người dùng phân xử
+- [ ] NotebookLM 25 câu × 2 chế độ — người dùng
+- [x] Toàn bộ test xanh (e2e mock 57, Vitest 13, Python 4 bộ), commit + push nhánh feat/US-19-qa-eval, merge main (công cụ + trang) — số đo thật chạy tiếp sau khi hạn mức embedding ngày reset
