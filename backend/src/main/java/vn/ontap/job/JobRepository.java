@@ -23,6 +23,7 @@ public class JobRepository {
     public static final String INGEST_SLIDES = "INGEST_SLIDES";
     public static final String ALIGN = "ALIGN";
     public static final String ALIGN_KEYWORD = "ALIGN_KEYWORD";
+    public static final String DISCREPANCY = "DISCREPANCY";
 
     public static boolean isIngest(String type) {
         return INGEST.equals(type) || INGEST_SLIDES.equals(type);

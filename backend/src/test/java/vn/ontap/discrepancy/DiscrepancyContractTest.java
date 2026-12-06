@@ -111,6 +111,12 @@ class DiscrepancyContractTest extends IntegrationTest {
 
     // ---------- tiện ích ----------
 
+    /** Mỗi test bắt đầu với cache rỗng (cache dùng chung DB giữa các test cùng Spring context). */
+    @org.junit.jupiter.api.BeforeEach
+    void clearCache() {
+        jdbc.update("delete from llm_cache");
+    }
+
     long[] course(String name) throws Exception {
         long[] c = courseWithDocument(name, FixturePdfFactory.goodrichLike());
         var file = new MockMultipartFile("file", "2A-Stacks.pptx", "application/octet-stream", FixtureSlideFactory.alignmentDeck());

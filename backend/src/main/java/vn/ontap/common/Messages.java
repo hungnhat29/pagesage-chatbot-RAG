@@ -41,6 +41,13 @@ public final class Messages {
     public static final String SLIDE_ENCRYPTED = "Tệp slide có mật khẩu. Hãy gỡ mật khẩu rồi tải lại.";
     public static final String SLIDE_EMPTY = "Tệp slide không có trang nào.";
     public static final String NOT_SECONDARY = "Tài liệu này không phải slide.";
+    // US-08: rà soát lệch
+    public static final String DISCREPANCY_NO_DOCUMENT = "Môn chưa có giáo trình CHÍNH đã xử lý xong để rà soát.";
+    public static final String DISCREPANCY_RUNNING = "Đang rà soát bộ slide này, bạn chờ chút nhé.";
+    public static final String DISCREPANCY_QUOTA = "Hết hạn mức Gemini. Phần đã rà được giữ lại — bạn bấm Rà soát lại sau để làm tiếp.";
+    public static final String DISCREPANCY_FAILED = "Có lỗi khi rà soát. Bạn bấm Rà soát lại.";
+    public static final String INVALID_STATUS = "Trạng thái không hợp lệ.";
+    public static final String CLAIM_NOT_FOUND = "Không tìm thấy khẳng định.";
     // US-06: đối chiếu slide → mục sách
     public static final String ALIGN_NO_DOCUMENT = "Môn chưa có giáo trình CHÍNH đã xử lý xong để đối chiếu.";
     public static final String SLIDES_NOT_READY = "Bộ slide chưa xử lý xong.";
