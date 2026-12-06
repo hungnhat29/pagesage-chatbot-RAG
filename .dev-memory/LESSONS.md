@@ -85,3 +85,14 @@
 - Sai: `eval-discrepancy` tải deck tổng hợp vào môn demo, deck chen vào "Slide nói khác" của hỏi đáp; `e2e-live` để lại môn `… live <số>`; tải lỗi để lại thẻ trùng tên "CTDL&GT Java" → người trình bày dễ bấm nhầm. DEMO.md từng ghi sai "không ảnh hưởng demo"
 - Quy tắc: trước khi dump/demo, kiểm `select id, name from course` chỉ còn môn demo và môn demo không còn deck `eval-*`; dump `pre-clean` trước khi xóa
 - Kiểm: docs/DEMO.md mục 4 (bước 5 + "Lưu ý benchmark")
+
+### L-012 | count: 1 | lần cuối: 2026-12-06 | nguồn: US-23 e2e landing 3D | trạng thái: active
+- Trigger: e2e cho canvas WebGL (R3F `frameloop="demand"`) chạy swiftshader trong Playwright
+- Sai: (1) `locator('canvas').screenshot()` chụp cả HTML đè lên vùng canvas (thẻ chữ cuộn, thanh fill) → ảnh đổi theo vị trí cuộn dù camera đứng yên; (2) giảm chấn dừng ở sai số 0,002 nên ảnh "đứng yên" không trùng từng bit giữa 2 lần cuộn; (3) swiftshader ~150 ms/khung, hội tụ ~15 s, chờ 10 s là trượt; (4) giữ `/_next/static/chunks/**` để giả lập chunk chậm thì giữ cả CSS (Next 16 đặt .css ở đó) → khung chờ cao 0
+- Quy tắc: ảnh canvas chụp với `style` ẩn lớp phủ; so "giống" theo YIQ ≤ 1% (như toHaveScreenshot) trừ khi camera nhảy thẳng (reduced-motion); chờ ổn định ≥ 45 s; route giữ chunk chỉ lọc `.js`; luôn đặt viewport trong test so kích thước
+- Kiểm: `frontend/e2e/support/landing3d.ts` (`canvasShot`, `same`, `stableCanvas`)
+
+### L-013 | count: 1 | lần cuối: 2026-12-06 | nguồn: US-23 cài R3F | trạng thái: active
+- Trigger: cài gói có peer hẹp hơn phiên bản app (fiber 9.7.0 peer react <19.3, app 19.3.1)
+- Sai: `--legacy-peer-deps` toàn dự án làm `npm ci` trong Docker phụ thuộc cờ ngầm
+- Quy tắc: dùng `overrides` cho riêng gói trong package.json; kiểm `docker compose build frontend` (npm ci) qua và e2e (kể cả so ảnh) xanh
