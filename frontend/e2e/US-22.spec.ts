@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fixture, json, mockApi } from "./support/mock-api";
 import { collectErrors, expectNoHorizontalOverflow } from "./support/layout";
+import fs from "node:fs";
+import path from "node:path";
 
 const SHOTS = process.env.DEMO_SHOTS;
 
@@ -57,6 +59,15 @@ test.describe("US-22 — Landing", () => {
   test("S-22-B: ≥1024 px — số liệu từng bước chỉ ở bảng dính bên cạnh", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("step-facts").first()).toBeHidden();
+  });
+
+  test("S-22-L: landing tĩnh — không gọi /api nào, h1 hiện ngay", async ({ page }) => {
+    const calls: string[] = [];
+    page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/")) calls.push(r.url()); });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(calls).toEqual([]);
   });
 
   test("S-22-2: 'Mở thư viện môn học' → /courses; điều hướng chính trỏ /courses; quay lại từ trang môn về /courses", async ({ page }) => {
@@ -213,5 +224,30 @@ test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn",
     await expect(page.getByTestId("results-align")).toBeVisible();
     expect(Date.now() - started).toBeLessThanOrEqual(10 * 60_000);
     expect(errors, errors.join("\n")).toEqual([]);
+  });
+});
+
+test.describe("US-22 — Kịch bản demo (docs/DEMO.md)", () => {
+  const demo = fs.readFileSync(path.join(__dirname, "..", "..", "docs", "DEMO.md"), "utf-8");
+  const section = (title: string) => {
+    const i = demo.indexOf(title);
+    expect(i, `thiếu mục "${title}"`).toBeGreaterThanOrEqual(0);
+    const j = demo.indexOf("\n## ", i + title.length);
+    return demo.slice(i, j < 0 ? undefined : j);
+  };
+
+  test("S-22-E: có mục dựng môn demo — khôi phục từ dump và dựng từ đầu (seed + đối chiếu + rà soát)", () => {
+    const s = section("## 4. Dựng môn demo (S-22-E)");
+    for (const t of ["restore.bat -Dump", "make restore DUMP=", "seed.bat", "Đối chiếu", "Rà soát", "dump.bat"]) expect(s).toContain(t);
+  });
+
+  test("S-22-X: có phương án dự phòng khi Gemini quá tải — mô hình dự phòng, ảnh câu đã hỏi trước, video", () => {
+    const s = section("## 3. Phương án dự phòng (S-22-X)");
+    for (const t of ["gemini-3.5-flash-lite", "live-r1-hoi-dap-pop.png", "video"]) expect(s).toContain(t);
+  });
+
+  test("S-22-3: kịch bản DEMO.md có đúng 9 bước như spec", () => {
+    const rows = section("## 2. Chín bước").split("\n").filter((l) => /^\| [1-9] \|/.test(l));
+    expect(rows).toHaveLength(9);
   });
 });
