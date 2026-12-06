@@ -1,30 +1,14 @@
 # Plan — US-18
 
-## Hợp đồng API
-```yaml
-# OpenAPI rút gọn
-paths:
-  /api/...:
-    post:
-      requestBody: {}
-      responses:
-        "201": {}
-        "400": { description: "<mã lỗi + thông điệp tiếng Việt>" }
-```
+## Lệnh
+- `make eval-discrepancy COURSE=<id> [SPLIT=dev|test]` / `eval-discrepancy.bat <id> [dev|test]`
+- `python -I eval/scripts/eval_discrepancy.py --base … --course … --split dev|test`
+- Test: `python -m unittest eval/scripts/test_eval_discrepancy.py` (không mạng)
+
+## Thiết kế `eval/scripts/eval_discrepancy.py` (thư viện chuẩn)
+- `load_gold`, `build_pdf(claims) -> bytes` (PDF tối giản Helvetica, mỗi trang một khẳng định), `page_label(labels)`, `metrics(gold, pred)`, `check_test_hash(path, thresholds)`.
+- Gọi API: tải PDF `<split>-claims-<prompt>.pdf` làm PHỤ → chờ job → `POST/GET /discrepancies` (dùng lại `eval_align._req/_upload/_wait_job`).
+- Kết quả: `eval/results/discrepancy/<ngày>_<commit>_<split>.json|.md`.
 
 ## Dữ liệu
-- Migration: `V<n>__<mô_tả>.sql` — bảng/cột/index thay đổi.
-
-## Backend
-- Lớp / service / AiService (record kết quả), prompt `prompts/<tên>.md`.
-
-## Frontend
-- Trang / component, `data-testid`, token DESIGN.md dùng, link frame Figma (nếu có).
-
-## Test
-| Scenario | Loại test | File test |
-|---|---|---|
-| S-xx-1 | contract | `backend/src/test/.../XxxControllerTest.java` |
-
-## Rủi ro
-- …
+- `eval/gold/discrepancy-dev.csv` (Claude), `eval/gold/locked/discrepancy-test.csv` (người dùng + Gemini, brief `docs/sprints/sprint-3/handoff/T-43.md`).
