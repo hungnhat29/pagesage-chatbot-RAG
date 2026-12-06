@@ -153,7 +153,8 @@ test.describe("US-14 — Lộ trình ôn", () => {
     await page.goto("/courses/1/study-path");
     const box = row(page, "6.1").getByRole("checkbox", { name: "Đã ôn" });
     await box.click();
-    await expect(page.getByRole("alert")).toHaveText("Chưa lưu được tiến độ. Thử lại.");
+    await expect(page.getByTestId("path-save-error")).toHaveText("Chưa lưu được tiến độ. Thử lại.");
+    await expect(page.getByTestId("path-save-error")).toHaveAttribute("role", "alert");
     await expect(box).not.toBeChecked();
     await expect(row(page, "6.1").getByTestId("path-status")).toHaveText("Đang ôn");
   });

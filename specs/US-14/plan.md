@@ -51,7 +51,7 @@ components:
 
 ## Frontend
 - Trang `app/courses/[id]/study-path/page.tsx`; `CourseTabs` thêm tab `path` "Lộ trình ôn" (cuối hàng).
-- `data-testid`: `deck-select` (như Đối chiếu), `path-list`, `path-progress`, `path-item` (`data-number`), `path-status`, `path-meta`, `path-flag`, `path-done` (checkbox, nhãn "Đã ôn"), `path-outside`, `path-not-in-book`, `path-empty`, `page-error`.
+- `data-testid`: `deck-select` (như Đối chiếu), `path-list`, `path-progress`, `path-item` (`data-number`), `path-status`, `path-meta`, `path-flag`, `path-done` (checkbox, nhãn "Đã ôn"), `path-outside`, `path-not-in-book`, `path-empty`, `path-loading`, `path-save-error` (role alert), `page-error`.
 - Bố cục theo artboard StudyPath: `card` cho mỗi dòng, số thứ tự `t-h3 text-accent`, dòng đang ôn viền `outline` accent + `aria-current="step"`; nhãn `pill-tag` (Đã ôn `tag-success`, Đang ôn `tag-warning`, Chưa ôn `tag-neutral`); khung ngoài phần đọc `panel-soft`. Không thêm màu/font.
 - `lib/api.ts`: `getStudyPath(courseId, deckId)`, `setStudyDone(courseId, sectionId, done)`; `lib/types.ts`: `StudyPath`, `PathItem`.
 - Gộp số slide: hàm thuần `slideRanges([4,5,12,17]) → "4–5, 12, 17"` (Vitest).
