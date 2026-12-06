@@ -62,3 +62,10 @@ Web ôn thi cho SV IT: giáo trình tiếng Anh (CHÍNH) + slide (PHỤ, từ S2
 - Frontend mới: `/courses/[id]/slides`, `/courses/[id]/alignment`; components ReadingListForm, CourseHeader, Loader; `app/styles/ui.css` (@layer components) thay paper.css.
 - Eval: `eval/scripts/eval_align.py` (+ test), `eval/scripts/qa_live.py`; gold `eval/gold/align.csv` (60, dev/test), `qa.csv` (50); kết quả `eval/results/align/`, `eval/results/qa-s2/`.
 - Cấu hình hiệu chỉnh: `app.align.reading-list-boost=0.002`, `not-in-book-similarity=0.68`; `app.qa.min-similarity=0.60` (test 0.05).
+
+## Bổ sung S3 (2026-12-06)
+- Backend mới: `discrepancy/` (CachedChat + bảng llm_cache, QuoteCheck, prompt v2, chờ-thử-lại 429; job DISCREPANCY; bảng claim), `studypath/` (StudyPathService thuần, Repository, Controller GET/PATCH `/api/courses/{id}/study-path`). Migration V4 (claim, llm_cache), V5 (study_progress).
+- Frontend mới: landing `/` (kể chuyện 6 bước, CSS phẳng), thư viện `/courses`, `/courses/[id]/discrepancy`, `/courses/[id]/study-path` (tab "Lộ trình ôn"), `/results` (đọc tĩnh `public/eval/results.json`, dưới 640 px xếp dọc). `lib/ranges.ts`. `e2e/support/layout.ts`.
+- Docker: `frontend/Dockerfile` phải chép `public/` (standalone không kèm) — L-009.
+- Eval: `eval_discrepancy.py` (gold dev 30; test 70 ở `eval/gold/locked/` — Claude KHÔNG đọc), `eval_qa.py` (partial.json chạy tiếp; bảng `_grading.csv` + `_blind.csv`), `build_results.py` → `frontend/public/eval/results.json`. Kết quả `eval/results/{discrepancy,qa}/`.
+- Script Windows: `dump.bat`, `restore.bat` (`scripts/windows/db-backup.ps1`), `eval-*.bat`; Makefile `restore`. Demo: `docs/DEMO.md` (9 bước, dự phòng, dựng môn demo). Backups: `backups/S3.sql.gz` (chỉ môn 5).

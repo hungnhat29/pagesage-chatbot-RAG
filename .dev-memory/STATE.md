@@ -61,3 +61,11 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - US-14 (nhánh feat/US-14-study-path): spec v4, V5 study_progress, GET/PATCH `/api/courses/{id}/study-path`, trang `/courses/[id]/study-path` + tab "Lộ trình ôn". Còn: soát DB thật môn 5, cổng 9.2, merge.
 - Test hiện tại: backend 152 (+12 US-14), Vitest 15, e2e mock 74, Python 30.
 - Chờ hạn mức Gemini (reset 15:00 ICT): eval QA 50 câu (resume partial.json), `@demo` live ×3, live e2e S1–S2.
+
+## Cập nhật 2026-12-06 (tối) — S3 HOÀN THÀNH (tag v1.0, đề xuất Đạt có điều kiện)
+- Biên bản docs/sprints/sprint-3/ACCEPTANCE.md; release notes docs/releases/v1.0.md; bằng chứng docs/sprints/sprint-3/evidence/ (demo giả lập 27 ảnh, live-r{1,2,3}-*, live-results-*).
+- Test: backend 164, Python 36, Vitest 15, e2e mock 80, live 5/5 (S1–S3), `@demo` 3/3.
+- QA 50 câu thật (`42b0681`): từ chối 10/10, trích dẫn 0,817, đúng 37/40 SƠ BỘ (Claude A). Chờ Gemini chấm B trên bảng blind + người dùng phân xử (handoff/T-44.md).
+- Sửa khi nghiệm thu: Dockerfile chép public/ (L-009); trang Kết quả 375 px (US-19 spec v3, S-19-R, L-010); DB demo dọn chỉ còn môn 5, gỡ deck eval-dev-claims (L-011).
+- Dump: backups/S3.sql.gz = backups/2026-12-06.sql.gz (sạch, 5 MB); 2026-12-06-pre-clean.sql.gz, 2026-12-06-before-qa.sql.gz (có môn test + deck eval).
+- Chờ người dùng: ký ACCEPTANCE S3; T-43 tập test 70 + hash; T-44 chấm B + phân xử QA; NotebookLM T-20b; κ; video; VM demo (Q-4); gh auth login (release); đọc lại spec US-08/14/18/19/22.
