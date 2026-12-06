@@ -1,0 +1,156 @@
+/*
+ * CSS trang kể chuyện (US-23) — chuyển từ design/handoff/landing-3d/src/story/styles.ts.
+ * Giá trị bố cục giữ nguyên; màu, font, bóng, easing, thời lượng dùng token (tokens.css, DESIGN.md v2).
+ * `.root` là lớp cục bộ duy nhất; tên lớp `gt-*` của mã bàn giao giữ nguyên qua :global.
+ */
+.root {
+  --header: 64px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 16px/1.6 var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.root * { box-sizing: border-box; }
+.root a { color: var(--color-accent); }
+.root :global(.gt-header) {
+  position: sticky; top: 0; z-index: 30; height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 clamp(16px, 3vw, 40px); background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  backdrop-filter: saturate(1.2) blur(8px); border-bottom: 1px solid var(--color-line);
+}
+.root :global(.gt-brand) { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -.01em; color: var(--color-ink) !important; text-decoration: none; }
+.root :global(.gt-logo) { position: relative; width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--color-secondary); display: inline-block; }
+.root :global(.gt-logo i) { position: absolute; left: 8px; top: 7px; width: 14px; height: 16px; border-radius: 3px; background: var(--color-surface); }
+.root :global(.gt-logo b) { position: absolute; left: 11px; top: 12px; width: 8px; height: 2px; border-radius: 2px; background: var(--color-secondary); }
+.root :global(.gt-logo b + b) { top: 16px; width: 6px; }
+.root :global(.gt-nav) { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 500; }
+.root :global(.gt-nav a) { color: var(--color-text); text-decoration: none; }
+.root :global(.gt-btn), .root :global(.gt-btn2) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: var(--radius-sm);
+  font: 600 15px/1.2 var(--font-body), system-ui, sans-serif; text-decoration: none; cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-base), transform var(--duration-base) var(--ease-base);
+}
+.root :global(.gt-btn) { background: var(--color-accent); color: var(--color-surface) !important; border: 0; box-shadow: var(--shadow-raise); }
+.root :global(.gt-btn:hover) { background: var(--color-accent-hover); }
+.root :global(.gt-btn2) { background: var(--color-surface); color: var(--color-ink) !important; border: 1px solid var(--color-line-strong); }
+.root :global(.gt-btn2:hover) { background: var(--color-accent-tint); }
+.root :global(.gt-btn-sm) { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.root :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* sân khấu dính toàn màn hình */
+.root :global(.gt-story) { position: relative; }
+.root :global(.gt-stage) { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; background: var(--color-sky); z-index: 1; }
+.root :global(.gt-canvas) { position: absolute; inset: 0; opacity: 0; transition: opacity var(--duration-camera) var(--ease-base); }
+.root :global(.gt-stage.is-ready .gt-canvas) { opacity: 1; }
+.root :global(.gt-canvas canvas) { display: block; }
+.root :global(.gt-fallback) {
+  position: absolute; inset: 0;
+  background: radial-gradient(60% 50% at 65% 55%, var(--color-neutral) 0, var(--color-neutral) 40%, transparent 41%),
+    linear-gradient(180deg, var(--color-sky), var(--color-ground-3d));
+}
+.root :global(.gt-hud-wrap) { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.root :global(.gt-hud) { position: sticky; top: var(--header); height: calc(100svh - var(--header)); }
+.root :global(.gt-hud > *) { pointer-events: auto; }
+.root :global(.gt-steps) { position: relative; z-index: 2; margin-top: calc(-1 * (100svh - var(--header))); }
+.root :global(.gt-step) { min-height: calc(100svh - var(--header)); display: flex; align-items: center; padding: 96px clamp(16px, 4vw, 64px); pointer-events: none; }
+.root :global(.gt-step.first) { min-height: calc(100svh - var(--header)); }
+.root :global(.gt-step:last-child) { min-height: calc(100svh - var(--header) + 120px); }
+.root :global(.gt-card) {
+  pointer-events: auto; width: min(440px, 100%); background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  border: 1px solid var(--color-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float);
+  padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; opacity: .55; transform: translateY(8px);
+  transition: opacity var(--duration-enter) var(--ease-base), transform var(--duration-enter) var(--ease-base);
+}
+.root :global(.gt-step.is-active .gt-card) { opacity: 1; transform: none; }
+.root :global(.gt-eyebrow) { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-accent); }
+.root :global(.gt-card h1) { margin: 0; font-size: clamp(30px, 3.2vw, 40px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: var(--color-ink); }
+.root :global(.gt-card h2), .root :global(.gt-after h2) { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--color-ink); }
+.root :global(.gt-card p) { margin: 0; line-height: 1.7; }
+.root :global(.gt-card p.muted) { font-size: 15px; color: var(--color-muted); }
+.root :global(.gt-card strong) { color: var(--color-ink); }
+.root :global(.gt-card code) { font-family: var(--font-code), ui-monospace, monospace; font-size: .88em; background: var(--color-surface-muted); padding: 1px 6px; border-radius: var(--radius-xs); color: var(--color-ink); }
+.root :global(.gt-actions) { display: flex; gap: 10px; flex-wrap: wrap; }
+.root :global(.gt-hint) { font-size: 14px; color: var(--color-muted); }
+
+/* lớp phủ trên sân khấu */
+.root :global(.gt-pills) {
+  position: absolute; left: clamp(16px, 3vw, 40px); top: 20px; z-index: 3; display: inline-flex; gap: 4px; padding: 4px;
+  background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-full); box-shadow: var(--shadow-raise);
+}
+.root :global(.gt-pills button) {
+  min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text);
+  font: 600 13px/1 var(--font-body), sans-serif; cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-base), color var(--duration-base) var(--ease-base);
+}
+.root :global(.gt-pills button.on) { background: var(--color-ink); color: var(--color-surface); font-weight: 700; }
+.root :global(.gt-stats) {
+  position: absolute; right: clamp(16px, 3vw, 40px); top: 20px; z-index: 3; width: 300px; background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+  border: 1px solid var(--color-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px;
+}
+.root :global(.gt-big.long) { font-size: 44px; }
+.root :global(.gt-stats-head) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; animation: gt-in var(--duration-enter) var(--ease-base); }
+.root :global(.gt-big) { font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -.03em; color: var(--color-ink); }
+.root :global(.gt-tag) { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; line-height: 1; padding: 6px 10px; border-radius: var(--radius-full); white-space: nowrap; }
+.root :global(.tone-muted) { background: var(--color-surface-muted); color: var(--color-muted); }
+.root :global(.tone-ok) { background: var(--color-status-success-bg); color: var(--color-status-success-text); }
+.root :global(.tone-conflict) { background: var(--color-status-conflict-bg); color: var(--color-status-conflict-text); }
+.root :global(.tone-out) { background: var(--color-status-warning-bg); color: var(--color-status-warning-text); }
+.root :global(.tone-notin) { background: var(--color-status-info-bg); color: var(--color-status-info-text); }
+.root :global(.gt-stats dl) { margin: 0; animation: gt-in var(--duration-enter) var(--ease-base); }
+.root :global(.gt-stats dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--color-line); font-size: 13px; }
+.root :global(.gt-stats dt) { color: var(--color-muted); }
+.root :global(.gt-stats dd) { margin: 0; font-weight: 700; color: var(--color-ink); text-align: right; }
+.root :global(.gt-stats small) { font-size: 12px; color: var(--color-muted); border-top: 1px solid var(--color-line); padding-top: 8px; }
+@keyframes gt-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.root :global(.gt-timeline) { position: absolute; left: clamp(16px, 3vw, 40px); right: clamp(16px, 3vw, 40px); bottom: 18px; z-index: 3; }
+.root :global(.gt-track) { position: absolute; left: 12px; right: 12px; top: 7px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+.root :global(.gt-fill) { height: 2px; border-radius: 2px; background: var(--color-accent); transform-origin: left; transform: scaleX(0); }
+.root :global(.gt-timeline ol) { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; }
+.root :global(.gt-timeline button) {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; background: transparent; cursor: pointer;
+  font: 700 12px/1 var(--font-body), sans-serif; color: var(--color-ink);
+}
+.root :global(.gt-timeline .dot) {
+  width: 10px; height: 10px; margin-top: 2px; border-radius: 50%; background: var(--color-surface);
+  border: 2px solid color-mix(in srgb, var(--color-ink) 45%, transparent); transition: all var(--duration-base) var(--ease-base);
+}
+.root :global(.gt-timeline .past .dot) { background: var(--color-accent); border-color: var(--color-surface); }
+.root :global(.gt-timeline .cur .dot) {
+  width: 14px; height: 14px; margin-top: 0; background: var(--color-accent); border-color: var(--color-accent);
+  /* vòng 4px của bản bàn giao (box-shadow) → outline cùng màu: DESIGN.md chỉ cho bóng --shadow-float/--shadow-raise */
+  outline: 4px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+.root :global(.gt-timeline .lbl) {
+  padding: 4px 8px; border-radius: var(--radius-xs); background: var(--color-surface); box-shadow: var(--shadow-raise);
+  transition: background-color var(--duration-base) var(--ease-base), color var(--duration-base) var(--ease-base);
+}
+.root :global(.gt-timeline .cur .lbl) { background: var(--color-accent); color: var(--color-surface); }
+
+/* sau phần kể chuyện */
+.root :global(.gt-after) { position: relative; z-index: 2; background: var(--color-bg); max-width: 1240px; margin: 0 auto; padding: 72px clamp(16px, 3vw, 24px) 80px; display: flex; flex-direction: column; gap: 20px; }
+.root :global(.gt-feats) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.root :global(.gt-feats li) { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); padding: 24px; }
+.root :global(.gt-feats h3) { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--color-ink); }
+.root :global(.gt-feats p) { margin: 0; font-size: 15px; }
+.root :global(.gt-note) { margin: 0; font-size: 13px; color: var(--color-muted); }
+
+/* màn hẹp: thẻ chữ thành tấm đáy, bảng số gọn lại, nhãn timeline chỉ hiện bước hiện tại */
+@media (max-width: 760px) {
+  .root :global(.gt-nav a:not(.gt-btn)) { display: none; }
+  .root :global(.gt-pills) { display: none; }
+  .root :global(.gt-stats) { left: 12px; right: 12px; top: 12px; width: auto; padding: 12px 14px; gap: 6px; }
+  .root :global(.gt-big), .root :global(.gt-big.long) { font-size: 30px; }
+  .root :global(.gt-stats dl div:nth-child(n+3)), .root :global(.gt-stats small) { display: none; }
+  .root :global(.gt-step) { align-items: flex-end; padding: 0 12px 92px; }
+  .root :global(.gt-card) { width: 100%; padding: 20px 20px; gap: 10px; }
+  .root :global(.gt-card h1) { font-size: 28px; }
+  .root :global(.gt-card h2) { font-size: 20px; }
+  .root :global(.gt-card p) { font-size: 15px; line-height: 1.6; }
+  .root :global(.gt-timeline) { left: 12px; right: 12px; bottom: 12px; }
+  .root :global(.gt-timeline .lbl) { display: none; }
+  .root :global(.gt-timeline .cur .lbl) { display: inline-block; white-space: nowrap; }
+  .root :global(.gt-timeline button) { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.gt-card), .root :global(.gt-canvas), .root :global(.gt-stats-head), .root :global(.gt-stats dl) { transition: none; animation: none; }
+}

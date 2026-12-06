@@ -3,7 +3,7 @@ id: US-22
 title: Demo trọn luồng trên bản deploy (gồm landing page)
 sprint: S3
 status: approved     # draft → review → approved
-version: 4
+version: 5
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -24,14 +24,12 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 - **R-22-3:** e2e Playwright của 3 sprint chạy xanh trên bản deploy.
 - **R-22-4:** Có dump DB khôi phục nhanh (`make dump` / `make restore`, Windows `dump.bat` / `restore.bat`; `backups/` không commit) và video 5–7 phút dự phòng (người dùng quay).
 - **R-22-5:** README đủ để dựng lại và chạy lại benchmark; có mục Giới hạn.
-- **R-22-6 (landing):** Trang `/` là landing theo artboard Landing: hero, các bước kể chuyện (đối chiếu, rà soát lệch, ngoài phần đọc, không có trong sách, cả môn học), bảng số liệu dính bên cạnh theo bước đang xem, timeline các bước bấm được, khối tính năng, nút "Mở thư viện môn học" / "Tạo môn học" → `/courses`. Thư viện môn học chuyển từ `/` sang `/courses`.
+- **R-22-6 (landing):** **Thay bởi US-23** (trang giới thiệu 3D kể chuyện theo cuộn, `specs/US-23`). US-22 chỉ giữ: thư viện môn học ở `/courses` (S-22-2) và landing không gọi API (S-22-L).
 - **R-22-7 (giả lập):** Kịch bản demo chạy giả lập tự động (API giả) ở 375, 768, 1440 px: mọi bước hiện đúng nội dung theo spec các US, không tràn ngang, không lỗi console.
 
 ## Scenario
 ### S-22-1 (R-22-6) — Landing
-- **When** mở `/`
-- **Then** h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide"; nhãn trên "Giáo trình là CHÍNH · slide là PHỤ"; nút "Mở thư viện môn học" dẫn `/courses`; 6 bước `story-step` (0–5) với tiêu đề: "Ôn thi từ đúng trang sách…", "Stacks 4 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15", "Stacks 13 không có trong sách", "Bộ Lists cũng được gắn vào sách"; khối `story-stat` hiện số liệu của bước đang xem (bước 3: "15.1.1", "tr. 688", nhãn "Ngoài danh sách đọc"); timeline `story-timeline` 6 nút, nút đang xem `aria-current="step"`; bấm nút bước 4 → cuộn tới bước 4 và bảng số liệu đổi sang "Không có trong sách"; 3 tính năng; không có `<canvas>`.
-- Số liệu landing lấy từ kết quả thật đã đo (đối chiếu hybrid hạng 1 của môn 5: Stacks 4 → 6.1.1 tr. 227; Stacks 7 → 15.1.1 tr. 688; Stacks 13 không có trong sách; Lists 7 → 3.2 tr. 122; khẳng định Lệch sách ở slide 5, 10, 11, 12). Mỗi số phải truy được về DB hoặc `eval/results/`.
+- **Chuyển sang US-23** (S-23-4, S-23-9). Không còn test S-22-1.
 
 ### S-22-2 (R-22-6) — Thư viện ở `/courses`
 - **When** bấm "Mở thư viện môn học" / logo dẫn về `/`, "Thư viện môn học" trên thanh điều hướng dẫn `/courses`
@@ -49,12 +47,12 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 
 ### Trạng thái bắt buộc
 - **S-22-E:** môn demo chưa có → `docs/DEMO.md` mục "Dựng môn demo" (seed + đối chiếu + rà soát) và khôi phục từ dump.
-- **S-22-L:** landing không cần dữ liệu máy chủ (tĩnh) — tải ngay.
+- **S-22-L:** landing không cần dữ liệu máy chủ (tĩnh): không gọi `/api`, h1 hiện khi chunk landing tải xong (US-23 S-23-L).
 - **S-22-X:** Gemini quá tải lúc demo → kịch bản có phương án dự phòng (câu đã hỏi trước, video).
-- **S-22-B:** màn 375 px: bảng dài cuộn ngang trong thẻ, trang không tràn; landing xếp dọc: hero → bảng số liệu (`story-stat`) + timeline → các bước 1–5, mỗi bước có số liệu của chính nó (`step-facts`: số mục, nhãn, các dòng) ngay dưới đoạn chữ, vì bảng không dính được trên màn hẹp. Từ 1024 px: `step-facts` ẩn, số liệu chỉ ở bảng dính bên cạnh.
+- **S-22-B:** màn 375 px: bảng dài cuộn ngang trong thẻ, trang không tràn. Phần bố cục landing màn hẹp **chuyển sang US-23** (S-23-5).
 
 ## Ngoài phạm vi
-- Cảnh 3D R3F (sau 3 sprint), bản đồ 3D, sửa ánh xạ tay.
+- Cảnh 3D của landing: làm ở US-23. Bản đồ 3D trên trang dữ liệu, sửa ánh xạ tay: ngoài phạm vi.
 
 ## Lịch sử thay đổi
 | Version | Ngày | Thay đổi | Người duyệt |
@@ -63,3 +61,4 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 | 2 | 2026-12-06 | Landing (không 3D), thư viện chuyển /courses, kịch bản demo giả lập 3 khổ + demo thật 3 lần | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | S-22-B cụ thể hóa bố cục landing màn hẹp (`step-facts`) sau khi demo giả lập 375 px cho thấy bảng số liệu nằm trên hero; R-22-4 thêm lệnh khôi phục | Chủ dự án (ủy quyền) |
 | 4 | 2026-12-06 | Sửa số liệu landing: Stacks 3 có hạng 1 là 6.1 tr. 226 (không phải 6.1.1); bước 1 đổi sang Stacks 4 "Operations on a stack" → 6.1.1 tr. 227 (soát lại với DB khi viết spec US-14) | Chủ dự án (ủy quyền) |
+| 5 | 2026-12-06 | R-22-6 thay bởi US-23 (landing 3D); S-22-1 và phần landing của S-22-B chuyển sang US-23; S-22-L theo tải động | Chủ dự án (duyệt US-23) |

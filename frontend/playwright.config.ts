@@ -7,6 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const live = process.env.BASE_URL;
 
+/** WebGL trong Chromium headless (cảnh 3D landing, US-23): ANGLE trên SwiftShader. */
+const WEBGL = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] };
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -25,8 +28,10 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "mock", grepInvert: /@live/, use: { ...devices["Desktop Chrome"] } },
-    { name: "live", grep: /@live/, use: { ...devices["Desktop Chrome"] } },
+    { name: "mock", grepInvert: /@live/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
+    { name: "live", grep: /@live/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
+    // US-23 S-23-8: sinh ảnh chuẩn từ design/handoff/landing-3d/preview (chạy tay, không nằm trong make e2e)
+    { name: "landing-baseline", testMatch: /landing3d\.baseline\.ts/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
   ],
   webServer: live
     ? undefined

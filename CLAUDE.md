@@ -13,7 +13,7 @@ Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) v
 - **Test trước, code sau.** Dùng `/tdd-cycle S-xx-n` cho backend/unit, `/e2e-from-spec US-xx` cho giao diện. Không sửa, xóa hay skip test để cho qua.
 - **Không gọi Gemini thật trong test.** Dùng `FakeChatModel` / `FakeEmbeddingModel`. Chất lượng LLM đo bằng `/rag-eval`.
 - **Không sửa ngưỡng trong `eval/thresholds.yaml` sau khi đã thấy kết quả.**
-- **Giao diện theo `DESIGN.md`:** không thêm màu, font, bóng, easing ngoài token. Chạy `/design-guard` trước PR giao diện. Trang dữ liệu không dùng canvas 3D.
+- **Giao diện theo `DESIGN.md`:** không thêm màu, font, bóng, easing ngoài token. Chạy `/design-guard` trước PR giao diện. Trang dữ liệu không dùng canvas 3D (chỉ landing `/` có cảnh 3D, US-23).
 - **Không commit** khóa API, `.env`, giáo trình đầy đủ, dump DB có nội dung sách.
 - Hook `Stop` (`.claude/hooks/check-spec-sync.sh`) chặn kết thúc lượt nếu code sản phẩm đổi mà không có test/spec đổi theo. Không tắt hook.
 
@@ -27,7 +27,7 @@ Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) v
 | Benchmark | `/rag-eval` (dự án) |
 | Soát giao diện với DESIGN.md / Figma | `/design-guard` (dự án) + `figma-implement-design` (Figma, chính chủ) |
 | Deploy + nghiệm thu cuối sprint | `/sprint-acceptance` (dự án) |
-| Cảnh 3D (sau 3 sprint) | `EnzeD/r3f-skills` — chưa dùng trong 3 sprint này |
+| Cảnh 3D (landing `/`, US-23) | `EnzeD/r3f-skills`; mã bàn giao `design/handoff/landing-3d` |
 
 ## Kiến trúc
 - `backend/` Java 21 + Spring Boot 3.4+, LangChain4j (spring-boot-starter), PostgreSQL 16/17 + pgvector, Flyway, Apache POI (.ppt/.pptx), PDFBox (.pdf).

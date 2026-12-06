@@ -8,24 +8,24 @@ const r = (k: string, v: string): Row => ({ k, v })
 export const STEPS: Step[] = [
   {
     focus: 'overview', tl: 'Tổng quan', big: 'CTDL&GT', tag: 'Môn mẫu', tone: 'muted',
-    rows: [r('Giáo trình', '738 trang'), r('Tiểu mục có trang', '329 mục'), r('Bộ slide', '2'), r('Slide nội dung đã đối chiếu', '35'), r('Chỗ slide khác sách', '3')],
+    rows: [r('Giáo trình', '738 trang'), r('Tiểu mục có trang', '329 mục'), r('Bộ slide', '2'), r('Slide nội dung đã đối chiếu', '40'), r('Chỗ slide khác sách (đã biết)', '3')],
     eyebrow: 'Giáo trình là CHÍNH · slide là PHỤ', title: 'Ôn thi từ đúng trang sách, không lạc giữa các slide',
     body: ['Tải giáo trình tiếng Anh và slide của giảng viên. Giấy Ôn Tập gắn từng slide vào **tiểu mục và số trang**, đánh dấu chỗ slide nói khác sách, rồi trả lời câu hỏi tiếng Việt kèm trích dẫn.',
       'Mô hình là môn CTDL&GT Java thật: mỗi ô đất là một tiểu mục của giáo trình, mỗi biển nhỏ là một slide.'],
   },
   {
-    focus: 'S3', tl: 'Stacks 3', big: '6.1.1', tag: 'Khớp', tone: 'ok',
-    rows: [r('Slide', 'Stacks 3 · What is a stack?'), r('Tiểu mục', 'The Stack Abstract Data Type'), r('Trang', '227'), r('Chương', '6 · Stacks, Queues, and Deques')],
-    eyebrow: 'Bước 1 · Đối chiếu', title: 'Stacks 3 nằm ở 6.1.1, trang 227',
-    body: ['Slide “What is a stack?” ứng với mục *The Stack Abstract Data Type*. Bấm vào là mở đúng trang để đọc bản đầy đủ, thay vì đoán xem slide lấy từ đâu.',
+    focus: 'S4', tl: 'Stacks 4', big: '6.1.1', tag: 'Khớp', tone: 'ok',
+    rows: [r('Slide', 'Stacks 4 · Operations on a stack'), r('Tiểu mục', 'The Stack Abstract Data Type'), r('Trang', '227'), r('Chương', '6 · Stacks, Queues, and Deques')],
+    eyebrow: 'Bước 1 · Đối chiếu', title: 'Stacks 4 nằm ở 6.1.1, trang 227',
+    body: ['Slide “Operations on a stack” ứng với mục *The Stack Abstract Data Type*. Bấm vào là mở đúng trang để đọc bản đầy đủ, thay vì đoán xem slide lấy từ đâu.',
       'Giảng viên ghi phần đọc ở mức chương. Giấy Ôn Tập đi xuống mức **tiểu mục và trang**.'],
   },
   {
     focus: 'S10', tl: 'Stacks 10', big: '6.1.2', tag: 'Lệch sách', tone: 'conflict',
-    rows: [r('Slide', 'Stacks 10 · Array implementation'), r('Tiểu mục', 'A Simple Array-Based Stack'), r('Trang', '230'), r('Code', 'Code Fragment 6.2'), r('Chạy code slide', 'Lỗi ở lần push thứ 4')],
+    rows: [r('Slide', 'Stacks 10 · Array implementation'), r('Tiểu mục', 'A Simple Array-Based Stack'), r('Trang', '230'), r('Code', 'Code Fragment 6.2'), r('Sách khi đầy', 'IllegalStateException')],
     eyebrow: 'Bước 2 · Rà soát lệch', title: 'Stacks 10: code trên slide khác sách',
     body: ['Slide tự mở rộng mảng bằng `grow()`, sách dùng mảng cố định và ném `IllegalStateException` khi đầy.',
-      'Chạy thử code slide thì lỗi ở lần push thứ 4, vì `grow()` không cập nhật `max`. Bạn chọn ôn theo sách hay theo slide.'],
+      'Hệ thống đặt câu nguyên văn của sách cạnh dòng code trên slide. Bạn chọn ôn theo sách hay theo slide.'],
   },
   {
     focus: 'S7', tl: 'Stacks 7', big: '15.1.1', tag: 'Ngoài phần đọc', tone: 'out',
@@ -44,6 +44,6 @@ export const STEPS: Step[] = [
     focus: 'L7', tl: 'Lists 7', big: '3.2', tag: 'Khớp', tone: 'ok',
     rows: [r('Slide', 'Lists 7 · Singly Linked Lists'), r('Tiểu mục', 'Singly Linked Lists'), r('Trang', '122'), r('Chương', '3 · Fundamental Data Structures')],
     eyebrow: 'Bước 5 · Cả môn học', title: 'Bộ Lists cũng được gắn vào sách',
-    body: ['Lists 7 ứng với 3.2 *Singly Linked Lists*, trang 122. Hai slide về `java.util` dẫn tới 7.5, ngoài phần đọc.'],
+    body: ['Lists 7 ứng với 3.2 *Singly Linked Lists*, trang 122. Lists 21 về `ArrayList` dẫn tới 7.2, ngoài phần đọc.'],
   },
 ]

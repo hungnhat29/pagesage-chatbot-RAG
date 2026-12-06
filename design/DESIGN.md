@@ -395,7 +395,7 @@ Thẻ 16px · panel 20px · khung 3D 20px · nút và ô nhập 10px · khối c
 ## Motion & Micro-interactions
 
 - Chuyển động mượt, không bậc thang. Nút và pill: 120–200ms `cubic-bezier(0.2, 0.8, 0.2, 1)`.
-- Camera 3D: giảm chấn mũ (hệ số 3.2/giây), khoảng 0,9 giây đến đích. Không rung, không "boil".
+- Camera 3D: giảm chấn mũ, không rung, không "boil". Landing kể chuyện theo cuộn (US-23): hệ số 6/giây sau nội suy smoothstep theo vị trí cuộn. Cảnh chọn vật (bản đồ): hệ số 3.2/giây, khoảng 0,9 giây đến đích.
 - `prefers-reduced-motion`: camera nhảy thẳng tới đích, tắt cuộn mượt.
 
 ## Voice & Content Strategy
