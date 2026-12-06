@@ -62,20 +62,29 @@ export async function scrollToF(page: Page, i: number, f: number) {
   await frames(page, 2);
 }
 
+/**
+ * "Ảnh canvas" (S-23-2/3/6): chỉ hình WebGL. Thẻ chữ (.gt-steps) cuộn theo trang và HUD (.gt-hud-wrap, thanh fill theo p)
+ * nằm đè lên vùng canvas, nên ẩn chúng khi chụp — nếu không, ảnh đổi theo vị trí cuộn dù camera đứng yên.
+ */
+export const CANVAS_ONLY = ".gt-steps, .gt-hud-wrap { visibility: hidden !important; }";
+export const canvasShot = (page: Page) => page.locator("canvas").first().screenshot({ style: CANVAS_ONLY });
+
 export async function frames(page: Page, n: number) {
   await page.evaluate((n) => new Promise<void>((res) => {
     let k = 0; const tick = () => (++k >= n ? res() : requestAnimationFrame(tick)); requestAnimationFrame(tick);
   }), n);
 }
 
-/** Ảnh canvas khi cảnh đã đứng yên (frameloop demand: ngừng vẽ khi camera tới đích): 2 lần chụp liền nhau giống nhau. */
-export async function stableCanvas(page: Page, timeoutMs = 10_000) {
-  const canvas = page.locator("canvas").first();
+/**
+ * Ảnh canvas khi cảnh đã đứng yên (frameloop demand: ngừng vẽ khi camera tới đích): 2 lần chụp liền nhau giống nhau.
+ * Giảm chấn chặn dt ≤ 0,05 nên số khung để hội tụ cố định (~30); swiftshader vẽ ~150 ms/khung → đo được ~15 s.
+ */
+export async function stableCanvas(page: Page, timeoutMs = 45_000) {
   const end = Date.now() + timeoutMs;
-  let prev = await canvas.screenshot();
+  let prev = await canvasShot(page);
   while (Date.now() < end) {
     await frames(page, 3);
-    const cur = await canvas.screenshot();
+    const cur = await canvasShot(page);
     if (cur.equals(prev)) return cur;
     prev = cur;
   }
@@ -107,6 +116,36 @@ export async function distinctColors(page: Page, png: Buffer) {
     return set.size;
   }, png.toString("base64"));
 }
+
+/**
+ * Tỉ lệ điểm ảnh lệch giữa 2 PNG cùng cỡ, theo cách so của pixelmatch (Playwright toHaveScreenshot):
+ * lệch khi sai khác YIQ > threshold (mặc định 0,2). Không bỏ qua điểm khử răng cưa (chặt hơn Playwright).
+ */
+export async function diffRatio(page: Page, a: Buffer, b: Buffer, threshold = 0.2) {
+  return page.evaluate(async ([a64, b64, t]) => {
+    const px = async (b64: string) => {
+      const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext("2d")!; ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(0, 0, c.width, c.height);
+    };
+    const [A, B] = [await px(a64 as string), await px(b64 as string)];
+    if (A.width !== B.width || A.height !== B.height) return 1;
+    const max = 35215 * (t as number) * (t as number);
+    let n = 0;
+    for (let i = 0; i < A.data.length; i += 4) {
+      const dr = A.data[i] - B.data[i], dg = A.data[i + 1] - B.data[i + 1], db = A.data[i + 2] - B.data[i + 2];
+      const y = dr * 0.29889531 + dg * 0.58662247 + db * 0.11448223;
+      const ii = dr * 0.59597799 - dg * 0.2741761 - db * 0.32180189;
+      const q = dr * 0.21147017 - dg * 0.52261711 + db * 0.31114694;
+      if (0.5053 * y * y + 0.299 * ii * ii + 0.1957 * q * q > max) n++;
+    }
+    return n / (A.width * A.height);
+  }, [a.toString("base64"), b.toString("base64"), threshold] as const);
+}
+
+/** "Giống nhau" theo tiêu chí S-23-8 (≤ 1% điểm ảnh lệch) — dùng cho S-23-2/3 (spec v3). */
+export const same = async (page: Page, a: Buffer, b: Buffer) => (await diffRatio(page, a, b)) <= 0.01;
 
 /** Init script: làm trình duyệt không tạo được WebGL (S-23-X1). */
 export function disableWebGL() {

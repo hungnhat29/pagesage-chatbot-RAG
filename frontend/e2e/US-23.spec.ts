@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { json, mockApi } from "./support/mock-api";
 import {
-  HEADER, SIZES, STEP_COUNT, countWorkers, disableWebGL, distinctColors, frames, gotoStep, scrollToF, shotName,
-  stableCanvas, waitStageReady,
+  HEADER, SIZES, STEP_COUNT, canvasShot, countWorkers, disableWebGL, distinctColors, frames, gotoStep, same, scrollToF,
+  shotName, stableCanvas, waitStageReady,
 } from "./support/landing3d";
 
 /**
@@ -188,35 +188,40 @@ test.describe("US-23 — sân khấu, HUD, nội dung", () => {
 
 test.describe("US-23 — camera và độ nhấn theo cuộn (chuyển động bật)", () => {
   test.use({ reducedMotion: "no-preference" });
+  // ~7 lần chờ cảnh đứng yên, mỗi lần tới ~15 s trên swiftshader (xem stableCanvas).
+  test.beforeEach(() => test.setTimeout(300_000));
 
+  // Phép so theo spec v3: ảnh chỉ hình WebGL; giống/khác theo tiêu chí S-23-8 (same ≤ 1% điểm ảnh lệch YIQ > 0,2).
   test("S-23-2: đứng yên ở vùng giữ, chuyển liên tục giữa hai bước, có giảm chấn", async ({ page }) => {
     await open(page);
     await scrollToF(page, 1, 0.1); const a = await stableCanvas(page);
     await scrollToF(page, 1, 0.18); const b = await stableCanvas(page);
-    expect(b.equals(a), "vùng giữ f=0,10 ↔ 0,18 phải giống nhau").toBe(true);
+    expect(await same(page, a, b), "vùng giữ f=0,10 ↔ 0,18 phải giống nhau").toBe(true);
     await scrollToF(page, 1, 0.4); const c = await stableCanvas(page);
     await scrollToF(page, 1, 0.6); const d = await stableCanvas(page);
     await gotoStep(page, 2); const end = await stableCanvas(page);
-    expect(c.equals(d)).toBe(false);
-    expect(c.equals(a) || c.equals(end)).toBe(false);
-    expect(d.equals(a) || d.equals(end)).toBe(false);
+    expect(await same(page, c, d)).toBe(false);
+    expect(await same(page, c, a)).toBe(false);
+    expect(await same(page, c, end)).toBe(false);
+    expect(await same(page, d, a)).toBe(false);
+    expect(await same(page, d, end)).toBe(false);
 
     await gotoStep(page, 1); await stableCanvas(page);
     await page.evaluate(() => document.getElementById("buoc-2")!.scrollIntoView({ block: "center", behavior: "instant" }));
     await frames(page, 2);
-    const early = await canvas(page).screenshot();
+    const early = await canvasShot(page);
     const settled = await stableCanvas(page);
-    expect(early.equals(settled), "camera phải trôi (giảm chấn), không nhảy thẳng").toBe(false);
-    expect(settled.equals(end)).toBe(true);
+    expect(await same(page, early, settled), "camera phải trôi (giảm chấn), không nhảy thẳng").toBe(false);
+    expect(await same(page, settled, end)).toBe(true);
   });
 
   test("S-23-3: viền, độ mờ, biển nâng đổi dần — f 0,40 / 0,50 / 0,60 cho 3 hình khác nhau", async ({ page }) => {
     await open(page);
     const shots: Buffer[] = [];
     for (const f of [0.4, 0.5, 0.6]) { await scrollToF(page, 2, f); shots.push(await stableCanvas(page)); }
-    expect(shots[0].equals(shots[1])).toBe(false);
-    expect(shots[1].equals(shots[2])).toBe(false);
-    expect(shots[0].equals(shots[2])).toBe(false);
+    expect(await same(page, shots[0], shots[1])).toBe(false);
+    expect(await same(page, shots[1], shots[2])).toBe(false);
+    expect(await same(page, shots[0], shots[2])).toBe(false);
   });
 });
 
@@ -226,7 +231,7 @@ test.describe("US-23 — giảm chuyển động, chữ 3D, dự phòng", () => 
     await stableCanvas(page);
     await timeline(page).getByRole("button", { name: "Stacks 13" }).click();
     await frames(page, 2);
-    const first = await canvas(page).screenshot();
+    const first = await canvasShot(page);
     const settled = await stableCanvas(page);
     expect(first.equals(settled), "camera phải tới đích ngay").toBe(true);
     expect(await page.locator("#buoc-4 .gt-card").evaluate((e) => getComputedStyle(e).transitionDuration)).toBe("0s");
@@ -274,10 +279,13 @@ test.describe("US-23 — giảm chuyển động, chữ 3D, dự phòng", () => 
   });
 
   test("S-23-L: chunk landing chưa về — khung chờ landing-loading nền sky, rồi tới trang", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     let release!: () => void;
     const gate = new Promise<void>((r) => { release = r; });
-    // Giữ mọi chunk JS: khung chờ phải có sẵn trong HTML (dynamic ssr:false + loading), không cần JS.
-    await page.route("**/_next/static/chunks/**", async (route) => { await gate; await route.continue(); });
+    // Giữ mọi chunk JS (CSS vẫn về — Next 16 cũng đặt .css trong chunks/): khung chờ phải có sẵn trong HTML
+    // (dynamic ssr:false + loading), không cần JS.
+    await page.route((u) => u.pathname.startsWith("/_next/static/chunks/") && u.pathname.endsWith(".js"),
+      async (route) => { await gate; await route.continue(); });
     await page.goto("/", { waitUntil: "commit" });
     const loading = page.getByTestId("landing-loading");
     await expect(loading).toBeVisible();
