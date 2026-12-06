@@ -48,6 +48,10 @@ public final class Messages {
     public static final String DISCREPANCY_FAILED = "Có lỗi khi rà soát. Bạn bấm Rà soát lại.";
     public static final String INVALID_STATUS = "Trạng thái không hợp lệ.";
     public static final String CLAIM_NOT_FOUND = "Không tìm thấy khẳng định.";
+    // US-14
+    public static final String DECK_REQUIRED = "Chọn một bộ slide.";
+    public static final String SECTION_NOT_FOUND = "Không tìm thấy mục trong giáo trình của môn.";
+    public static final String INVALID_DONE = "Thiếu trạng thái đã ôn.";
     // US-06: đối chiếu slide → mục sách
     public static final String ALIGN_NO_DOCUMENT = "Môn chưa có giáo trình CHÍNH đã xử lý xong để đối chiếu.";
     public static final String SLIDES_NOT_READY = "Bộ slide chưa xử lý xong.";

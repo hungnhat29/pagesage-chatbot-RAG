@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type CourseTab = "doc" | "slides" | "alignment" | "discrepancy" | "qa";
+export type CourseTab = "doc" | "slides" | "alignment" | "discrepancy" | "qa" | "path";
 
 const TABS: { key: CourseTab; label: string; href: (id: number) => string }[] = [
   { key: "doc", label: "Giáo trình", href: (id) => `/courses/${id}` },
@@ -8,6 +8,7 @@ const TABS: { key: CourseTab; label: string; href: (id: number) => string }[] = 
   { key: "alignment", label: "Đối chiếu", href: (id) => `/courses/${id}/alignment` },
   { key: "discrepancy", label: "Kiểm tra lệch", href: (id) => `/courses/${id}/discrepancy` },
   { key: "qa", label: "Hỏi đáp", href: (id) => `/courses/${id}/qa` },
+  { key: "path", label: "Lộ trình ôn", href: (id) => `/courses/${id}/study-path` },
 ];
 
 /** Pill bar chuyển giữa các phần của một môn (DESIGN.md v2: pill-bar / pill-active). */

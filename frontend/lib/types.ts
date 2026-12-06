@@ -191,3 +191,32 @@ export interface ResultsData {
   commit: string;
   sections: ResultSection[];
 }
+
+/** US-14: lộ trình ôn của một bộ slide (plan US-14). */
+export interface PathConflict {
+  slide: number;
+  status: "PENDING" | "CONFIRMED";
+  follow: "BOOK" | "SLIDE" | null;
+}
+
+export interface PathItem {
+  sectionId: number;
+  number: string;
+  title: string;
+  pageStart: number;
+  pageEnd: number;
+  slides: number[];
+  conflicts: PathConflict[];
+  done: boolean;
+}
+
+export interface StudyPath {
+  courseId: number;
+  documentId: number;
+  filename: string;
+  status: "NONE" | "RUNNING" | "FAILED" | "DONE";
+  readingList: string | null;
+  items: PathItem[];
+  outside: PathItem[];
+  notInBook: number[];
+}

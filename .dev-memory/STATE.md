@@ -54,3 +54,10 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - US-18: `eval/scripts/eval_discrepancy.py` (PDF bộ khẳng định → API), gold dev 30 (Claude) → P 1,00 R 0,92 (không độc lập). Test 70: chờ người dùng + Gemini (handoff/T-43.md), `.claude/settings.json` deny đọc eval/gold/locked.
 - DB dev môn 5 có thêm bộ "eval-dev-claims-*.pdf" (tài liệu PHỤ do eval tạo) và 2B-Queues/4A/4B-Trees.
 - Tiếp: US-19 (eval_qa + trang Kết quả), US-22 (landing "/", thư viện chuyển "/courses", kịch bản demo + chạy giả lập 3 viewport + live 3 lần, README, dump), US-14 quyết định ở điểm cắt.
+
+## Checkpoint 2026-12-06 (chiều) — S3: US-19, US-22 XONG; US-14 đang ở nhánh
+- US-22 (main 65e423f, 5fa42e0): landing `/` (CSS phẳng, không 3D, số liệu từ DB — bước 1 là Stacks 4 → 6.1.1 tr. 227 vì Stacks 3 hạng 1 là 6.1), thư viện `/courses`, demo giả lập 9 bước × 375/768/1440 (`e2e/US-22.spec.ts`, ảnh `docs/sprints/sprint-3/evidence/`), `docs/DEMO.md`, README (Demo, Benchmark, Giới hạn), `dump.bat`/`restore.bat` + `make restore` (thử khôi phục vào DB riêng 3 s). Dump: `backups/2026-12-06.sql.gz` (8,7 MB, không commit).
+- Lỗi tìm ra nhờ demo giả lập: `.choice:hover` đè trạng thái chọn (S-08-6, đã sửa); landing 375 bảng số liệu nằm trên hero (S-22-B).
+- US-14 (nhánh feat/US-14-study-path): spec v4, V5 study_progress, GET/PATCH `/api/courses/{id}/study-path`, trang `/courses/[id]/study-path` + tab "Lộ trình ôn". Còn: soát DB thật môn 5, cổng 9.2, merge.
+- Test hiện tại: backend 152 (+12 US-14), Vitest 15, e2e mock 74, Python 30.
+- Chờ hạn mức Gemini (reset 15:00 ICT): eval QA 50 câu (resume partial.json), `@demo` live ×3, live e2e S1–S2.

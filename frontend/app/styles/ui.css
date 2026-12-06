@@ -131,6 +131,12 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 .timeline-dot[data-state="done"] { background: var(--color-accent); border-color: var(--color-surface); }
 .timeline-dot[data-state="current"] { width: 14px; height: 14px; background: var(--color-accent); border-color: var(--color-accent-tint); }
 
+/* ---------- Lộ trình ôn (US-14, artboard StudyPath) ---------- */
+.path-step[aria-current="step"] { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.path-check { display: inline-flex; align-items: center; gap: var(--spacing-sm); min-height: 44px; cursor: pointer; font-family: var(--font-label); font-size: 14px; font-weight: 600; color: var(--color-ink); }
+.path-check input { width: 20px; height: 20px; accent-color: var(--color-accent); cursor: pointer; }
+.path-check input:disabled { cursor: progress; }
+
 /* ---------- Tiến độ ---------- */
 .progress-track { height: 8px; background: var(--color-surface-muted); border-radius: var(--radius-full); overflow: hidden; }
 .progress-fill { height: 8px; background: var(--color-secondary); border-radius: var(--radius-full); transition: width var(--duration-base) var(--ease-base); }
