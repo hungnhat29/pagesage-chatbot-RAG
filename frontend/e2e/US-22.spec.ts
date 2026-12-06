@@ -14,12 +14,14 @@ test.describe("US-22 — Landing", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ôn thi từ đúng trang sách, không lạc giữa các slide");
     await expect(page.getByText("Giáo trình là CHÍNH · slide là PHỤ")).toBeVisible();
     await expect(page.getByTestId("story-step")).toHaveCount(6);
-    for (const t of ["Stacks 3 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15",
+    for (const t of ["Stacks 4 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15",
       "Stacks 13 không có trong sách", "Bộ Lists cũng được gắn vào sách"]) {
       await expect(page.getByRole("heading", { level: 2, name: t })).toBeAttached();
     }
     const timeline = page.getByTestId("story-timeline");
     await expect(timeline.getByRole("button")).toHaveCount(6);
+    await timeline.getByRole("button", { name: "Stacks 4" }).click();
+    await expect(page.getByTestId("story-stat")).toContainText("Operations on a stack");
     await expect(timeline.getByRole("button", { name: "Tổng quan" })).toHaveAttribute("aria-current", "step");
 
     await timeline.getByRole("button", { name: "Stacks 7" }).click();
