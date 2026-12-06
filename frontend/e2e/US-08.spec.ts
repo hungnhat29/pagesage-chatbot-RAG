@@ -114,6 +114,29 @@ test.describe("US-08 — Rà soát chỗ slide lệch so với sách", () => {
     await expect(card(page, 10).getByRole("button", { name: "Không phải lệch" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("S-08-6: nút đã chọn vẫn đọc được khi chuột còn đè lên (hover không làm mất trạng thái chọn)", async ({ page }) => {
+    const state = structuredClone(fixture<{ items: Item[]; counts: Record<string, number> }>("discrepancy-done"));
+    await mockApi(page, {
+      ...base(),
+      "GET /api/documents/21/discrepancies": (route) => route.fulfill({ json: state }),
+      "PATCH /api/discrepancies/2": async (route) => {
+        Object.assign(state.items[1], { status: "CONFIRMED", follow: "BOOK" });
+        await route.fulfill({ json: state.items[1] });
+      },
+    });
+    await page.goto("/courses/1/discrepancy");
+    const btn = card(page, 5).getByRole("button", { name: "Theo sách" });
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-pressed", "true");
+    const style = () => btn.evaluate((el) => { const s = getComputedStyle(el); return { bg: s.backgroundColor, fg: s.color }; });
+    await btn.hover();
+    const hovered = await style();
+    await page.mouse.move(0, 0);
+    const idle = await style();
+    expect(hovered.bg).toBe(idle.bg);
+    expect(hovered.fg).not.toBe(hovered.bg);
+  });
+
   test("S-08-5: 'Hỏi thêm về chỗ này' dẫn sang trang Hỏi đáp", async ({ page }) => {
     await mockApi(page, base());
     await page.goto("/courses/1/discrepancy");
