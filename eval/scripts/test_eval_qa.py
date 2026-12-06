@@ -32,6 +32,20 @@ class AutoMetricsTest(unittest.TestCase):
         self.assertFalse(eq.citation_ok("16.1", "6.1"))
 
 
+class ResumeTest(unittest.TestCase):
+    def test_resume_skips_answered_and_retries_failed(self):
+        rows = [{"id": "Q1"}, {"id": "Q2"}, {"id": "Q3"}]
+        done = {"Q1": {"id": "Q1", "status": 200}, "Q2": {"id": "Q2", "status": 429}}
+        self.assertEqual([r["id"] for r in eq.pending(rows, done)], ["Q2", "Q3"])
+
+    def test_partial_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "partial.json"
+            eq.save_partial(p, {"Q1": {"id": "Q1", "status": 200}})
+            self.assertEqual(eq.load_partial(p)["Q1"]["status"], 200)
+            self.assertEqual(eq.load_partial(pathlib.Path(d) / "khong-co.json"), {})
+
+
 class ScoreTest(unittest.TestCase):
     def _csv(self, d, rows):
         p = pathlib.Path(d) / "g.csv"

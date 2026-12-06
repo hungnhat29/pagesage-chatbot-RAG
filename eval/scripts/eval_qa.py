@@ -63,25 +63,47 @@ def score(path):
             "basis": "phân xử (final)" if official else "sơ bộ (grader_a — Claude)"}
 
 
+def pending(rows, done):
+    """Câu chưa có kết quả 200 (chưa chạy hoặc lỗi như 429) — để chạy tiếp sau khi hết hạn mức."""
+    return [r for r in rows if done.get(r["id"], {}).get("status") != 200]
+
+
+def load_partial(path):
+    path = pathlib.Path(path)
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def save_partial(path, done):
+    pathlib.Path(path).write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def run(base, course, gold_path, out_dir, pause):
     rows = list(csv.DictReader(open(gold_path, encoding="utf-8")))
-    results = []
-    for r in rows:
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    partial = out / "partial.json"
+    done = load_partial(partial)
+    todo = pending(rows, done)
+    print(f"{len(rows) - len(todo)} câu đã có kết quả, chạy {len(todo)} câu")
+    for r in todo:
         for attempt in range(3):
             status, body, secs = qa_live.post(base, course, r["question"])
             if status != 429:
                 break
             print(f"  {r['id']} gặp 429, chờ 60 s")
             time.sleep(60)
-        results.append({"id": r["id"], "status": status, "seconds": round(secs, 1), "answer": body.get("answer") or body.get("message"),
-                        "citations": [{"section": c["section"], "page": c["page"], "role": c["role"], "label": c["label"]}
-                                      for c in body.get("citations", [])]})
-        print(f"{r['id']} {status} {secs:5.1f}s cites={[c['label'] for c in results[-1]['citations']]}")
+        done[r["id"]] = {"id": r["id"], "status": status, "seconds": round(secs, 1), "answer": body.get("answer") or body.get("message"),
+                         "citations": [{"section": c["section"], "page": c["page"], "role": c["role"], "label": c["label"]}
+                                       for c in body.get("citations", [])]}
+        save_partial(partial, done)
+        print(f"{r['id']} {status} {secs:5.1f}s cites={[c['label'] for c in done[r['id']]['citations']]}")
+        if status == 429:
+            print("Hết hạn mức Gemini — dừng; chạy lại lệnh sau khi hạn mức reset để làm tiếp.")
+            return
         time.sleep(pause)
+    results = [done[r["id"]] for r in rows]
     auto = auto_metrics(rows, results)
     stamp = f"{dt.date.today().isoformat()}_{ea.commit()}"
-    out = pathlib.Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
     report = {"date": dt.date.today().isoformat(), "commit": ea.commit(), "course": course, "auto": auto, "score": None,
               "results": results}
     (out / f"{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -92,6 +114,7 @@ def run(base, course, gold_path, out_dir, pause):
         for r, res in zip(rows, results):
             w.writerow([r["id"], r["answerable"], r["question"], r["gold_section"], r["short_answer"], res["answer"],
                         "; ".join(c["label"] for c in res["citations"]), "", "", ""])
+    partial.unlink(missing_ok=True)
     print(json.dumps(auto, ensure_ascii=False))
     print("đã ghi", out / f"{stamp}.json", "và bảng chấm _grading.csv")
 
