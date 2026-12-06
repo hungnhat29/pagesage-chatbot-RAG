@@ -25,8 +25,11 @@ BASE_URL ?= http://localhost:8080
 eval-align:
 	python -m unittest eval/scripts/test_eval_align.py
 	python -I eval/scripts/eval_align.py --base $(BASE_URL) --course $(COURSE) --zip docs/demo/1_CSD201.zip
+# US-18: make eval-discrepancy COURSE=<id> [SPLIT=dev|test]
+SPLIT ?= dev
 eval-discrepancy:
-	./scripts/eval.sh discrepancy
+	python -m unittest eval/scripts/test_eval_discrepancy.py
+	python -I eval/scripts/eval_discrepancy.py --base $(BASE_URL) --course $(COURSE) --split $(SPLIT)
 eval-qa:
 	./scripts/eval.sh qa
 design-tokens: ## sinh token Tailwind v4 từ DESIGN.md

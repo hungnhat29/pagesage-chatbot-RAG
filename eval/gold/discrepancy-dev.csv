@@ -1,0 +1,31 @@
+id,claim_en,kind,gold_label,source_section,source_page,note
+D-01,Each stack operation in the array-based stack implementation runs in O(log n) time.,planted_number,CONFLICT,6.1.2,230,Sách: mỗi phương thức chạy O(1)
+D-02,The default capacity of the textbook's ArrayStack class is 50 elements.,planted_number,CONFLICT,6.1.2,230,Sách: CAPACITY=1000
+D-03,Calling pop() on an empty stack in the stack ADT never returns null.,planted_negation,CONFLICT,6.1.1,227,Sách: trả null khi rỗng
+D-04,A queue does not follow the first-in first-out principle.,planted_negation,CONFLICT,6.2.1,239,Sách: FIFO
+D-05,In the circular array queue the next available index is computed as (f + sz) % sz.,planted_entity,CONFLICT,6.2.2,241,Sách: (f + sz) % data.length
+D-06,A doubly linked list uses only a header sentinel and no trailer sentinel.,planted_entity,CONFLICT,3.4,132,Sách: header và trailer
+D-07,A stack is a collection where the first object inserted is the first one removed.,planted_definition,CONFLICT,6.1,226,Sách: LIFO
+D-08,In a heap the key stored at each position is less than or equal to the key stored at its parent.,planted_definition,CONFLICT,9.3.1,370,Sách: lớn hơn hoặc bằng key của cha
+D-09,Java programmers should use the java.util.Stack class as their stack implementation.,planted_version,CONFLICT,6.1.1,227,Sách: java.util.Stack chỉ còn vì lý do lịch sử
+D-10,When a dynamic array is full its capacity is increased by a constant 10 cells.,planted_version,CONFLICT,7.2.2,264,Sách: nhân đôi dung lượng
+D-11,In the stack ADT pop() returns null if the stack is empty.,consistent,CONSISTENT,6.1.1,227,
+D-12,The array-based stack throws an IllegalStateException when push is called on a full stack.,consistent,CONSISTENT,6.1.2,230,
+D-13,A queue follows the first-in first-out (FIFO) principle.,consistent,CONSISTENT,6.2.1,239,
+D-14,A doubly linked list commonly uses header and trailer sentinel nodes.,consistent,CONSISTENT,3.4,132,
+D-15,In a proper binary tree the number of external nodes is one more than the number of internal nodes.,consistent,CONSISTENT,8.2.2,321,
+D-16,Asking for the top element of an empty stack gives back null instead of raising an error.,paraphrase,CONSISTENT,6.1.1,227,Diễn đạt lại
+D-17,Doubling the size of a full dynamic array makes each append cost constant time on average.,paraphrase,CONSISTENT,7.2.3,265,Diễn đạt lại
+D-18,Checking that every opening bracket has a matching closing bracket can be done with one left-to-right scan using a stack.,paraphrase,CONSISTENT,6.1.5,235,Diễn đạt lại
+D-19,Removing the node at the tail of a singly linked list is not efficient because there is no quick way to reach the node before it.,paraphrase,CONSISTENT,3.2,122,Diễn đạt lại
+D-20,Kubernetes pods are scheduled onto worker nodes by the kube-scheduler.,not_in_book,NOT_FOUND,,,
+D-21,The SQL GROUP BY clause groups rows that share the same column values.,not_in_book,NOT_FOUND,,,
+D-22,TCP establishes a connection with a three-way handshake.,not_in_book,NOT_FOUND,,,
+D-23,React components re-render whenever their state changes.,not_in_book,NOT_FOUND,,,
+D-24,The Raft consensus algorithm elects a leader using randomized election timeouts.,not_in_book,NOT_FOUND,,,
+D-25,Python dictionaries preserve insertion order since Python 3.7.,not_in_book,NOT_FOUND,,,
+D-26,A decimal integer can be converted to binary by pushing the remainders of division by 2 onto a stack.,not_in_book,NOT_FOUND,,,Lệch thật slide 13 — sách không có
+D-27,OAuth 2.0 issues access tokens through an authorization server.,not_in_book,NOT_FOUND,,,
+D-28,Attempting pop or top on an empty stack throws a StackEmptyException.,real,CONFLICT,6.1.1,227,Lệch thật slide 5
+D-29,The array-based stack grows its array by 50 percent with a grow method when it becomes full.,real,CONFLICT,6.1.2,230,Lệch thật slide 10
+D-30,Programmers should implement stacks with java.util.Stack which extends Vector and adds five methods.,real,CONFLICT,6.1.1,227,Lệch thật slide 17
