@@ -30,8 +30,13 @@ SPLIT ?= dev
 eval-discrepancy:
 	python -m unittest eval/scripts/test_eval_discrepancy.py
 	python -I eval/scripts/eval_discrepancy.py --base $(BASE_URL) --course $(COURSE) --split $(SPLIT)
+# US-19: make eval-qa COURSE=<id>; chấm xong: python -I eval/scripts/eval_qa.py --score <grading.csv>; dựng trang Kết quả: make results
 eval-qa:
-	./scripts/eval.sh qa
+	python -m unittest eval/scripts/test_eval_qa.py
+	python -I eval/scripts/eval_qa.py --base $(BASE_URL) --course $(COURSE)
+results:
+	python -m unittest eval/scripts/test_build_results.py
+	python -I eval/scripts/build_results.py
 design-tokens: ## sinh token Tailwind v4 từ DESIGN.md
 	npx @google/design.md lint design/DESIGN.md && npx @google/design.md export --format css-tailwind design/DESIGN.md > frontend/app/styles/tokens.css
-.PHONY: up down test lint e2e e2e-live deploy seed dump eval-align eval-discrepancy eval-qa design-tokens
+.PHONY: results up down test lint e2e e2e-live deploy seed dump eval-align eval-discrepancy eval-qa design-tokens
