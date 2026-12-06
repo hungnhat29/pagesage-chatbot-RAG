@@ -3,7 +3,7 @@ id: US-22
 title: Demo trọn luồng trên bản deploy (gồm landing page)
 sprint: S3
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -30,8 +30,8 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 ## Scenario
 ### S-22-1 (R-22-6) — Landing
 - **When** mở `/`
-- **Then** h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide"; nhãn trên "Giáo trình là CHÍNH · slide là PHỤ"; nút "Mở thư viện môn học" dẫn `/courses`; 6 bước `story-step` (0–5) với tiêu đề: "Ôn thi từ đúng trang sách…", "Stacks 3 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15", "Stacks 13 không có trong sách", "Bộ Lists cũng được gắn vào sách"; khối `story-stat` hiện số liệu của bước đang xem (bước 3: "15.1.1", "tr. 688", nhãn "Ngoài danh sách đọc"); timeline `story-timeline` 6 nút, nút đang xem `aria-current="step"`; bấm nút bước 4 → cuộn tới bước 4 và bảng số liệu đổi sang "Không có trong sách"; 3 tính năng; không có `<canvas>`.
-- Số liệu landing lấy từ kết quả thật đã đo (6.1.1 tr. 227; 15.1.1 tr. 688; 3.2 tr. 122; lệch slide 5/10).
+- **Then** h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide"; nhãn trên "Giáo trình là CHÍNH · slide là PHỤ"; nút "Mở thư viện môn học" dẫn `/courses`; 6 bước `story-step` (0–5) với tiêu đề: "Ôn thi từ đúng trang sách…", "Stacks 4 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15", "Stacks 13 không có trong sách", "Bộ Lists cũng được gắn vào sách"; khối `story-stat` hiện số liệu của bước đang xem (bước 3: "15.1.1", "tr. 688", nhãn "Ngoài danh sách đọc"); timeline `story-timeline` 6 nút, nút đang xem `aria-current="step"`; bấm nút bước 4 → cuộn tới bước 4 và bảng số liệu đổi sang "Không có trong sách"; 3 tính năng; không có `<canvas>`.
+- Số liệu landing lấy từ kết quả thật đã đo (đối chiếu hybrid hạng 1 của môn 5: Stacks 4 → 6.1.1 tr. 227; Stacks 7 → 15.1.1 tr. 688; Stacks 13 không có trong sách; Lists 7 → 3.2 tr. 122; khẳng định Lệch sách ở slide 5, 10, 11, 12). Mỗi số phải truy được về DB hoặc `eval/results/`.
 
 ### S-22-2 (R-22-6) — Thư viện ở `/courses`
 - **When** bấm "Mở thư viện môn học" / logo dẫn về `/`, "Thư viện môn học" trên thanh điều hướng dẫn `/courses`
@@ -62,3 +62,4 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Landing (không 3D), thư viện chuyển /courses, kịch bản demo giả lập 3 khổ + demo thật 3 lần | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | S-22-B cụ thể hóa bố cục landing màn hẹp (`step-facts`) sau khi demo giả lập 375 px cho thấy bảng số liệu nằm trên hero; R-22-4 thêm lệnh khôi phục | Chủ dự án (ủy quyền) |
+| 4 | 2026-12-06 | Sửa số liệu landing: Stacks 3 có hạng 1 là 6.1 tr. 226 (không phải 6.1.1); bước 1 đổi sang Stacks 4 "Operations on a stack" → 6.1.1 tr. 227 (soát lại với DB khi viết spec US-14) | Chủ dự án (ủy quyền) |
