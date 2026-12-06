@@ -177,7 +177,7 @@ export function StoryLanding({ fontUrl, libraryHref = '/', stepsHref = '#buoc-1'
         <h2>Đọc ít hơn, đúng trang hơn</h2>
         <ul className="gt-feats">
           <li><h3>Slide nào ứng với trang nào</h3><p>Mỗi slide được gắn vào tiểu mục và số trang của giáo trình, sửa tay được khi máy chọn sai.</p></li>
-          <li><h3>Chỗ slide khác sách</h3><p>Hai trích dẫn đặt cạnh nhau, chạy thử code khi cần. Bạn quyết định ôn theo bên nào.</p></li>
+          <li><h3>Chỗ slide khác sách</h3><p>Câu của slide và câu nguyên văn của sách đặt cạnh nhau. Bạn quyết định ôn theo bên nào.</p></li>
           <li><h3>Hỏi bằng tiếng Việt</h3><p>Trả lời luôn kèm [mục, trang]. Không có trong giáo trình thì nói là không có.</p></li>
         </ul>
         <p className="gt-note">Giáo trình và câu hỏi được gửi tới Gemini để xử lý. Chỉ tải tài liệu bạn có quyền dùng.</p>
