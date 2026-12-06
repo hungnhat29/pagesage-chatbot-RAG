@@ -210,7 +210,7 @@ export default function StudyPathPage() {
               )}
 
               {path.outside.length > 0 && (
-                <div data-testid="path-outside" className="panel-soft flex flex-col gap-md">
+                <div data-testid="path-outside" className="panel-soft flex flex-col gap-md px-md sm:px-8">
                   <strong className="t-h3">Ngoài phần đọc, nên xem nếu còn thời gian</strong>
                   <ol className="flex flex-col gap-3">
                     {path.outside.map((it, i) => <Row key={it.sectionId} item={it} n={i + 1} inList={false} current={current} saving={saving === it.sectionId} courseId={courseId} onToggle={(x, d) => void toggle(x, d)} />)}
