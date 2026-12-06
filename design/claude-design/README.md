@@ -25,5 +25,5 @@ Canvas gốc: https://claude.ai/artifact/Rch9J5H3fWmLpPgC96QFiU (phiên bản 17
 
 ## Lưu ý khi mở
 - File `.dc.html` cần runtime `support.js` của Claude Design nên không mở trực tiếp bằng trình duyệt được; mở canvas gốc để xem và chơi thử.
-- Trong file, đường dẫn `/_blob/6330d5e868eff8fb12c321d211715959` là `assets/giay-3d.js`, `/_blob/defb6cfdd978dd854934bd4a0bdff56e` là `assets/BeVietnamPro-600.ttf`.
+- Trong file, đường dẫn `/_blob/1160cf11a91f210e55183529e1f04010` là `assets/giay-3d.js`, `/_blob/defb6cfdd978dd854934bd4a0bdff56e` là `assets/BeVietnamPro-600.ttf`.
 - Dữ liệu mẫu lấy từ mô phỏng trên sách Goodrich DSA Java 6th và slide FPT; ô kết quả benchmark để trống có chủ đích.
