@@ -20,9 +20,9 @@ test.describe("US-22 — Landing", () => {
     }
     const timeline = page.getByTestId("story-timeline");
     await expect(timeline.getByRole("button")).toHaveCount(6);
+    await expect(timeline.getByRole("button", { name: "Tổng quan" })).toHaveAttribute("aria-current", "step");
     await timeline.getByRole("button", { name: "Stacks 4" }).click();
     await expect(page.getByTestId("story-stat")).toContainText("Operations on a stack");
-    await expect(timeline.getByRole("button", { name: "Tổng quan" })).toHaveAttribute("aria-current", "step");
 
     await timeline.getByRole("button", { name: "Stacks 7" }).click();
     await expect(timeline.getByRole("button", { name: "Stacks 7" })).toHaveAttribute("aria-current", "step");

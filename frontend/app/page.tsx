@@ -35,13 +35,13 @@ const STEPS: Step[] = [
     rows: [["Giáo trình", "738 trang"], ["Tiểu mục có trang", "329 mục"], ["Bộ slide", "2 (42 slide)"], ["Slide có chỗ khác sách (Stacks)", "4"]],
   },
   {
-    tl: "Stacks 3", eyebrow: "Bước 1 · Đối chiếu", title: "Stacks 3 nằm ở 6.1.1, trang 227",
+    tl: "Stacks 4", eyebrow: "Bước 1 · Đối chiếu", title: "Stacks 4 nằm ở 6.1.1, trang 227",
     body: [
-      <>Slide “What is a stack?” ứng với mục <em>The Stack Abstract Data Type</em>. Bấm vào là mở đúng trang để đọc bản đầy đủ trong giáo trình, thay vì đoán xem slide lấy từ đâu.</>,
+      <>Slide “Operations on a stack” ứng với mục <em>The Stack Abstract Data Type</em>, nơi sách định nghĩa push, pop, top. Bấm vào là mở đúng trang để đọc bản đầy đủ trong giáo trình, thay vì đoán xem slide lấy từ đâu.</>,
       <>Giảng viên ghi phần đọc ở mức chương. Giấy Ôn Tập đi xuống mức <strong className="text-ink">tiểu mục và trang</strong>.</>,
     ],
     big: "6.1.1", tag: "Khớp", focus: 1,
-    rows: [["Slide", "Stacks 3 · What is a stack?"], ["Tiểu mục", "The Stack Abstract Data Type"], ["Trang", "227"], ["Chương", "6 · Stacks, Queues, and Deques"]],
+    rows: [["Slide", "Stacks 4 · Operations on a stack"], ["Tiểu mục", "The Stack Abstract Data Type"], ["Trang", "227"], ["Chương", "6 · Stacks, Queues, and Deques"]],
   },
   {
     tl: "Stacks 10", eyebrow: "Bước 2 · Rà soát lệch", title: "Stacks 10: code trên slide khác sách",
