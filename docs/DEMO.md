@@ -12,9 +12,10 @@ Người đọc: người trình bày demo ở buổi nghiệm thu S3. Spec: `sp
 ## 1. Chuẩn bị (30 phút trước)
 1. Bật Docker Desktop, chạy `run-local.bat` (hoặc `make up`). Kiểm tra `http://localhost:8080/health` trả `{"db":"UP","status":"UP"}`.
 2. Mở `http://localhost:3000/courses` và kiểm tra có môn **CTDL&GT Java** với giáo trình "Sẵn sàng" 738 trang và bộ `2A-Stacks.ppt` 19 slide. Nếu chưa có, xem mục 4.
-3. Chạy thử demo thật một lần (lệnh S-22-4 ở trên nhưng bỏ `--repeat-each`). Lượt này vừa để làm nóng, vừa giữ ảnh hai câu trả lời làm phương án dự phòng.
-4. Mở trình duyệt ở 100% zoom, cửa sổ ≥ 1280 px, đóng các tab khác. Mở sẵn video dự phòng (mục 3).
-5. Hạn mức Gemini miễn phí reset lúc 0h giờ Thái Bình Dương (khoảng 15h giờ Việt Nam). Đừng chạy benchmark trong ngày demo.
+3. Mở tab **Đối chiếu** và **Lộ trình ôn** của `2A-Stacks.ppt`: phải thấy bảng/lộ trình, không phải câu báo lỗi. Nếu job đối chiếu bị đánh lỗi "Máy chủ khởi động lại khi đang xử lý" (xảy ra khi restart Docker giữa lúc job chạy), bấm **Chạy lại** ở tab Đối chiếu. Bước này không gọi Gemini, xong trong vài giây, kết quả giống hệt.
+4. Chạy thử demo thật một lần (lệnh S-22-4 ở trên nhưng bỏ `--repeat-each`). Lượt này vừa để làm nóng, vừa giữ ảnh hai câu trả lời làm phương án dự phòng.
+5. Mở trình duyệt ở 100% zoom, cửa sổ ≥ 1280 px, đóng các tab khác. Mở sẵn video dự phòng (mục 3).
+6. Hạn mức Gemini miễn phí reset lúc 0h giờ Thái Bình Dương (khoảng 15h giờ Việt Nam). Đừng chạy benchmark trong ngày demo.
 
 ## 2. Chín bước (khoảng 10 phút)
 Đường dẫn dùng môn demo `id=5` trên máy dev. Trên máy khác, thay bằng id môn đã dựng.
@@ -31,13 +32,15 @@ Người đọc: người trình bày demo ở buổi nghiệm thu S3. Spec: `sp
 | 8 | 8:00–8:45 | Hỏi: *Kubernetes là gì và dùng để làm gì?* | "Mình không thấy nội dung này trong tài liệu của môn." | "Ngoài tài liệu môn học thì từ chối, không bịa." |
 | 9 | 8:45–10:00 | **Kết quả benchmark** trên thanh điều hướng | Ba bảng: Đối chiếu (Hit@3), Rà soát lệch (precision/recall), Hỏi đáp, kèm ngày, commit và ngưỡng đăng ký trước | Đọc đúng nhãn từng dòng: "Đạt" / "Không đạt" / "Chưa chạy" / "Chờ người chấm" / "Chờ tập test" (xem mục 5). Không làm tròn cho đẹp. |
 
+**Nếu còn thời gian (sau bước 6):** tab **Lộ trình ôn** (US-14). Với `2A-Stacks.ppt`, phải thấy 5 tiểu mục trong phần đọc theo thứ tự sách (6.1 tr. 226 → 6.1.5 tr. 235–237), cờ ⚠ ở 6.1.1 (slide 5, 12), 6.1.2 (slide 10) và 6.1.3 (slide 11), khung "Ngoài phần đọc" có 15.1.1 tr. 688–690. Tick "Đã ôn" ở 6.1 rồi tải lại để thấy tiến độ còn nguyên. Nhớ bỏ tick sau demo. Lộ trình không gọi Gemini.
+
 Bước 1–6 và 9 không gọi Gemini. Đối chiếu và rà soát đã chạy sẵn, rà soát đọc từ `llm_cache`. Chỉ bước 7–8 gọi Gemini: mỗi câu tốn 1 lượt viết lại câu hỏi, 1 embedding và 1 lượt trả lời.
 
 ## 3. Phương án dự phòng (S-22-X)
 | Sự cố | Làm gì |
 |---|---|
 | `gemini-3.8-flash` 503 / quá tải | Không phải làm gì. Backend tự hỏi lại bằng `gemini-3.5-flash-lite`, câu trả lời chậm thêm vài giây. |
-| Cả hai mô hình lỗi hoặc hết hạn mức (bước 7–8 báo lỗi) | Nói "Gemini miễn phí đang quá tải", rồi mở ảnh lượt chạy thử ở mục 1.3 (`live-r1-hoi-dap-pop.png`, `live-r1-hoi-dap-tu-choi.png`). Các bước khác vẫn chạy bình thường. |
+| Cả hai mô hình lỗi hoặc hết hạn mức (bước 7–8 báo lỗi) | Nói "Gemini miễn phí đang quá tải", rồi mở ảnh lượt chạy thử ở mục 1.4 (`live-r1-hoi-dap-pop.png`, `live-r1-hoi-dap-tu-choi.png`). Các bước khác vẫn chạy bình thường. |
 | Docker / máy hỏng | Chiếu video 5–7 phút (người dùng quay theo đúng 9 bước trên). |
 | Môn demo bị xóa hoặc dữ liệu lạc | `restore.bat -Dump backups\<ngày>.sql.gz` (khoảng 3 giây nạp dữ liệu + 1 phút chờ backend), rồi tải lại trang. |
 | Trang trắng / lỗi giao diện | Tải lại. Nếu vẫn lỗi: `docker compose restart frontend`. |

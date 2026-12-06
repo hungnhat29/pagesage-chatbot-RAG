@@ -55,3 +55,15 @@
 - Nguyên nhân gốc: spec mô tả trạng thái phụ thuộc thời gian
 - Quy tắc: sửa spec (v3) chấp nhận PROCESSING|READY; kiểm tiến độ ở scenario riêng (S-01-4)
 - Kiểm: DocumentUploadContractTest ổn định qua nhiều lần chạy
+
+### L-007 | count: 1 | lần cuối: 2026-12-06 | nguồn: soát US-14 trên DB thật | trạng thái: active
+- Trigger: restart/rebuild Docker khi đang có job (đối chiếu, rà soát) chạy
+- Sai: job bị đánh FAILED "Máy chủ khởi động lại…"; trang đọc trạng thái job MỚI NHẤT nên tab Đối chiếu/Lộ trình báo lỗi dù kết quả cũ còn nguyên — môn demo hỏng ở bước 5, dump cũng mang lỗi
+- Nguyên nhân gốc: kiểm môn demo bằng dữ liệu DB, không bằng trạng thái job/giao diện
+- Quy tắc: trước khi dump hoặc demo, truy vấn job mới nhất từng (tài liệu, loại) của môn demo phải DONE; chạy lại đối chiếu nếu cần (không gọi Gemini)
+- Kiểm: docs/DEMO.md mục 1.3; truy vấn `distinct on (document_id, type)` trên bảng job
+
+### L-008 | count: 1 | lần cuối: 2026-12-06 | nguồn: spec US-22 v4, US-14 v3 | trạng thái: active
+- Trigger: viết số liệu cụ thể vào spec/landing ("Stacks 3 → 6.1.1", "slide Queues → 6.2")
+- Sai: số do suy đoán, không truy vấn → landing ghi sai số "đo thật"; test contract đỏ vì dữ liệu fixture
+- Quy tắc: mọi số trong spec/landing phải truy được về truy vấn DB hoặc eval/results; với fixture, chạy hệ thống một lần để lấy số thật trước khi viết Then

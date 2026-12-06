@@ -5,6 +5,7 @@ Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) v
 - tải slide (.ppt/.pptx/.pdf) → đối chiếu từng slide với tiểu mục và trang sách, gắn nhãn "Ngoài danh sách đọc" / "Không có trong sách";
 - rà soát chỗ slide nói khác sách, có câu trích nguyên văn của sách để người học chọn ôn theo bên nào;
 - hỏi bằng tiếng Việt, nhận trả lời có trích dẫn `[6.1, tr. 226]`, bấm vào xem đoạn sách gốc;
+- lộ trình ôn theo từng bộ slide: tiểu mục cần đọc theo thứ tự sách, khoảng trang, cờ lệch, tick "Đã ôn" (không gọi Gemini);
 - trang Kết quả benchmark: ba phép đo so với ngưỡng đã đăng ký trước.
 
 Trang `/` là trang giới thiệu, thư viện môn học nằm ở `/courses`.
