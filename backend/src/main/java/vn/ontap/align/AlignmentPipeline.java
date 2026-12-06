@@ -110,7 +110,7 @@ public class AlignmentPipeline {
     }
 
     /** Slide nội dung: phần thân (không tính tiêu đề) có ít nhất {@code min} từ — slide bìa/chỉ tiêu đề thì không. */
-    static boolean isContent(String title, String body, int min) {
+    public static boolean isContent(String title, String body, int min) {
         return words(body == null ? "" : body) >= min;
     }
 

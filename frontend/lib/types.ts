@@ -127,3 +127,41 @@ export interface AlignmentView {
   readingList: string;
   slides: AlignmentSlide[];
 }
+
+/** US-08: rà soát lệch slide ↔ sách. */
+export type ClaimLabel = "CONFLICT" | "NOT_FOUND" | "CONSISTENT";
+
+export interface DiscrepancyItem {
+  id: number;
+  slideNumber: number;
+  slideTitle: string;
+  claim: string;
+  slideQuote: string | null;
+  label: ClaimLabel;
+  bookQuote: string | null;
+  chunkId: number | null;
+  section: string | null;
+  sectionTitle: string | null;
+  page: number | null;
+  explanation: string | null;
+  status: "PENDING" | "CONFIRMED" | "REJECTED";
+  follow: "BOOK" | "SLIDE" | null;
+}
+
+export interface DiscrepancyView {
+  documentId: number;
+  filename: string;
+  status: "NONE" | "RUNNING" | "DONE" | "FAILED";
+  jobId: number | null;
+  progress: number;
+  error: string | null;
+  counts: { CONFLICT: number; NOT_FOUND: number; CONSISTENT: number; pending: number };
+  items: DiscrepancyItem[];
+}
+
+export interface DiscrepancyEstimate {
+  contentSlides: number;
+  calls: number;
+  cachedCalls: number;
+  callsNeeded: number;
+}

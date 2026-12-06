@@ -1,0 +1,80 @@
+{
+ "documentId": 21,
+ "filename": "2A-Stacks.ppt",
+ "status": "DONE",
+ "jobId": 51,
+ "progress": 100,
+ "error": null,
+ "counts": {
+  "CONFLICT": 2,
+  "NOT_FOUND": 1,
+  "CONSISTENT": 1,
+  "pending": 3
+ },
+ "items": [
+  {
+   "id": 1,
+   "slideNumber": 3,
+   "slideTitle": "What is a stack?",
+   "claim": "Stack hoạt động theo LIFO.",
+   "slideQuote": "A stack is a Last In, First Out (LIFO) data structure",
+   "label": "CONSISTENT",
+   "bookQuote": "A stack is a collection of objects that are inserted and removed according to the last-in, first-out (LIFO) principle",
+   "chunkId": 901,
+   "section": "6.1",
+   "sectionTitle": "6.1 Stacks",
+   "page": 226,
+   "explanation": "Khớp.",
+   "status": "PENDING",
+   "follow": null
+  },
+  {
+   "id": 2,
+   "slideNumber": 5,
+   "slideTitle": "Stack Exceptions",
+   "claim": "Gọi pop hoặc top trên stack rỗng sẽ ném StackEmptyException.",
+   "slideQuote": "Attempting the execution of pop or top on an empty stack throws an StackEmptyException.",
+   "label": "CONFLICT",
+   "bookQuote": "pop(): Removes and returns the top element from the stack (or null if the stack is empty).",
+   "chunkId": 902,
+   "section": "6.1.1",
+   "sectionTitle": "6.1.1 The Stack Abstract Data Type",
+   "page": 227,
+   "explanation": "Sách trả về null, slide nói ném ngoại lệ.",
+   "status": "PENDING",
+   "follow": null
+  },
+  {
+   "id": 3,
+   "slideNumber": 10,
+   "slideTitle": "Array implementation of a stack",
+   "claim": "grow() tăng kích thước mảng lên 1,5 lần khi đầy.",
+   "slideQuote": null,
+   "label": "CONFLICT",
+   "bookQuote": "resize(2 ∗ data.length); // so double the current capacity",
+   "chunkId": 903,
+   "section": "7.2.2",
+   "sectionTitle": "7.2.2 Implementing a Dynamic Array",
+   "page": 264,
+   "explanation": "Sách nhân đôi dung lượng; slide tăng 1,5 lần.",
+   "status": "PENDING",
+   "follow": null
+  },
+  {
+   "id": 4,
+   "slideNumber": 13,
+   "slideTitle": "Convert decimal integer number to binary number using a stack",
+   "claim": "decToBin đổi số thập phân sang nhị phân bằng stack.",
+   "slideQuote": null,
+   "label": "NOT_FOUND",
+   "bookQuote": null,
+   "chunkId": null,
+   "section": null,
+   "sectionTitle": null,
+   "page": null,
+   "explanation": "Sách không nói về đổi cơ số.",
+   "status": "PENDING",
+   "follow": null
+  }
+ ]
+}
