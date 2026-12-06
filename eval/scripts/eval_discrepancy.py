@@ -114,6 +114,25 @@ def metrics(gold, pred):
             "tp": tp, "predicted_conflict": pred_c, "gold_conflict": gold_c, "confusion": conf}
 
 
+def predict(items, n_pages):
+    """Nhãn dự đoán theo trang (1 trang = 1 khẳng định gold); trang không có khẳng định nào → NOT_FOUND (S-18-B)."""
+    by_page = {}
+    for it in items:
+        by_page.setdefault(it["slideNumber"], []).append(it["label"])
+    return [page_label(by_page.get(i + 1, [])) for i in range(n_pages)]
+
+
+def verdict(m, th):
+    """So với ngưỡng đọc từ thresholds.yaml — không có tham số ghi đè (S-18-5)."""
+    ok = (m["precision"] is not None and m["precision"] >= th["precision_min"]
+          and m["recall"] is not None and m["recall"] >= th["recall_min"])
+    return "ĐẠT" if ok else "KHÔNG ĐẠT"
+
+
+def split_note(split):
+    return " **Split dev do Claude (người chỉnh prompt) viết — KHÔNG phải số độc lập.**" if split == "dev" else ""
+
+
 # ---------------- ngưỡng + khóa tập test ----------------
 
 def parse_thresholds(path):
@@ -213,10 +232,7 @@ def main():
         print("DỪNG:", e)
         sys.exit(2)
 
-    by_page = {}
-    for it in res["items"]:
-        by_page.setdefault(it["slideNumber"], []).append(it["label"])
-    pred = [page_label(by_page.get(i + 1, [])) for i in range(len(rows))]
+    pred = predict(res["items"], len(rows))
     gold = [r["gold_label"] for r in rows]
     m = metrics(gold, pred)
     by_kind = {}
@@ -240,11 +256,10 @@ def main():
     (out / f"{stem}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
     pmin, rmin = th.get("precision_min"), th.get("recall_min")
-    ok = m["precision"] is not None and m["precision"] >= pmin and m["recall"] is not None and m["recall"] >= rmin
     lines = [f"# Rà soát lệch (US-18) — {report['date']}, commit `{report['commit']}`, split `{args.split}`", "",
              f"Gold `{report['gold']}` ({len(rows)} khẳng định) · prompt `{pv}` · Gemini thật."
-             + (" **Split dev do Claude (người chỉnh prompt) viết — KHÔNG phải số độc lập.**" if args.split == "dev" else ""), "",
-             f"**Ngưỡng (khóa trước):** precision ≥ {pmin}, recall ≥ {rmin} → **{'ĐẠT' if ok else 'KHÔNG ĐẠT'}**", "",
+             + split_note(args.split), "",
+             f"**Ngưỡng (khóa trước):** precision ≥ {pmin}, recall ≥ {rmin} → **{verdict(m, th)}**", "",
              "| Chỉ số | Giá trị |", "|---|---|",
              f"| Precision lớp mâu thuẫn | {fmt(m['precision'])} ({m['tp']}/{m['predicted_conflict']}) |",
              f"| Recall lớp mâu thuẫn | {fmt(m['recall'])} ({m['tp']}/{m['gold_conflict']}) |",
