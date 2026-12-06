@@ -72,7 +72,8 @@ test.describe("US-19 — Trang Kết quả benchmark", () => {
       await expect(card).toBeVisible();
       const box = (await card.boundingBox())!;
       const scrolls = await card.evaluate((el) =>
-        [...el.querySelectorAll("*")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible").length);
+        // bỏ qua phần tử ẩn thị giác (sr-only, rộng 1 px) — header bảng cho trình đọc màn hình theo spec
+        [...el.querySelectorAll("*")].filter((n) => n.clientWidth > 1 && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== "visible").length);
       expect(scrolls, `${id}: có khung cuộn ngang`).toBe(0);
       await expect(card.getByRole("columnheader", { name: "Kết quả" })).toHaveCount(1);
       const rows = card.locator("tbody tr");
