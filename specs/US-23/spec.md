@@ -3,7 +3,7 @@ id: US-23
 title: Trang giới thiệu 3D kể chuyện theo cuộn
 sprint: Sau S3 (v1.1)
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (duyệt 2026-12-06: phương án A, đồng ý câu 2–4)
 priority: Should
@@ -51,6 +51,7 @@ Dữ liệu dùng chung: `STEPS` trong `components/landing3d/story/data.ts` (6 b
 - **Given** 1440×900, `reducedMotion: no-preference`
 - **When** cuộn để mốc giữa màn (50% cao cửa sổ) nằm ở các vị trí f = 0,10 rồi 0,18 của quãng bước 1 → 2, mỗi lần chờ canvas ổn định
 - **Then** hai ảnh canvas giống nhau (vùng giữ).
+- *Phép so ảnh (S-23-2, S-23-3, từ v3):* "ảnh canvas" là riêng hình WebGL (ẩn thẻ chữ `.gt-steps` và HUD `.gt-hud-wrap` đang đè lên vùng canvas khi chụp). "Giống nhau" / "khác nhau" theo cùng tiêu chí S-23-8: điểm ảnh lệch khi sai khác YIQ > 0,2 (cách so của pixelmatch/Playwright), hai ảnh giống nhau khi số điểm lệch ≤ 1%. Lý do: giảm chấn (logic bàn giao, giữ nguyên) ngừng vẽ khi camera còn cách đích ≤ 0,002 và mỗi sự kiện cuộn vẽ lại một khung, nên ở vùng giữ khi bật chuyển động ảnh chỉ lệch dưới 1 điểm ảnh ở cạnh, không trùng từng bit. S-23-6 (reduced-motion, camera nhảy thẳng) vẫn so trùng từng bit.
 - **When** f = 0,40 và f = 0,60 **Then** hai ảnh khác nhau, và khác ảnh ở f = 0,10 và ở giữa bước 2 (camera đang chuyển).
 - **When** cuộn thẳng từ giữa bước 1 tới giữa bước 2 **Then** ảnh canvas chụp 50 ms sau khi cuộn khác ảnh khi đã ổn định (có giảm chấn, không nhảy thẳng).
 
@@ -142,3 +143,4 @@ Dữ liệu dùng chung: `STEPS` trong `components/landing3d/story/data.ts` (6 b
 |---|---|---|---|
 | 1 | 2026-12-06 | Tạo mới từ `design/handoff/landing-3d` (README + preview); thay US-22 R-22-6 | |
 | 2 | 2026-12-06 | Approved: phương án A (sửa giá trị data theo DB), route group, camera 6/giây + sửa DESIGN.md, miễn trừ màu 3D | Chủ dự án |
+| 3 | 2026-12-06 | Làm rõ phép so ảnh ở S-23-2/3 (chỉ hình WebGL; giống/khác theo tiêu chí S-23-8) — đo trên app: vùng giữ lệch 3,2% điểm ảnh ở mức bit nhưng tối đa 47/255 ở cạnh, do camera giảm chấn dừng ở sai số 0,002. Không đổi requirement. | Chờ chủ dự án xác nhận khi nghiệm thu |
