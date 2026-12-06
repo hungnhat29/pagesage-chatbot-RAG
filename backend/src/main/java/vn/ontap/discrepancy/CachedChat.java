@@ -8,9 +8,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import vn.ontap.ai.AiErrors;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -36,11 +38,28 @@ public class CachedChat {
     private final ChatModel primary;
     private final ChatModel fallback;
     private final JdbcTemplate jdbc;
+    private final long rateLimitWaitMs;
+    private final int rateLimitRetries;
 
-    public CachedChat(ChatModel primary, @Qualifier("fallbackChatModel") ObjectProvider<ChatModel> fallback, JdbcTemplate jdbc) {
+    public CachedChat(ChatModel primary, @Qualifier("fallbackChatModel") ObjectProvider<ChatModel> fallback, JdbcTemplate jdbc,
+                      @Value("${app.discrepancy.rate-limit-wait-ms:60000}") long rateLimitWaitMs,
+                      @Value("${app.discrepancy.rate-limit-retries:5}") int rateLimitRetries) {
         this.primary = primary;
         this.fallback = fallback.getIfAvailable();
         this.jdbc = jdbc;
+        this.rateLimitWaitMs = rateLimitWaitMs;
+        this.rateLimitRetries = rateLimitRetries;
+    }
+
+    /** Một lượt: chính, lỗi thì dự phòng một lần (S-11-6). */
+    private String once(Prompt p, ChatRequest req) {
+        try {
+            return primary.chat(req).aiMessage().text();
+        } catch (RuntimeException primaryError) {
+            if (fallback == null) throw primaryError;
+            log.warn("{} mô hình chính lỗi ({}), chuyển sang dự phòng", p.kind(), primaryError.toString());
+            return fallback.chat(req).aiMessage().text();
+        }
     }
 
     public static Prompt load(String kind) {
@@ -74,13 +93,21 @@ public class CachedChat {
         var hit = jdbc.query("select response from llm_cache where key = ?", (rs, i) -> rs.getString(1), k);
         if (!hit.isEmpty()) return hit.get(0);
         ChatRequest req = ChatRequest.builder().messages(SystemMessage.from(p.text()), UserMessage.from(user)).build();
-        String text;
-        try {
-            text = primary.chat(req).aiMessage().text();
-        } catch (RuntimeException primaryError) {
-            if (fallback == null) throw primaryError;
-            log.warn("{} mô hình chính lỗi ({}), chuyển sang dự phòng", p.kind(), primaryError.toString());
-            text = fallback.chat(req).aiMessage().text();
+        String text = null;
+        for (int attempt = 0; ; attempt++) {
+            try {
+                text = once(p, req);
+                break;
+            } catch (RuntimeException e) {
+                if (!AiErrors.isRateLimit(e) || attempt >= rateLimitRetries) throw e;
+                log.info("{} gặp 429, chờ {} ms rồi thử lại ({}/{})", p.kind(), rateLimitWaitMs, attempt + 1, rateLimitRetries);
+                try {
+                    Thread.sleep(rateLimitWaitMs);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
         }
         jdbc.update("insert into llm_cache(key, kind, response) values (?, ?, ?) on conflict (key) do nothing", k, p.kind(),
                 text == null ? "" : text);

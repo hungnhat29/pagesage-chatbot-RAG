@@ -3,7 +3,7 @@ id: US-08
 title: Rà soát chỗ slide lệch so với sách
 sprint: S3
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -33,7 +33,7 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 5. **Kiểm câu trích (R-08-2):** `bookQuote` phải nằm nguyên văn (so sau chuẩn hóa: chữ thường, gộp khoảng trắng, thống nhất nháy/gạch) trong đoạn `chunkId` thuộc 3 đoạn đã gửi cho khẳng định đó; nếu không → `CONFLICT`/`CONSISTENT` hạ thành `NOT_FOUND`, bỏ câu trích. `slideQuote` không nằm nguyên văn trong chữ slide → bỏ (giao diện hiện câu khẳng định).
 6. **Cache (R-08-1):** mỗi lượt chat lưu `llm_cache` theo khóa sha256(loại + phiên bản prompt + đầu vào); trùng khóa → không gọi mô hình. Ước lượng = 2 × số slide nội dung, trừ slide đã có kết quả với đúng phiên bản prompt hiện tại.
 7. **Giữ quyết định (R-08-5):** chạy lại thay khẳng định cũ nhưng chép lại `status/follow` cho khẳng định cùng slide + cùng `textEn`.
-8. Lỗi mô hình: chính lỗi → dự phòng một lần (như S-11-6). Hết hạn mức giữa chừng → job `FAILED` với thông điệp hạn mức; các slide đã rà được giữ lại (cache) để lần sau chạy tiếp.
+8. Lỗi mô hình: chính lỗi → dự phòng một lần (như S-11-6). Gặp 429 (cả chính và dự phòng) → chờ `app.discrepancy.rate-limit-wait-ms` (mặc định 60 s) rồi thử lại, tối đa `rate-limit-retries` (mặc định 5) lần; vẫn hết hạn mức → job `FAILED` với thông điệp hạn mức; các slide đã rà được giữ lại (cache) để lần sau chạy tiếp.
 
 ## Scenario
 ### S-08-1 (R-08-1) — Ước lượng trước khi chạy
@@ -77,6 +77,7 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 - **S-08-E (rỗng):** chưa rà → `status:"NONE"`, `items:[]`; giao diện hiện thẻ ước lượng "Rà soát <n> slide nội dung cần khoảng <m> lượt gọi Gemini." và nút "Rà soát". Môn chưa có slide → `discrepancy-no-slides` "Môn chưa có slide. Tải slide ở tab Tài liệu phụ trước." Rà xong không có lệch → "Chưa thấy chỗ nào slide khác sách trong bộ này."
 - **S-08-L (đang tải):** job chạy → `status:"RUNNING"`, `discrepancy-progress` + "Đang rà soát… <n>%"; nút "Rà soát" bị vô hiệu.
 - **S-08-X (lỗi):** giáo trình CHÍNH chưa READY → 409 `NO_DOCUMENT` "Môn chưa có giáo trình CHÍNH đã xử lý xong để rà soát."; không phải slide → 409 `NOT_SECONDARY`; slide chưa READY → 409 `SLIDES_NOT_READY`; đang chạy → 409 `DISCREPANCY_RUNNING` "Đang rà soát bộ slide này, bạn chờ chút nhé."; hết hạn mức → job `FAILED` "Hết hạn mức Gemini. Phần đã rà được giữ lại — bạn bấm Rà soát lại sau để làm tiếp."; lỗi khác → "Có lỗi khi rà soát. Bạn bấm Rà soát lại."; giao diện `discrepancy-error` + nút "Rà soát lại".
+- **S-08-X (hạn mức tạm thời):** mô hình trả 429 hai lần rồi trả lời bình thường → job vẫn `DONE`, đủ khẳng định (kiểm thật 2026-12-06: free tier dừng job sau ~10 slide nếu không chờ).
 - **S-08-B (biên):** mô hình trả > 3 khẳng định → giữ 3 đầu; JSON hỏng của một slide → slide đó không có khẳng định, các slide khác vẫn rà (job `DONE`); khẳng định rỗng bị bỏ.
 
 ## Đo bằng eval / kiểm thật
@@ -90,4 +91,5 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
+| 3 | 2026-12-06 | Chờ-thử-lại khi 429 (kiểm thật: job dừng ở slide ~10 vì hạn mức/phút) | Chủ dự án (ủy quyền) |
 | 2 | 2026-12-06 | Scenario đầy đủ theo artboard Discrepancy; cache; giữ quyết định khi rà lại | Chủ dự án (ủy quyền) |

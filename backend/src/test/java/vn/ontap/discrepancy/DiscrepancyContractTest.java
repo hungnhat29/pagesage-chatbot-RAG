@@ -311,6 +311,21 @@ class DiscrepancyContractTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("S-08-X: 429 hai lần rồi thông → chờ-thử-lại, job vẫn DONE đủ 3 khẳng định")
+    void transientQuotaRetried() throws Exception {
+        long[] c = course("Lệch hạn mức tạm");
+        java.util.concurrent.atomic.AtomicInteger n = new java.util.concurrent.atomic.AtomicInteger();
+        Function<ChatRequest, String> ok = fake(false);
+        fakeChat.respondWith(req -> {
+            if (n.incrementAndGet() <= 2) throw new RateLimitException("429");
+            return ok.apply(req);
+        });
+        fakeFallback.failWith(new RateLimitException("429"));
+        assertThat(run(c[2]).get("status").asText()).isEqualTo("DONE");
+        assertThat(list(c[2], null).get("items")).hasSize(3);
+    }
+
+    @Test
     @DisplayName("S-08-B: > 3 khẳng định giữ 3; JSON hỏng ở một slide không làm hỏng job; khẳng định rỗng bị bỏ")
     void bounds() throws Exception {
         long[] c = course("Lệch biên");
