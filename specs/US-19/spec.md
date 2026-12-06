@@ -46,7 +46,7 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 ### S-19-3 (R-19-6) — Trang Kết quả hiển thị đủ 3 phép đo
 - **Given** `/eval/results.json` (sinh bởi `eval/scripts/build_results.py` từ `eval/results/**` + `thresholds.yaml`)
 - **When** mở `/results`
-- **Then** tiêu đề "Kết quả benchmark"; khối "Khóa ngày / Người khóa / Commit"; 3 bảng `results-align`, `results-discrepancy`, `results-qa` mỗi hàng Chỉ số · Ngưỡng đã khóa · Kết quả · Ghi chú; hàng không đạt có nhãn `tag-conflict` "Không đạt", đạt có `tag-success` "Đạt", chưa có số → "Chưa chạy" hoặc "Chờ người chấm" (`tag-neutral`).
+- **Then** tiêu đề "Kết quả benchmark"; khối "Khóa ngày / Người khóa / Commit"; 3 bảng `results-align`, `results-discrepancy`, `results-qa` mỗi hàng Chỉ số · Ngưỡng đã khóa · Kết quả · Ghi chú; hàng không đạt có nhãn `tag-conflict` "Không đạt", đạt có `tag-success` "Đạt", chưa có số chính thức → "Chưa chạy", "Chờ người chấm" (số sơ bộ của Claude kèm ghi chú) hoặc "Chờ tập test" (chỉ có số dev không độc lập) (`tag-neutral`).
 
 ### S-19-4 (R-19-6) — Điều hướng tới trang Kết quả
 - **When** bấm "Kết quả benchmark" trên thanh điều hướng
