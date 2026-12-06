@@ -171,7 +171,7 @@ class DiscrepancyContractTest extends IntegrationTest {
         assertThat(judged).hasSize(3);
         for (ChatRequest r : judged) {
             String all = FakeChatModel.systemText(r) + FakeChatModel.userText(r);
-            assertThat(all).contains("prompt: discrepancy-judge v1");
+            assertThat(all).contains("prompt: discrepancy-judge v2");
             for (Block b : blocks(FakeChatModel.userText(r))) {
                 assertThat(b.chunkIds().size()).isBetween(1, 3);
                 assertThat(b.where()).allSatisfy(w -> assertThat(w).matches(".+, tr\\. \\d+"));

@@ -3,7 +3,7 @@ id: US-08
 title: Rà soát chỗ slide lệch so với sách
 sprint: S3
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -27,9 +27,9 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 
 ## Cách xử lý (tất định với mô hình giả)
 1. Chỉ rà slide nội dung (quy tắc US-06: phần thân ≥ 4 từ).
-2. **Tách khẳng định** (1 lượt chat/slide, AiService `ClaimExtractor`, prompt `discrepancy-extract` v1): JSON `{claims:[{textVi, textEn, slideQuote}]}`, tối đa 3 khẳng định kỹ thuật kiểm được mỗi slide.
+2. **Tách khẳng định** (1 lượt chat/slide, AiService `ClaimExtractor`, prompt `discrepancy-extract` v2): JSON `{claims:[{textVi, textEn, slideQuote}]}`, tối đa 3 khẳng định kỹ thuật kiểm được mỗi slide.
 3. **Tìm đoạn sách** cho mỗi khẳng định: RRF(vector `textEn`, từ khóa `textEn`) trên giáo trình CHÍNH → 3 đoạn.
-4. **Chấm nhãn** (1 lượt chat/slide, AiService `ClaimJudge`, prompt `discrepancy-judge` v1): cho mỗi khẳng định `{claim, label: CONSISTENT|CONFLICT|NOT_FOUND, chunkId, bookQuote, explanationVi}`.
+4. **Chấm nhãn** (1 lượt chat/slide, AiService `ClaimJudge`, prompt `discrepancy-judge` v2): cho mỗi khẳng định `{claim, label: CONSISTENT|CONFLICT|NOT_FOUND, chunkId, bookQuote, explanationVi}`.
 5. **Kiểm câu trích (R-08-2):** `bookQuote` phải nằm nguyên văn (so sau chuẩn hóa: chữ thường, gộp khoảng trắng, thống nhất nháy/gạch) trong đoạn `chunkId` thuộc 3 đoạn đã gửi cho khẳng định đó; nếu không → `CONFLICT`/`CONSISTENT` hạ thành `NOT_FOUND`, bỏ câu trích. `slideQuote` không nằm nguyên văn trong chữ slide → bỏ (giao diện hiện câu khẳng định).
 6. **Cache (R-08-1):** mỗi lượt chat lưu `llm_cache` theo khóa sha256(loại + phiên bản prompt + đầu vào); trùng khóa → không gọi mô hình. Ước lượng = 2 × số slide nội dung, trừ slide đã có kết quả với đúng phiên bản prompt hiện tại.
 7. **Giữ quyết định (R-08-5):** chạy lại thay khẳng định cũ nhưng chép lại `status/follow` cho khẳng định cùng slide + cùng `textEn`.
@@ -71,7 +71,7 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 
 ### S-08-8 (cách xử lý) — Ngữ cảnh chấm dùng đúng 3 đoạn sách của mỗi khẳng định
 - **Given** mô hình giả ghi lại yêu cầu chấm
-- **Then** mỗi khẳng định trong yêu cầu kèm tối đa 3 đoạn dạng `[#id] (mục, tr. trang) …` của giáo trình CHÍNH; prompt có dòng phiên bản `discrepancy-judge v1`; slide không nội dung không được gửi.
+- **Then** mỗi khẳng định trong yêu cầu kèm tối đa 3 đoạn dạng `[#id] (mục, tr. trang) …` của giáo trình CHÍNH; prompt có dòng phiên bản `discrepancy-judge v2`; slide không nội dung không được gửi.
 
 ### Trạng thái bắt buộc
 - **S-08-E (rỗng):** chưa rà → `status:"NONE"`, `items:[]`; giao diện hiện thẻ ước lượng "Rà soát <n> slide nội dung cần khoảng <m> lượt gọi Gemini." và nút "Rà soát". Môn chưa có slide → `discrepancy-no-slides` "Môn chưa có slide. Tải slide ở tab Tài liệu phụ trước." Rà xong không có lệch → "Chưa thấy chỗ nào slide khác sách trong bộ này."
@@ -91,5 +91,6 @@ Là sinh viên, tôi muốn biết chỗ nào slide nói khác giáo trình, m�
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
+| 4 | 2026-12-06 | Prompt v2: chấm CONFLICT khi sách mô tả cùng thao tác khác chi tiết (ngoại lệ khác, cố định vs tự mở rộng, sách khuyên tránh thứ slide dạy); tách cả lựa chọn cài đặt/lớp thư viện. Kiểm thật v1 trên 2A-Stacks chỉ bắt 1/3 lệch đã biết | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | Chờ-thử-lại khi 429 (kiểm thật: job dừng ở slide ~10 vì hạn mức/phút) | Chủ dự án (ủy quyền) |
 | 2 | 2026-12-06 | Scenario đầy đủ theo artboard Discrepancy; cache; giữ quyết định khi rà lại | Chủ dự án (ủy quyền) |
