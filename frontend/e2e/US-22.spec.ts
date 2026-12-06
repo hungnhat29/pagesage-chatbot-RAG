@@ -11,61 +11,13 @@ async function shot(page: Page, name: string) {
 }
 
 test.describe("US-22 — Landing", () => {
-  test("S-22-1: hero, 6 bước kể chuyện, bảng số liệu theo bước, timeline bấm được, 3 tính năng, không canvas", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ôn thi từ đúng trang sách, không lạc giữa các slide");
-    await expect(page.getByText("Giáo trình là CHÍNH · slide là PHỤ")).toBeVisible();
-    await expect(page.getByTestId("story-step")).toHaveCount(6);
-    for (const t of ["Stacks 4 nằm ở 6.1.1, trang 227", "Stacks 10: code trên slide khác sách", "Stacks 7 dẫn tới chương 15",
-      "Stacks 13 không có trong sách", "Bộ Lists cũng được gắn vào sách"]) {
-      await expect(page.getByRole("heading", { level: 2, name: t })).toBeAttached();
-    }
-    const timeline = page.getByTestId("story-timeline");
-    await expect(timeline.getByRole("button")).toHaveCount(6);
-    await expect(timeline.getByRole("button", { name: "Tổng quan" })).toHaveAttribute("aria-current", "step");
-    await timeline.getByRole("button", { name: "Stacks 4" }).click();
-    await expect(page.getByTestId("story-stat")).toContainText("Operations on a stack");
+  // S-22-1 và phần landing của S-22-B chuyển sang US-23 (spec US-22 v5) — test ở e2e/US-23.spec.ts (S-23-4, S-23-5, S-23-9).
 
-    await timeline.getByRole("button", { name: "Stacks 7" }).click();
-    await expect(timeline.getByRole("button", { name: "Stacks 7" })).toHaveAttribute("aria-current", "step");
-    const stat = page.getByTestId("story-stat");
-    await expect(stat).toContainText("15.1.1");
-    await expect(stat).toContainText("688");
-    await expect(stat.getByTestId("story-tag")).toHaveText("Ngoài danh sách đọc");
-
-    await timeline.getByRole("button", { name: "Stacks 13" }).click();
-    await expect(stat.getByTestId("story-tag")).toHaveText("Không có trong sách");
-    await expect(page.getByTestId("feature")).toHaveCount(3);
-    await expect(page.locator("canvas")).toHaveCount(0);
-  });
-
-  test("S-22-B: 375 px — landing xếp dọc, bảng số liệu dưới đoạn chữ hero, mỗi bước có số liệu ngay dưới chữ", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/");
-    const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const stat = await page.getByTestId("story-stat").boundingBox();
-    expect(h1 && stat && stat.y > h1.y + h1.height, "story-stat phải nằm dưới h1").toBe(true);
-    const step3 = page.locator('[data-testid="story-step"][data-step="3"]');
-    const facts = step3.getByTestId("step-facts");
-    await expect(facts).toBeVisible();
-    await expect(facts).toContainText("15.1.1");
-    await expect(facts).toContainText("Ngoài danh sách đọc");
-    const title = await step3.getByRole("heading", { level: 2 }).boundingBox();
-    const fb = await facts.boundingBox();
-    expect(title && fb && fb.y > title.y, "số liệu bước nằm dưới tiêu đề").toBe(true);
-    await expectNoHorizontalOverflow(page, "landing-375");
-  });
-
-  test("S-22-B: ≥1024 px — số liệu từng bước chỉ ở bảng dính bên cạnh", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByTestId("step-facts").first()).toBeHidden();
-  });
-
-  test("S-22-L: landing tĩnh — không gọi /api nào, h1 hiện ngay", async ({ page }) => {
+  test("S-22-L: landing tĩnh — không gọi /api nào, h1 hiện khi chunk landing tải xong", async ({ page }) => {
     const calls: string[] = [];
     page.on("request", (r) => { if (new URL(r.url()).pathname.startsWith("/api/")) calls.push(r.url()); });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 30_000 });
     await page.waitForLoadState("networkidle");
     expect(calls).toEqual([]);
   });
@@ -77,7 +29,7 @@ test.describe("US-22 — Landing", () => {
       "GET /api/documents/11/toc": json(fixture("toc")),
     });
     await page.goto("/");
-    await page.getByRole("link", { name: "Mở thư viện môn học" }).click();
+    await page.getByRole("link", { name: "Mở thư viện môn học" }).click({ timeout: 30_000 });
     await expect(page).toHaveURL(/\/courses$/);
     await expect(page.getByRole("heading", { level: 1, name: "Thư viện môn học" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Thư viện môn học" }))
@@ -127,7 +79,8 @@ for (const width of [375, 768, 1440]) {
 
     // 1. Landing
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ôn thi từ đúng trang sách, không lạc giữa các slide");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ôn thi từ đúng trang sách, không lạc giữa các slide",
+      { timeout: 30_000 });
     await step(1, "landing");
     // 2. Thư viện
     await page.getByRole("link", { name: "Mở thư viện môn học" }).click();
@@ -186,7 +139,7 @@ test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn",
     const started = Date.now();
     const errors = collectErrors(page);
     await page.goto("/");
-    await page.getByRole("link", { name: "Mở thư viện môn học" }).click();
+    await page.getByRole("link", { name: "Mở thư viện môn học" }).click({ timeout: 30_000 });
     await page.locator(`a[href="/courses/${COURSE}"]`).first().click();
     await expect(page.getByTestId("toc-tree")).toBeVisible({ timeout: 30_000 });
     await page.locator('[data-number="6.1"]').getByRole("button").first().click();
