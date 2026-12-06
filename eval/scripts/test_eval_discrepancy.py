@@ -100,3 +100,61 @@ class HashTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PredictTest(unittest.TestCase):
+    def test_s18_b_page_without_items_is_not_found(self):
+        items = [{"slideNumber": 1, "label": "CONSISTENT"}, {"slideNumber": 1, "label": "CONFLICT"},
+                 {"slideNumber": 3, "label": "CONSISTENT"}]
+        self.assertEqual(ed.predict(items, 4), ["CONFLICT", "NOT_FOUND", "CONSISTENT", "NOT_FOUND"])
+
+
+class VerdictTest(unittest.TestCase):
+    def test_s18_5_verdict_from_locked_thresholds(self):
+        th = {"precision_min": 0.80, "recall_min": 0.50}
+        self.assertEqual(ed.verdict({"precision": 0.8, "recall": 0.5}, th), "ĐẠT")
+        self.assertEqual(ed.verdict({"precision": 0.79, "recall": 0.9}, th), "KHÔNG ĐẠT")
+        self.assertEqual(ed.verdict({"precision": None, "recall": 0.9}, th), "KHÔNG ĐẠT")
+
+    def test_s18_5_no_threshold_override_flag(self):
+        src = (pathlib.Path(__file__).parent / "eval_discrepancy.py").read_text(encoding="utf-8")
+        flags = set(re.findall(r'add_argument\("--([\w-]+)"', src))
+        self.assertEqual(flags, {"base", "course", "split", "thresholds", "out"})
+        self.assertFalse({"precision", "recall", "precision-min", "recall-min"} & flags)
+
+    def test_s18_5_dev_split_marked_not_independent(self):
+        self.assertIn("KHÔNG phải số độc lập", ed.split_note("dev"))
+        self.assertEqual(ed.split_note("test"), "")
+
+
+class RunReviewTest(unittest.TestCase):
+    def setUp(self):
+        import test_eval_align as ta
+        self.ta = ta
+        self._sleep = ed.time.sleep
+        ed.time.sleep = lambda s: None
+
+    def tearDown(self):
+        ed.time.sleep = self._sleep
+
+    def test_s18_l_prints_progress(self):
+        import contextlib
+        import io
+        api = self.ta._FakeApi()
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                res = ed.run_review(api.base, 5, "d.ppt", b"%PDF")
+            self.assertEqual(res["status"], "DONE")
+            self.assertIn("Đang rà soát d.ppt… 40%", buf.getvalue())
+        finally:
+            api.close()
+
+    def test_s18_x_failed_job_stops_with_reason(self):
+        api = self.ta._FakeApi(fail=True)
+        try:
+            with self.assertRaises(ed.EvalError) as cm:
+                ed.run_review(api.base, 5, "d.ppt", b"%PDF")
+            self.assertIn("Rà soát lỗi: Có lỗi khi đối chiếu.", str(cm.exception))
+        finally:
+            api.close()
