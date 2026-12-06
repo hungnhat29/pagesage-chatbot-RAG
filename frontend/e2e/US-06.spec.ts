@@ -124,7 +124,7 @@ const LIVE_SLIDES = process.env.LIVE_SLIDES ?? path.join(__dirname, "..", "..", 
 test.describe("US-02 + US-06 @live — slide PHỤ, danh sách đọc, đối chiếu trên bản deploy", () => {
   test("S-02-1/S-02-6/S-06-1/S-06-2 @live: tải giáo trình + slide → lưu danh sách đọc → chạy đối chiếu ra bảng", async ({ page }) => {
     test.setTimeout(30 * 60_000);
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByLabel("Tên môn học").fill(`S2 live ${Date.now()}`);
     await page.getByRole("button", { name: "Tạo môn học" }).click();
     await expect(page).toHaveURL(/\/courses\/\d+$/);

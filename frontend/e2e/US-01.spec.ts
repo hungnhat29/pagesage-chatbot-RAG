@@ -7,7 +7,7 @@ const PDF = process.env.LIVE_PDF ?? path.join(__dirname, "..", "..", "backend", 
 test.describe("US-01 — Tạo môn học, tải giáo trình chính và xem mục lục", () => {
   test("S-01-E: thư viện trống hiện giấy nhớ; nút Tạo môn học bị vô hiệu khi ô trống", async ({ page }) => {
     await mockApi(page, { "GET /api/courses": json([]) });
-    await page.goto("/");
+    await page.goto("/courses");
     await expect(page.getByTestId("library-empty")).toContainText("Bàn học còn trống. Tải giáo trình đầu tiên để bắt đầu.");
     const create = page.getByRole("button", { name: "Tạo môn học" });
     await expect(create).toBeDisabled();
@@ -18,7 +18,7 @@ test.describe("US-01 — Tạo môn học, tải giáo trình chính và xem m�
   test("S-01-L: đang tải danh sách môn hiện khung xám, không spinner", async ({ page }) => {
     const slow = deferred([]);
     await mockApi(page, { "GET /api/courses": slow.handler });
-    await page.goto("/");
+    await page.goto("/courses");
     await expect(page.getByTestId("library-loading")).toBeVisible();
     slow.release();
     await expect(page.getByTestId("library-empty")).toBeVisible();
@@ -30,7 +30,7 @@ test.describe("US-01 — Tạo môn học, tải giáo trình chính và xem m�
       "POST /api/courses": json(fixture("course-empty"), 201),
       "GET /api/courses/1": json(fixture("course-empty")),
     });
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByLabel("Tên môn học").fill("CTDL&GT Java");
     await page.getByRole("button", { name: "Tạo môn học" }).click();
     await expect(page).toHaveURL(/\/courses\/1$/);
@@ -41,7 +41,7 @@ test.describe("US-01 — Tạo môn học, tải giáo trình chính và xem m�
 
   test("S-01-X: API danh sách môn lỗi 500 → thông báo tải lại trang", async ({ page }) => {
     await mockApi(page, { "GET /api/courses": json(error("INTERNAL_ERROR", "x"), 500) });
-    await page.goto("/");
+    await page.goto("/courses");
     await expect(page.getByTestId("page-error")).toContainText("Không tải được dữ liệu. Bạn thử tải lại trang.");
   });
 
@@ -179,7 +179,7 @@ test.describe("US-01 — Tạo môn học, tải giáo trình chính và xem m�
 test.describe("US-01 @live — luồng chính trên bản deploy", () => {
   test("S-01-1/4/11 @live: tạo môn → tải PDF → xử lý xong → mục lục có 6.1 tr. 226", async ({ page }) => {
     test.setTimeout(30 * 60_000);
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByLabel("Tên môn học").fill(`CTDL&GT Java ${Date.now()}`);
     await page.getByRole("button", { name: "Tạo môn học" }).click();
     await expect(page).toHaveURL(/\/courses\/\d+$/);

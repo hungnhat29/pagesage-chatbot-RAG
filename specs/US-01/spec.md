@@ -116,6 +116,7 @@ Là sinh viên, tôi muốn tạo môn học, tự tải giáo trình PDF làm n
 - Danh sách 20 mục kỳ vọng là **tổng hợp** theo cấu trúc chương 6–7 sách Goodrich; chỉ giá trị "6.1 → tr. 226" và offset 18 lấy từ IMPL_PLAN. Cần thay bằng 20 mục trích từ sách thật (xem `.dev-memory/QUESTIONS.md` Q-1).
 
 ## Lịch sử thay đổi
+- 2026-12-06 (US-22): Thư viện môn học chuyển từ `/` sang `/courses` (trang `/` là landing). Hành vi, thông điệp, data-testid không đổi.
 - 2026-12-03: Đổi giao diện sang DESIGN.md v2 (thẻ trắng, pill bar, màu nhấn đất nung). Không đổi hành vi, thông điệp hay data-testid; mọi scenario giữ nguyên.
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|

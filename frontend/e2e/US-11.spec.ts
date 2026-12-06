@@ -117,7 +117,7 @@ test.describe("US-11 — Hỏi bằng tiếng Việt, nhận trả lời có s�
 test.describe("US-11 @live — hỏi trên bản deploy", () => {
   test("S-11-1/S-11-5 @live: hỏi 'Stack là gì?' → trả lời có trích dẫn trong ≤ 20 s", async ({ page }) => {
     test.setTimeout(30 * 60_000);
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByLabel("Tên môn học").fill(`QA live ${Date.now()}`);
     await page.getByRole("button", { name: "Tạo môn học" }).click();
     await expect(page).toHaveURL(/\/courses\/\d+$/);
