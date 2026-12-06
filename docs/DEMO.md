@@ -60,9 +60,11 @@ Bản dump ngày 2026-12-06 (8,7 MB) có môn 5 gồm sách 738 trang (864 đo�
 4. Tab **Kiểm tra lệch**: chọn `2A-Stacks.ppt` → **Rà soát** (18 slide nội dung, khoảng 36 lượt chat; gặp 429 thì tự chờ rồi thử lại).
 5. `dump.bat` (hoặc `make dump`) để có bản khôi phục.
 
-Môn 5 trên máy dev còn các bộ khác (2B-Queues, 4A/4B-Trees, deck `eval-dev-claims-*` do benchmark tạo). Chúng không ảnh hưởng demo vì kịch bản luôn chọn `2A-Stacks.ppt`.
+Môn 5 trên máy dev còn các bộ khác (2B-Queues, 4A/4B-Trees). Kịch bản luôn chọn `2A-Stacks.ppt`.
+
+**Lưu ý benchmark:** `eval-discrepancy` tải deck tổng hợp `eval-dev-claims-*` vào môn được chỉ định. Hỏi đáp tìm trên **mọi** bộ slide của môn, nên deck này sẽ chen vào câu "Slide nói khác" (ví dụ câu hỏi về `pop()` ở bước 7). Sau khi đo trên môn demo, khôi phục bản dump sạch (`restore.bat -Dump backups\<ngày>.sql.gz`) hoặc xóa deck: `docker compose exec -T postgres psql -U app -d app -c "delete from document where course_id=5 and filename like 'eval-dev-claims-%'"`. Bản dump 2026-12-06 sau lượt QA không còn deck này.
 
 ## 5. Nói gì về số đo (trung thực)
 - **Đối chiếu (US-17):** Hit@3 = 0,833 trên 60 slide, **dưới sàn 0,85**. Trên 25 slide độc lập (test) Hit@3 = 0,760; baseline chỉ từ khóa = 0,360. Slide không có trong sách: P/R = 1,0.
 - **Rà soát lệch (US-18):** split dev (30 khẳng định do Claude viết) cho P = 1,000, R = 0,923. **Đây không phải số độc lập.** Số chính thức là tập test 70 khẳng định do người gán, chưa chạy. Trên 3 lệch đã biết của Stacks bắt được 2/3 (slide 5, 10; trượt slide 17).
-- **Hỏi đáp (US-19):** lượt 50 câu chưa chạy xong vì hết hạn mức embedding trong ngày. Trang Kết quả ghi "Chưa chạy" cho tới khi có số, rồi "Chờ người chấm" cho tới khi người dùng phân xử cột `final`.
+- **Hỏi đáp (US-19):** 50 câu ngày 2026-12-06. Từ chối đúng 10/10, độ chính xác trích dẫn 0,817 (ngưỡng 0,80). Trả lời đúng **37/40 theo chấm SƠ BỘ của Claude**. Trang Kết quả ghi "Chờ người chấm" cho tới khi Gemini chấm B và người dùng phân xử cột `final` (`eval/results/qa/GRADING.md`).
