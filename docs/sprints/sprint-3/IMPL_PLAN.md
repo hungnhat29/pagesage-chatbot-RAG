@@ -106,6 +106,6 @@ Nếu đến điểm cắt (hết pha 4) vẫn chưa xanh: (1) dừng US-14 (Sho
 ## 9. Ghi chép trong sprint
 - Mở sprint (T-39, 2026-12-06): điều kiện vào đạt (S2 merge main, tag v0.2, test xanh). `.claude/settings.json` có `deny Read(eval/gold/locked/**)`. US-14 (Should) giữ dưới vạch cắt: chỉ bắt đầu khi US-08/18/19/22 xanh.
 - Landing page (US-22): theo artboard Landing nhưng **không canvas 3D** (CLAUDE.md: R3F chưa dùng trong 3 sprint) — dùng minh họa CSS phẳng là phương án dự phòng DESIGN.md mục 3D.
-- Quyết định ở điểm cắt:
+- Quyết định ở điểm cắt (2026-12-06): mọi US Must (08, 18, 19, 22) xanh về code trên `main` → **giữ US-14** (Should) và làm xong (merge c322b2a). Phần không làm của artboard StudyPath (ngày thi, câu hỏi luyện — cần Gemini) ghi ở Ngoài phạm vi spec US-14. Các lượt đo thật (QA 50 câu, @demo ×3) chờ hạn mức Gemini, không chặn code.
 - Task giao Gemini: số task / đạt vòng 1 / trả lại / Claude tự làm:
 - Việc chuyển sang sau dự án:
