@@ -35,6 +35,28 @@ test.describe("US-22 — Landing", () => {
     await expect(page.locator("canvas")).toHaveCount(0);
   });
 
+  test("S-22-B: 375 px — landing xếp dọc, bảng số liệu dưới đoạn chữ hero, mỗi bước có số liệu ngay dưới chữ", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.goto("/");
+    const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const stat = await page.getByTestId("story-stat").boundingBox();
+    expect(h1 && stat && stat.y > h1.y + h1.height, "story-stat phải nằm dưới h1").toBe(true);
+    const step3 = page.locator('[data-testid="story-step"][data-step="3"]');
+    const facts = step3.getByTestId("step-facts");
+    await expect(facts).toBeVisible();
+    await expect(facts).toContainText("15.1.1");
+    await expect(facts).toContainText("Ngoài danh sách đọc");
+    const title = await step3.getByRole("heading", { level: 2 }).boundingBox();
+    const fb = await facts.boundingBox();
+    expect(title && fb && fb.y > title.y, "số liệu bước nằm dưới tiêu đề").toBe(true);
+    await expectNoHorizontalOverflow(page, "landing-375");
+  });
+
+  test("S-22-B: ≥1024 px — số liệu từng bước chỉ ở bảng dính bên cạnh", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("step-facts").first()).toBeHidden();
+  });
+
   test("S-22-2: 'Mở thư viện môn học' → /courses; điều hướng chính trỏ /courses; quay lại từ trang môn về /courses", async ({ page }) => {
     await mockApi(page, {
       "GET /api/courses": json([fixture("course-with-slides")]),
