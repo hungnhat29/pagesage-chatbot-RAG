@@ -3,7 +3,7 @@ id: US-14
 title: Lộ trình ôn theo bài giảng
 sprint: S3 (cắt được)
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Should
@@ -25,21 +25,21 @@ Là sinh viên, tôi muốn danh sách mục sách cần đọc cho từng bộ 
 
 ## Scenario
 ### S-14-1 (R-14-1) — Lộ trình từ kết quả đối chiếu, không gọi Gemini
-- **Given** môn có sách giả goodrich-like (6.1 tr. 226, 6.1.1 tr. 227, …, 6.2 tr. 238) và bộ `2A-Stacks.pptx` 5 slide đã đối chiếu xong (slide 2 → 6.1, slide 3 không có trong sách, slide 5 → 6.2; slide 1, 4 không nội dung); danh sách đọc "6.1"
+- **Given** môn có sách giả goodrich-like (6.1 tr. 226, 6.1.1 tr. 227, …, 7.2 tr. 260, 7.2.1 tr. 263) và bộ `2A-Stacks.pptx` 5 slide đã đối chiếu xong với embedding giả (slide 2 → 6.1, slide 3 không có trong sách, slide 5 "Queues" → hạng 1 là 7.2; slide 1, 4 không nội dung); danh sách đọc "6.1"
 - **When** `GET /api/courses/{id}/study-path?deck={deckId}`
-- **Then** 200, `status` = "DONE", `items` = [6.1 "6.1 Stacks", tr. 226–226, slides [2]]; `outside` = [6.2 "6.2 Queues", tr. 238–238, slides [5]]; `notInBook` = [3]; số lượt gọi mô hình chat = 0; gọi lại cho kết quả giống hệt.
+- **Then** 200, `status` = "DONE", `items` = [6.1 "6.1 Stacks", tr. 226–226, slides [2]]; `outside` = [7.2 "7.2 Array Lists", tr. 260–262, slides [5]]; `notInBook` = [3]; số lượt gọi mô hình chat = 0; gọi lại cho kết quả giống hệt.
 
 ### S-14-2 (R-14-2) — Cờ lệch, thứ tự, danh sách đọc trống
 - **Given** như S-14-1, thêm khẳng định `CONFLICT` `PENDING` ở slide 2, khẳng định `CONFLICT` `REJECTED` ở slide 5, khẳng định `CONSISTENT` ở slide 2
 - **When** GET lộ trình
-- **Then** dòng 6.1 có `conflicts` = [{slide 2, status "PENDING", follow null}] (một phần tử, bỏ CONSISTENT); dòng 6.2 `conflicts` = [] (REJECTED không tính). Đổi khẳng định slide 2 sang `CONFIRMED`/`BOOK` → `conflicts[0].status` = "CONFIRMED", `follow` = "BOOK".
-- **And** xóa danh sách đọc → `items` = [6.1, 6.2] theo thứ tự mục lục, `outside` = [].
+- **Then** dòng 6.1 có `conflicts` = [{slide 2, status "PENDING", follow null}] (một phần tử, bỏ CONSISTENT); dòng 7.2 `conflicts` = [] (REJECTED không tính). Đổi khẳng định slide 2 sang `CONFIRMED`/`BOOK` → `conflicts[0].status` = "CONFIRMED", `follow` = "BOOK".
+- **And** xóa danh sách đọc → `items` = [6.1, 7.2] theo thứ tự mục lục, `outside` = [].
 - **And (giao diện, API giả)** trang `/courses/1/study-path` hiện mỗi dòng `path-item` với "6.1.1 The Stack Abstract Data Type", meta "tr. 227–229 · Slide 4, 5, 12, 17", cờ `path-flag` "Lệch sách ở slide 5, 12 — cần người xác nhận"; slide liên tiếp gộp dạng "Slide 14–16"; khoảng 1 trang hiện "tr. 226"; liên kết "Xem đối chiếu" → `/courses/1/alignment`, "Hỏi về mục này" → `/courses/1/qa`; khung `path-outside` "Ngoài phần đọc, nên xem nếu còn thời gian" chứa 15.1.1; `path-not-in-book` "Chỉ có trên slide (không có trong sách): slide 13".
 
 ### S-14-3 (R-14-3) — Tick lưu theo môn + tiểu mục
 - **Given** như S-14-1
 - **When** `PATCH /api/courses/{id}/study-path/{sectionId of 6.1}` body `{"done": true}`
-- **Then** 200 `{"sectionId": …, "done": true}`; GET lại → dòng 6.1 `done` = true, 6.2 `done` = false; PATCH `{"done": false}` → GET `done` = false.
+- **Then** 200 `{"sectionId": …, "done": true}`; GET lại → dòng 6.1 `done` = true, 7.2 `done` = false; PATCH `{"done": false}` → GET `done` = false.
 - **And** bộ slide thứ hai của cùng môn có slide gắn 6.1 → dòng 6.1 của bộ đó cũng `done` = true.
 - **And (giao diện)** bấm checkbox "Đã ôn" của 6.1 → PATCH `{done:true}`, nhãn trạng thái "Đã ôn", dòng chưa ôn đầu tiên của phần đọc có `aria-current="step"` và nhãn "Đang ôn", các dòng chưa ôn khác "Chưa ôn"; thanh `path-progress` "Đã ôn 1/5 mục trong phần đọc"; tải lại vẫn giữ.
 
@@ -62,3 +62,4 @@ Là sinh viên, tôi muốn danh sách mục sách cần đọc cho từng bộ 
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Viết đủ scenario theo AC + artboard StudyPath; bỏ phần cần Gemini (ngày thi, câu hỏi luyện) | Chủ dự án (ủy quyền) |
+| 3 | 2026-12-06 | Sửa dữ liệu S-14-1/2/3: với embedding giả, slide "Queues" của fixture có hạng 1 là 7.2 Array Lists tr. 260–262 (không phải 6.2 như giả định ở v2) | Chủ dự án (ủy quyền) |

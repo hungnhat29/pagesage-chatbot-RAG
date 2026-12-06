@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** US-14: API lộ trình ôn (S-14-1, 2, 3, E, X, B). Bộ alignmentDeck: slide 2 → 6.1, 3 không có trong sách, 5 → 6.2. */
+/** US-14: API lộ trình ôn (S-14-1, 2, 3, E, X, B). Bộ alignmentDeck (embedding giả): slide 2 → 6.1, 3 không có trong sách, 5 → 7.2. */
 class StudyPathContractTest extends IntegrationTest {
 
     /** {courseId, mainDocId, deckId} — bộ slide đã đối chiếu xong, danh sách đọc "6.1". */
@@ -88,7 +88,7 @@ class StudyPathContractTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("S-14-1: lộ trình từ đối chiếu — 6.1 tr. 226–226 slide [2] trong phần đọc, 6.2 tr. 238 slide [5] ngoài, notInBook [3]; không gọi mô hình; gọi lại giống hệt")
+    @DisplayName("S-14-1: lộ trình từ đối chiếu — 6.1 tr. 226–226 slide [2] trong phần đọc, 7.2 tr. 260–262 slide [5] ngoài, notInBook [3]; không gọi mô hình; gọi lại giống hệt")
     void buildsFromAlignment() throws Exception {
         long[] c = aligned("Lộ trình 1");
         fakeEmbedding.failNext(1000, () -> new IllegalStateException("lộ trình không được gọi embedding"));
@@ -109,8 +109,10 @@ class StudyPathContractTest extends IntegrationTest {
         assertThat(ints(s61.get("slides"))).containsExactly(2);
         assertThat(s61.get("conflicts")).isEmpty();
         assertThat(s61.get("done").asBoolean()).isFalse();
-        assertThat(numbers(p.get("outside"))).containsExactly("6.2");
-        assertThat(p.get("outside").get(0).get("pageStart").asInt()).isEqualTo(238);
+        assertThat(numbers(p.get("outside"))).containsExactly("7.2");
+        assertThat(p.get("outside").get(0).get("title").asText()).isEqualTo("7.2 Array Lists");
+        assertThat(p.get("outside").get(0).get("pageStart").asInt()).isEqualTo(260);
+        assertThat(p.get("outside").get(0).get("pageEnd").asInt()).isEqualTo(262);
         assertThat(ints(p.get("outside").get(0).get("slides"))).containsExactly(5);
         assertThat(ints(p.get("notInBook"))).containsExactly(3);
         assertThat(fakeChat.calls() + fakeFallback.calls() + fakeRewrite.calls()).isZero();
@@ -140,7 +142,7 @@ class StudyPathContractTest extends IntegrationTest {
 
         putReadingList(c[0], "");
         JsonNode all = path(c[0], c[2]);
-        assertThat(numbers(all.get("items"))).containsExactly("6.1", "6.2");
+        assertThat(numbers(all.get("items"))).containsExactly("6.1", "7.2");
         assertThat(all.get("outside")).isEmpty();
     }
 
