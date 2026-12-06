@@ -13,7 +13,7 @@ description: Soát giao diện frontend so với DESIGN.md (token màu, font, bo
 1. `npx @google/design.md lint DESIGN.md` phải 0 lỗi.
 2. Token sinh ra (`frontend/app/styles/tokens.css`) khớp DESIGN.md: chạy lại `npx @google/design.md export --format css-tailwind DESIGN.md` và so `git diff`.
 3. Tìm vi phạm trong các file đã đổi (`git diff --name-only origin/main...`):
-   - mã hex hoặc `rgb(` viết cứng ngoài `tokens.css` / `ui.css`;
+   - mã hex hoặc `rgb(` viết cứng ngoài `tokens.css` / `ui.css` (miễn trừ: màu vật liệu/đèn three.js trong `frontend/components/landing3d/*.ts(x)`, theo DESIGN.md mục 3D, US-23 v2; CSS của landing vẫn chỉ dùng token);
    - giá trị Tailwind tùy ý như `[#...]`, `[13px]`, `shadow-[...]`;
    - `transition`/`animation` dùng `ease`, `ease-in-out`, `cubic-bezier`, `steps()` viết tay thay vì biến `--ease-*` / `--duration-*` (DESIGN.md v2: chuyển động mượt, không bậc thang);
    - bóng ngoài `--shadow-float` / `--shadow-raise`;
