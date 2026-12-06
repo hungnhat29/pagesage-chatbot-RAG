@@ -56,9 +56,11 @@ public class DiscrepancyController {
         var slides = pipeline.contentSlides(id);
         int cached = 0;
         for (var s : slides) {
-            if (chat.isCached(extract, DiscrepancyPipeline.extractInput(s))) {
+            var resp = chat.cached(extract, DiscrepancyPipeline.extractInput(s));
+            if (resp.isPresent()) {
                 cached++;
-                if (claims.slideJudgedWith(s.id(), judge.version())) cached++;
+                // 0 khẳng định → không cần lượt chấm; có khẳng định → đã chấm với đúng phiên bản prompt hiện tại
+                if (pipeline.parseClaims(resp.get(), s).isEmpty() || claims.slideJudgedWith(s.id(), judge.version())) cached++;
             }
         }
         int calls = 2 * slides.size();

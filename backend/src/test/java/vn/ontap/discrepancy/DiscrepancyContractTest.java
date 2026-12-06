@@ -158,6 +158,19 @@ class DiscrepancyContractTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("S-08-1: slide tách ra 0 khẳng định thì không cần lượt chấm — rà xong ước lượng cần 0 lượt (kiểm thật phát hiện)")
+    void estimateWithEmptySlide() throws Exception {
+        long[] c = course("Lệch ước lượng rỗng");
+        Function<ChatRequest, String> base = fake(false);
+        fakeChat.respondWith(req -> FakeChatModel.systemText(req).contains("discrepancy-extract")
+                && FakeChatModel.userText(req).contains("Kubernetes") ? "{\"claims\":[]}" : base.apply(req));
+        run(c[2]);
+        assertThat(chatCalls()).isEqualTo(5);
+        mvc.perform(get("/api/documents/{id}/discrepancies/estimate", c[2]))
+                .andExpect(jsonPath("$.cachedCalls").value(6)).andExpect(jsonPath("$.callsNeeded").value(0));
+    }
+
+    @Test
     @DisplayName("S-08-2 / S-08-8: rà lần 2 không gọi mô hình; yêu cầu chấm có ≤ 3 đoạn CHÍNH mỗi khẳng định, prompt có phiên bản; slide không nội dung không được gửi")
     void cacheAndContext() throws Exception {
         long[] c = course("Lệch cache");

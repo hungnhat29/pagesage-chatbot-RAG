@@ -83,6 +83,12 @@ public class CachedChat {
         }
     }
 
+    /** Phản hồi đã lưu (nếu có) — không gọi mô hình. */
+    public java.util.Optional<String> cached(Prompt p, String user) {
+        return jdbc.query("select response from llm_cache where key = ?", (rs, i) -> rs.getString(1), key(p, user))
+                .stream().findFirst();
+    }
+
     public boolean isCached(Prompt p, String user) {
         Integer n = jdbc.queryForObject("select count(*) from llm_cache where key = ?", Integer.class, key(p, user));
         return n != null && n > 0;
