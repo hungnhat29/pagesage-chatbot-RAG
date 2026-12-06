@@ -5,3 +5,4 @@
 - Q-4 | 2026-12-03 | chặn: deploy công khai | Oracle Cloud Free báo "Forbidden — number of requests exceeded" ở bước xác minh thẻ. Phương án thay: Azure for Students (100 USD, không cần thẻ), Google Cloud 300 USD/90 ngày (cần thẻ), VPS trả phí, hoặc Cloudflare Tunnel tạm từ máy local. deploy/deploy.sh dùng được cho mọi VM Ubuntu. Chờ người dùng chọn + đưa user@IP + khóa SSH. | trạng thái: OPEN
 - Q-2 (cập nhật 2026-12-03) | người dùng báo đã dán khóa nhưng .env vẫn trống (chưa lưu?) | trạng thái: OPEN
 - Q-5 | 2026-12-03 | chặn: rule Git (push) | Thư mục chưa là git repo và chưa có remote. Cần: URL repo remote (GitHub, private) để `git init` + commit baseline S1 lên `main` + tag v0.1 + push. Chưa có remote thì vẫn commit/merge cục bộ, push bù sau. | trạng thái: OPEN
+- Q-5 (cập nhật 2026-12-03) | ĐÃ GIẢI QUYẾT: remote https://github.com/hungnhat29/pagesage-chatbot-RAG.git | trạng thái: CLOSED
