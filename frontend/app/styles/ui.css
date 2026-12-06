@@ -109,6 +109,13 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
 .pill:hover { background: var(--color-bg); }
 .pill[aria-current="page"], .pill[aria-pressed="true"] { background: var(--color-ink); color: var(--color-surface); font-weight: 700; }
 
+/* Nút chọn trong nhóm quyết định (artboard Discrepancy) — đang chọn: nền ink */
+.choice { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--color-line-strong); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-label); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-fast), color var(--duration-fast) var(--ease-fast); }
+.choice:hover:not(:disabled) { background: var(--color-bg); }
+.choice[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-surface); }
+.quote-box { background: var(--color-sky); border-radius: var(--radius-md); padding: var(--spacing-md); }
+.quote-mark { background: var(--color-accent-tint); color: var(--color-ink); border-radius: var(--radius-xs); padding: 0 2px; }
+
 /* ---------- Tiến độ ---------- */
 .progress-track { height: 8px; background: var(--color-surface-muted); border-radius: var(--radius-full); overflow: hidden; }
 .progress-fill { height: 8px; background: var(--color-secondary); border-radius: var(--radius-full); transition: width var(--duration-base) var(--ease-base); }
