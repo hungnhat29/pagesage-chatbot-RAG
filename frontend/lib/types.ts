@@ -165,3 +165,29 @@ export interface DiscrepancyEstimate {
   cachedCalls: number;
   callsNeeded: number;
 }
+
+/** US-19: dữ liệu trang Kết quả (eval/scripts/build_results.py → /eval/results.json). */
+export type Verdict = "PASS" | "FAIL" | "NONE" | "PENDING" | "DEV" | "INFO";
+
+export interface ResultRow {
+  metric: string;
+  threshold: string;
+  value: string;
+  verdict: Verdict;
+  note: string;
+}
+
+export interface ResultSection {
+  id: "align" | "discrepancy" | "qa";
+  title: string;
+  date: string | null;
+  runCommit: string | null;
+  rows: ResultRow[];
+}
+
+export interface ResultsData {
+  lockedOn: string;
+  lockedBy: string;
+  commit: string;
+  sections: ResultSection[];
+}

@@ -7,6 +7,7 @@ import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource/be-vietnam-pro/800.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
+import { MainNav } from "@/components/MainNav";
 
 export const metadata: Metadata = {
   title: "Giấy Ôn Tập — Trợ lý ôn tập",
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span aria-hidden="true" className="logo-tile" />
               Giấy Ôn Tập
             </Link>
-            <Link href="/" className="nav-link">Thư viện môn học</Link>
+            <MainNav />
           </nav>
         </header>
         <main className="mx-auto flex max-w-content-max flex-col px-lg pt-9 pb-18">{children}</main>
