@@ -3,7 +3,7 @@ id: US-14
 title: Lộ trình ôn theo bài giảng
 sprint: S3 (cắt được)
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Should
@@ -34,7 +34,7 @@ Là sinh viên, tôi muốn danh sách mục sách cần đọc cho từng bộ 
 - **When** GET lộ trình
 - **Then** dòng 6.1 có `conflicts` = [{slide 2, status "PENDING", follow null}] (một phần tử, bỏ CONSISTENT); dòng 7.2 `conflicts` = [] (REJECTED không tính). Đổi khẳng định slide 2 sang `CONFIRMED`/`BOOK` → `conflicts[0].status` = "CONFIRMED", `follow` = "BOOK".
 - **And** xóa danh sách đọc → `items` = [6.1, 7.2] theo thứ tự mục lục, `outside` = [].
-- **And (giao diện, API giả)** trang `/courses/1/study-path` hiện mỗi dòng `path-item` với "6.1.1 The Stack Abstract Data Type", meta "tr. 227–229 · Slide 4, 5, 12, 17", cờ `path-flag` "Lệch sách ở slide 5, 12 — cần người xác nhận"; slide liên tiếp gộp dạng "Slide 14–16"; khoảng 1 trang hiện "tr. 226"; liên kết "Xem đối chiếu" → `/courses/1/alignment`, "Hỏi về mục này" → `/courses/1/qa`; khung `path-outside` "Ngoài phần đọc, nên xem nếu còn thời gian" chứa 15.1.1; `path-not-in-book` "Chỉ có trên slide (không có trong sách): slide 13".
+- **And (giao diện, API giả)** trang `/courses/1/study-path` hiện danh sách `path-list` gồm 5 dòng `path-item` (6.1, 6.1.1, 6.1.2, 6.1.3, 6.1.5); dòng 6.1.1 có "6.1.1 The Stack Abstract Data Type", meta `path-meta` "tr. 227–229 · Slide 4–5, 12, 17" (slide liên tiếp gộp thành khoảng), cờ `path-flag` "Lệch sách ở slide 5, 12 — cần người xác nhận"; khoảng 1 trang hiện "tr. 226"; khi mọi cờ của dòng đã CONFIRMED: "Lệch sách ở slide 10 — đã chọn ôn theo sách" (BOOK) / "— đã chọn ôn theo slide" (SLIDE) / "— đã xác nhận" (trộn); dòng không cờ thì không có `path-flag`; liên kết "Xem đối chiếu" → `/courses/1/alignment`, "Hỏi về mục này" → `/courses/1/qa`; khung `path-outside` "Ngoài phần đọc, nên xem nếu còn thời gian" chứa 15.1.1; `path-not-in-book` "Chỉ có trên slide (không có trong sách): slide 13".
 
 ### S-14-3 (R-14-3) — Tick lưu theo môn + tiểu mục
 - **Given** như S-14-1
@@ -63,3 +63,4 @@ Là sinh viên, tôi muốn danh sách mục sách cần đọc cho từng bộ 
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Viết đủ scenario theo AC + artboard StudyPath; bỏ phần cần Gemini (ngày thi, câu hỏi luyện) | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | Sửa dữ liệu S-14-1/2/3: với embedding giả, slide "Queues" của fixture có hạng 1 là 7.2 Array Lists tr. 260–262 (không phải 6.2 như giả định ở v2) | Chủ dự án (ủy quyền) |
+| 4 | 2026-12-06 | Giao diện: meta gộp slide liên tiếp ("Slide 4–5, 12, 17"), câu cờ khi đã xác nhận, `path-list` | Chủ dự án (ủy quyền) |

@@ -1,0 +1,16 @@
+{ "courseId": 1, "documentId": 21, "filename": "2A-Stacks.ppt", "status": "DONE", "readingList": "6.1; 3.1–3.4",
+  "items": [
+    { "sectionId": 124, "number": "6.1", "title": "6.1 Stacks", "pageStart": 226, "pageEnd": 226, "slides": [3, 6, 18], "conflicts": [], "done": false },
+    { "sectionId": 125, "number": "6.1.1", "title": "6.1.1 The Stack Abstract Data Type", "pageStart": 227, "pageEnd": 229, "slides": [4, 5, 12, 17],
+      "conflicts": [{ "slide": 5, "status": "PENDING", "follow": null }, { "slide": 12, "status": "PENDING", "follow": null }], "done": false },
+    { "sectionId": 126, "number": "6.1.2", "title": "6.1.2 A Simple Array-Based Stack Implementation", "pageStart": 230, "pageEnd": 232, "slides": [8, 9, 10],
+      "conflicts": [{ "slide": 10, "status": "CONFIRMED", "follow": "BOOK" }], "done": false },
+    { "sectionId": 127, "number": "6.1.3", "title": "6.1.3 Implementing a Stack with a Singly Linked List", "pageStart": 233, "pageEnd": 233, "slides": [2, 11],
+      "conflicts": [{ "slide": 11, "status": "PENDING", "follow": null }], "done": false },
+    { "sectionId": 129, "number": "6.1.5", "title": "6.1.5 Matching Parentheses and HTML Tags", "pageStart": 235, "pageEnd": 237, "slides": [14, 15, 16], "conflicts": [], "done": false }
+  ],
+  "outside": [
+    { "sectionId": 123, "number": "6", "title": "Chapter 6: Stacks, Queues, and Deques", "pageStart": 225, "pageEnd": 225, "slides": [19], "conflicts": [], "done": false },
+    { "sectionId": 315, "number": "15.1.1", "title": "15.1.1 Stacks in the Java Virtual Machine", "pageStart": 688, "pageEnd": 690, "slides": [7], "conflicts": [], "done": false }
+  ],
+  "notInBook": [13] }
