@@ -8,3 +8,4 @@
 - [ ] Gemini chấm B; người dùng phân xử cột `final` → `--score` → `make results`
 - [ ] NotebookLM 25 câu × 2 chế độ — người dùng
 - [x] Toàn bộ test xanh (e2e mock 57, Vitest 13, Python 4 bộ), commit + push nhánh feat/US-19-qa-eval, merge main (công cụ + trang) — số đo thật chạy tiếp sau khi hạn mức embedding ngày reset
+- [x] S-19-R – e2e mock 375/1024 (đỏ: bảng cuộn ngang trong thẻ) → hàng xếp dọc + nhãn ô dưới 640 px (xanh); soát ảnh Docker 375/768/1440

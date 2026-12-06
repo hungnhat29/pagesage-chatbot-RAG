@@ -3,7 +3,7 @@ id: US-19
 title: Chất lượng hỏi đáp và so với NotebookLM (+ trang Kết quả benchmark)
 sprint: S2–S3
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -57,6 +57,7 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 - **S-19-L:** đang tải → khung xám `results-loading`.
 - **S-19-X:** tải lỗi → `page-error` câu chung.
 - **S-19-B:** số mẫu nhỏ → mỗi bảng ghi chú "Mẫu nhỏ — chỉ báo" theo `thresholds.yaml`.
+- **S-19-R (responsive, R-19-6):** ở khổ 375 px, mỗi hàng của 3 bảng xếp dọc. Cả 4 ô (Chỉ số, Ngưỡng đã khóa, Kết quả + nhãn, Ghi chú) đều nằm trọn trong thẻ, không bị cắt, khung bảng không cuộn ngang. Mỗi ô có nhãn cột hiện bằng chữ, header bảng vẫn còn cho trình đọc màn hình. Từ 640 px trở lên hiện dạng bảng 4 cột, có hàng tiêu đề.
 
 ## Ngoài phạm vi
 - Tự động hóa NotebookLM; LLM tự chấm điểm chính thức.
@@ -66,3 +67,4 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Chỉ số tự động, bảng chấm A/B/phân xử, trang Kết quả (artboard Results) | Chủ dự án (ủy quyền) |
+| 3 | 2026-12-06 | Thêm S-19-R. Ảnh chụp trang trên Docker ở 375 px cho thấy cột Kết quả và Ghi chú bị cắt: bảng `min-w-160` nằm trong khung cuộn ngang. Demo giả lập chỉ kiểm tràn cả trang nên không bắt được | Chủ dự án (ủy quyền) |

@@ -84,9 +84,10 @@ function Section({ section }: { section: ResultSection }) {
           {section.date ? ` · Chạy ${section.date} · commit ${section.runCommit}` : " · Chưa chạy"}
         </span>
       </header>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-160 border-collapse text-left t-body-sm">
-          <thead>
+      {/* S-19-R: dưới 640 px mỗi hàng xếp dọc, ô có nhãn cột; header bảng giữ cho trình đọc màn hình. */}
+      <div className="sm:overflow-x-auto">
+        <table className="w-full border-collapse text-left t-body-sm max-sm:block sm:min-w-160">
+          <thead className="max-sm:sr-only">
             <tr className="text-muted">
               <th scope="col" className="px-md py-sm t-label">Chỉ số</th>
               <th scope="col" className="px-md py-sm t-label">Ngưỡng đã khóa</th>
@@ -94,20 +95,24 @@ function Section({ section }: { section: ResultSection }) {
               <th scope="col" className="px-md py-sm t-label">Ghi chú</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {section.rows.map((r) => {
               const v = VERDICT[r.verdict];
               return (
-                <tr key={r.metric} className="border-t border-line align-top">
-                  <th scope="row" className="px-md py-3 font-medium text-ink">{r.metric}</th>
-                  <td className="px-md py-3">{r.threshold}</td>
-                  <td className="px-md py-3">
+                <tr key={r.metric} className="border-t border-line align-top max-sm:flex max-sm:flex-col max-sm:gap-sm max-sm:px-lg max-sm:py-md">
+                  <th scope="row" className="px-md py-3 font-medium text-ink max-sm:p-0">{r.metric}</th>
+                  <td className="px-md py-3 max-sm:flex max-sm:gap-md max-sm:p-0">
+                    <CellLabel>Ngưỡng đã khóa</CellLabel>
+                    <span>{r.threshold}</span>
+                  </td>
+                  <td className="px-md py-3 max-sm:flex max-sm:gap-md max-sm:p-0">
+                    <CellLabel>Kết quả</CellLabel>
                     <span className="flex flex-wrap items-center gap-sm">
                       <span className="t-code">{r.value}</span>
                       {v && <span data-testid="verdict" className={`pill-tag ${v.cls}`}>{v.text}</span>}
                     </span>
                   </td>
-                  <td className="px-md py-3 text-muted">{r.note}</td>
+                  <td className="px-md py-3 text-muted max-sm:p-0">{r.note}</td>
                 </tr>
               );
             })}
@@ -117,4 +122,9 @@ function Section({ section }: { section: ResultSection }) {
       <p className="px-lg pt-sm pb-5 t-label font-normal text-muted">Mẫu nhỏ — chỉ báo; chênh lệch nhỏ hơn sai số mẫu chưa đủ để kết luận.</p>
     </section>
   );
+}
+
+/** Nhãn cột hiện trong ô khi bảng xếp dọc (< 640 px); trình đọc màn hình dùng header bảng. */
+function CellLabel({ children }: { children: string }) {
+  return <span aria-hidden="true" className="t-label w-28 shrink-0 text-muted sm:hidden">{children}</span>;
 }
