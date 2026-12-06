@@ -3,7 +3,7 @@ id: US-22
 title: Demo trọn luồng trên bản deploy (gồm landing page)
 sprint: S3
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -22,7 +22,7 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 - **R-22-1:** Bản deploy Docker Compose chạy kịch bản demo 10 phút 3 lần liên tiếp không lỗi chặn (máy demo công khai chưa có → máy dev, ghi rõ).
 - **R-22-2:** Có môn demo dựng sẵn (không chờ xử lý sách lúc demo): sách + 2 bộ slide đã xử lý, đối chiếu + rà soát đã chạy.
 - **R-22-3:** e2e Playwright của 3 sprint chạy xanh trên bản deploy.
-- **R-22-4:** Có dump DB khôi phục nhanh (`make dump`, `backups/` không commit) và video 5–7 phút dự phòng (người dùng quay).
+- **R-22-4:** Có dump DB khôi phục nhanh (`make dump` / `make restore`, Windows `dump.bat` / `restore.bat`; `backups/` không commit) và video 5–7 phút dự phòng (người dùng quay).
 - **R-22-5:** README đủ để dựng lại và chạy lại benchmark; có mục Giới hạn.
 - **R-22-6 (landing):** Trang `/` là landing theo artboard Landing: hero, các bước kể chuyện (đối chiếu, rà soát lệch, ngoài phần đọc, không có trong sách, cả môn học), bảng số liệu dính bên cạnh theo bước đang xem, timeline các bước bấm được, khối tính năng, nút "Mở thư viện môn học" / "Tạo môn học" → `/courses`. Thư viện môn học chuyển từ `/` sang `/courses`.
 - **R-22-7 (giả lập):** Kịch bản demo chạy giả lập tự động (API giả) ở 375, 768, 1440 px: mọi bước hiện đúng nội dung theo spec các US, không tràn ngang, không lỗi console.
@@ -51,7 +51,7 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 - **S-22-E:** môn demo chưa có → `docs/DEMO.md` mục "Dựng môn demo" (seed + đối chiếu + rà soát) và khôi phục từ dump.
 - **S-22-L:** landing không cần dữ liệu máy chủ (tĩnh) — tải ngay.
 - **S-22-X:** Gemini quá tải lúc demo → kịch bản có phương án dự phòng (câu đã hỏi trước, video).
-- **S-22-B:** màn 375 px: bảng dài cuộn ngang trong thẻ, trang không tràn; landing xếp dọc (bảng số liệu dưới đoạn chữ).
+- **S-22-B:** màn 375 px: bảng dài cuộn ngang trong thẻ, trang không tràn; landing xếp dọc: hero → bảng số liệu (`story-stat`) + timeline → các bước 1–5, mỗi bước có số liệu của chính nó (`step-facts`: số mục, nhãn, các dòng) ngay dưới đoạn chữ, vì bảng không dính được trên màn hẹp. Từ 1024 px: `step-facts` ẩn, số liệu chỉ ở bảng dính bên cạnh.
 
 ## Ngoài phạm vi
 - Cảnh 3D R3F (sau 3 sprint), bản đồ 3D, sửa ánh xạ tay.
@@ -61,3 +61,4 @@ Là nhóm dự án, chúng tôi cần một kịch bản demo 10 phút chạy �
 |---|---|---|---|
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Landing (không 3D), thư viện chuyển /courses, kịch bản demo giả lập 3 khổ + demo thật 3 lần | Chủ dự án (ủy quyền) |
+| 3 | 2026-12-06 | S-22-B cụ thể hóa bố cục landing màn hẹp (`step-facts`) sau khi demo giả lập 375 px cho thấy bảng số liệu nằm trên hero; R-22-4 thêm lệnh khôi phục | Chủ dự án (ủy quyền) |

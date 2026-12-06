@@ -167,8 +167,9 @@ for (const width of [375, 768, 1440]) {
 
 test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn", () => {
   const COURSE = process.env.DEMO_COURSE ?? "5";
-  test("S-22-4 @live @demo: landing → môn demo → giáo trình → tài liệu phụ → đối chiếu → kiểm tra lệch → hỏi 2 câu → kết quả", async ({ page }) => {
+  test("S-22-4 @live @demo: landing → môn demo → giáo trình → tài liệu phụ → đối chiếu → kiểm tra lệch → hỏi 2 câu → kết quả", async ({ page }, info) => {
     test.setTimeout(10 * 60_000);
+    const live = (name: string) => shot(page, `live-r${info.repeatEachIndex + 1}-${name}`);
     const started = Date.now();
     const errors = collectErrors(page);
     await page.goto("/");
@@ -185,6 +186,7 @@ test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn",
     await page.getByTestId("deck-select").getByRole("button", { name: "2A-Stacks.ppt" }).click();
     await expect(page.locator('[data-testid="alignment-row"][data-number="7"]').getByTestId("scope-tag")).toHaveText("Ngoài danh sách đọc");
     await expect(page.locator('[data-testid="alignment-row"][data-number="13"]').getByTestId("scope-tag")).toHaveText("Không có trong sách");
+    await live("doi-chieu");
 
     await page.getByRole("link", { name: /Kiểm tra lệch/ }).click();
     await page.getByTestId("deck-select").getByRole("button", { name: "2A-Stacks.ppt" }).click();
@@ -192,15 +194,18 @@ test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn",
     await expect(c5.getByTestId("label-tag")).toHaveText("Lệch sách");
     await c5.getByRole("button", { name: "Theo sách" }).click();
     await expect(c5.getByTestId("review-state")).toHaveText("Đã chọn: ôn theo sách");
+    await live("kiem-tra-lech");
 
     await page.getByRole("link", { name: "Hỏi đáp" }).click();
     await page.getByLabel("Câu hỏi của bạn").fill("Khi gọi pop() trên stack rỗng thì sao? Slide và sách có nói khác nhau không?");
     await page.getByRole("button", { name: "Hỏi" }).click();
     await expect(page.getByTestId("qa-answer")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("citation-chip").first()).toBeVisible();
+    await live("hoi-dap-pop");
     await page.getByLabel("Câu hỏi của bạn").fill("Kubernetes là gì và dùng để làm gì?");
     await page.getByRole("button", { name: "Hỏi" }).click();
     await expect(page.getByTestId("qa-answer")).toContainText("Mình không thấy nội dung này trong tài liệu của môn.", { timeout: 30_000 });
+    await live("hoi-dap-tu-choi");
 
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Kết quả benchmark" }).click();
     await expect(page.getByTestId("results-align")).toBeVisible();
