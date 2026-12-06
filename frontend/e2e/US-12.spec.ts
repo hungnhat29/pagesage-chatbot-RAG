@@ -55,7 +55,7 @@ const LIVE_PDF_12 = process.env.LIVE_PDF ?? path.join(__dirname, "..", "..", "ba
 test.describe("US-12 @live — từ chối trên bản deploy", () => {
   test("S-12-5 @live: hỏi 'Kubernetes là gì và dùng để làm gì?' → câu từ chối, không chip trích dẫn, ≤ 20 s", async ({ page }) => {
     test.setTimeout(30 * 60_000);
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByLabel("Tên môn học").fill(`QA từ chối live ${Date.now()}`);
     await page.getByRole("button", { name: "Tạo môn học" }).click();
     await expect(page).toHaveURL(/\/courses\/\d+$/);

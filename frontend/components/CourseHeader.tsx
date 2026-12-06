@@ -5,7 +5,7 @@ import type { Course } from "@/lib/types";
 export function CourseHeader({ course }: { course: Course }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Link href="/" className="back-link">← Thư viện môn học</Link>
+      <Link href="/courses" className="back-link">← Thư viện môn học</Link>
       <h1 className="t-display">{course.name}</h1>
       <span className="flex flex-wrap items-center gap-sm t-body-sm">
         <span className="pill-tag badge-main">CHÍNH</span>

@@ -7,6 +7,8 @@ import sys
 import tempfile
 import unittest
 
+# run_alignment in tiến độ tiếng Việt; khi stdout bị pipe trên Windows (cp125x) thì lỗi UnicodeEncodeError.
+sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import eval_align as ea  # noqa: E402
 

@@ -30,7 +30,7 @@ test.describe("US-19 — Trang Kết quả benchmark", () => {
   test("S-19-4: liên kết 'Kết quả benchmark' trên thanh điều hướng → /results, aria-current", async ({ page }) => {
     await mockApi(page, { "GET /api/courses": json([]) });
     await results(page, fixture("results"));
-    await page.goto("/");
+    await page.goto("/courses");
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Kết quả benchmark" }).click();
     await expect(page).toHaveURL(/\/results$/);
     await expect(page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Kết quả benchmark" }))

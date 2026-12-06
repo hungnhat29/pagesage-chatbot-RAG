@@ -1,10 +1,17 @@
 # Giấy Ôn Tập — Trợ lý ôn tập RAG
 
-Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) và slide giảng viên (nguồn PHỤ, từ Sprint 2): tải giáo trình PDF → mục lục 3 cấp có số trang in → hỏi bằng tiếng Việt, nhận trả lời có trích dẫn `[6.1, tr. 226]`, bấm vào xem đoạn sách gốc.
+Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) và slide giảng viên (nguồn PHỤ):
+- tải giáo trình PDF → mục lục 3 cấp có số trang in;
+- tải slide (.ppt/.pptx/.pdf) → đối chiếu từng slide với tiểu mục và trang sách, gắn nhãn "Ngoài danh sách đọc" / "Không có trong sách";
+- rà soát chỗ slide nói khác sách, có câu trích nguyên văn của sách để người học chọn ôn theo bên nào;
+- hỏi bằng tiếng Việt, nhận trả lời có trích dẫn `[6.1, tr. 226]`, bấm vào xem đoạn sách gốc;
+- trang Kết quả benchmark: ba phép đo so với ngưỡng đã đăng ký trước.
+
+Trang `/` là trang giới thiệu, thư viện môn học nằm ở `/courses`.
 
 Repo gồm mã nguồn (`backend/`, `frontend/`), quy trình SDD + TDD, spec từng user story, hệ thiết kế và bộ công cụ chạy/deploy.
 
-**Trạng thái:** Sprint 1 xong; 11/15 AC đạt với sách thật + Gemini thật trên bản Docker local; còn chờ deploy server công khai (`docs/sprints/sprint-1/ACCEPTANCE.md`).
+**Trạng thái:** S1 (`v0.1`) và S2 (`v0.2`) đã nghiệm thu (`docs/sprints/sprint-<n>/ACCEPTANCE.md`). S3 (rà soát lệch, benchmark, demo) đang làm; mọi bản chạy đều trên Docker máy dev, chưa có server công khai.
 
 ## Chạy trên Windows (bấm đúp file .bat)
 Cần cài: **Docker Desktop** (đang chạy). Muốn chạy test thì thêm Java 21, Maven 3.9, Node 22.
@@ -16,6 +23,8 @@ Cần cài: **Docker Desktop** (đang chạy). Muốn chạy test thì thêm Jav
 | `stop-local.bat` | Dừng toàn bộ (dữ liệu vẫn giữ; xóa hẳn: `docker compose down -v`) |
 | `test-all.bat` | Chạy toàn bộ test: backend, lint, typecheck, Vitest, Playwright mock (`test-all.bat -SkipE2E` để bỏ Playwright) |
 | `e2e-live.bat` | Chạy 2 test `@live` (luồng chính, Gemini thật) trên bản đang chạy. Mặc định dùng PDF nhỏ cho nhanh; `e2e-live.bat -Pdf "docs\demo\...pdf"` để dùng sách thật (~17 phút) |
+| `dump.bat` / `restore.bat -Dump backups\<ngày>.sql.gz` | Sao lưu DB vào `backups\` / khôi phục từ dump (XÓA dữ liệu hiện có). `backups\` không commit |
+| `eval-align.bat <id môn>` / `eval-discrepancy.bat <id môn> [dev\|test]` / `eval-qa.bat <id môn>` | Chạy benchmark qua API (xem mục "Benchmark") |
 | `dev-local.bat` | Chế độ sửa code: chỉ postgres chạy trong Docker; backend (`mvn spring-boot:run`) và frontend (`next dev`) mở hai cửa sổ riêng |
 
 Đặt `NOPAUSE=1` nếu chạy .bat từ script khác (không dừng ở `pause`). Các .bat gọi script PowerShell trong `scripts/windows/`.
@@ -33,12 +42,28 @@ make seed SEED_PDF="docs/demo/Data Structures and Algorithms in Java, 6th Editio
 ## Test
 | Lệnh | Phủ | Ghi chú |
 |---|---|---|
-| `cd backend && mvn test` | 65 test: unit + contract (Testcontainers `pgvector/pgvector:pg16`, mô hình giả) + `RealBookTest` | cần Docker. `RealBookTest` chỉ chạy khi có sách trong `docs/demo/` |
-| `cd frontend && npx vitest run` | 12 test component + API client | Windows: mở terminal ở `D:\…` (ổ chữ hoa), không phải `d:\…` |
-| `cd frontend && npx playwright test --project=mock` | 20 test giao diện theo scenario, API giả lập | tự build và chạy Next ở cổng 3100 |
-| `e2e-live.bat` / `BASE_URL=… LIVE_PDF=… npx playwright test --project=live` | 2 test luồng chính trên bản đang chạy | cần khóa Gemini |
+| `cd backend && mvn test` | 152 test: unit + contract (Testcontainers `pgvector/pgvector:pg16`, mô hình giả) + `RealBookTest` | cần Docker. `RealBookTest` chỉ chạy khi có sách trong `docs/demo/` |
+| `cd frontend && npx vitest run` | 13 test component + API client | Windows: mở terminal ở `D:\…` (ổ chữ hoa), không phải `d:\…`; đừng chạy song song với Playwright |
+| `cd frontend && npx playwright test --project=mock` | 65 test giao diện theo scenario, API giả lập, gồm kịch bản demo giả lập ở 375 / 768 / 1440 px | tự build và chạy Next ở cổng 3100 |
+| `e2e-live.bat` / `BASE_URL=… npx playwright test --project=live` | các test `@live` của 3 sprint trên bản đang chạy, gồm `@demo` | cần khóa Gemini |
+| `python -m unittest discover eval/scripts` | 30 test công cụ benchmark (tính chỉ số, hash tập test, ghi dần) | không gọi API |
 
-Không test nào gọi Gemini thật. Chất lượng câu trả lời đo bằng `/rag-eval` (Sprint 3).
+Không test nào gọi Gemini thật. Chất lượng đo bằng benchmark (mục dưới).
+
+## Demo
+Kịch bản 10 phút, phương án dự phòng và cách dựng môn demo: [`docs/DEMO.md`](docs/DEMO.md). Ảnh từng bước của lượt giả lập: `docs/sprints/sprint-3/evidence/`.
+
+## Benchmark (chạy lại)
+Ngưỡng được khóa trong `eval/thresholds.yaml` **trước** khi chạy và không sửa sau khi thấy kết quả. Cần backend đang chạy và một môn có giáo trình READY (máy dev: môn 5).
+
+| Phép đo | Lệnh (macOS/Linux · Windows) | Gold | Kết quả |
+|---|---|---|---|
+| Đối chiếu slide → mục (US-17) | `make eval-align COURSE=5` · `eval-align.bat 5` | `eval/gold/align.csv` (60 slide) | `eval/results/align/` |
+| Rà soát lệch (US-18) | `make eval-discrepancy COURSE=5 SPLIT=dev` · `eval-discrepancy.bat 5 dev` | dev: `eval/gold/discrepancy-dev.csv`; test: `eval/gold/locked/` (người gán, Claude không đọc) | `eval/results/discrepancy/` |
+| Hỏi đáp 50 câu (US-19) | `make eval-qa COURSE=5` · `eval-qa.bat 5` | `eval/gold/qa.csv` | `eval/results/qa/` + bảng chấm `_grading.csv` |
+| Trang Kết quả | `make results` (`python -I eval/scripts/build_results.py`) | — | `frontend/public/eval/results.json` → `/results` |
+
+Hỏi đáp: hết hạn mức giữa chừng thì chạy lại đúng lệnh đó, script tự làm tiếp từ `eval/results/qa/partial.json`. Chấm xong bảng `_grading.csv` (cột `grader_a`, `grader_b`, `final`) thì chạy `python -I eval/scripts/eval_qa.py --score <tệp _grading.csv>` rồi `make results`.
 
 ## Gemini (gói miễn phí)
 - **Chat:** `gemini-3.8-flash`. Bản Stable, miễn phí ở free tier, hỗ trợ structured output. Kiểm trên https://aistudio.google.com/docs/models/gemini-3.8-flash ngày 2026-12-01.
@@ -57,6 +82,16 @@ Không test nào gọi Gemini thật. Chất lượng câu trả lời đo bằn
 | 2026-12-01 | máy dev, Docker (`seed.bat`) | Goodrich 6th ed. | 738 | tải lên qua proxy + đọc + chia đoạn xong; dừng ở 40% (chưa có khóa) | DB: 329 mục, 6.1.1 @ tr. 227 |
 | 2026-12-03 | máy dev, Docker, Gemini free tier (`seed.bat`) | Goodrich 6th ed. | 738 | **1.032 s (~17,2 phút) tới DONE**; 864/864 đoạn có embedding | bị giới hạn bởi 30k token/phút của free tier |
 | 2026-12-03 | máy dev, Docker, Gemini free tier | hỏi "Stack khác queue thế nào?" / "Stack là gì?" | — | **5,5 s / 13,6 s** | trích dẫn `[6.1, tr. 226]`, `[6.2, tr. 238]`, `[6.1.1, tr. 227]`; trả lời bởi mô hình dự phòng vì `gemini-3.8-flash` đang 503 |
+
+## Giới hạn
+- **Chưa có server công khai.** Mọi nghiệm thu chạy trên Docker máy dev. Kịch bản deploy VPS có sẵn (mục dưới) nhưng chưa chạy thật.
+- **Gemini free tier:** embedding 1000 lượt/ngày/dự án, giới hạn số lượt/phút cho chat. Tải một cuốn sách mới khoảng 17 phút, benchmark hỏi đáp có thể phải chạy qua hai ngày. Ở free tier, Google có thể dùng dữ liệu gửi lên.
+- **Đối chiếu:** Hit@3 = 0,833 trên 60 slide, **dưới sàn 0,85 đã đăng ký**. Trên 25 slide độc lập chỉ 0,760, nghĩa là bộ tham số còn khớp quá sát tập dev.
+- **Rà soát lệch:** số trên split dev (P 1,000 / R 0,923) do Claude, người chỉnh prompt, viết gold nên **không độc lập**. Số chính thức cần tập test 70 khẳng định do người gán. Trên 3 lệch đã biết của bộ Stacks bắt được 2/3. Mỗi bộ slide tốn khoảng 2 lượt chat/slide ở lần đầu (sau đó dùng cache).
+- **Hỏi đáp:** người chấm A (Claude) và B (Gemini) đều là LLM; điểm chính thức là cột `final` do người phân xử.
+- **Không có đăng nhập.** Ra Internet phải đặt sau Caddy có mật khẩu (mục Deploy).
+- Chỉ hỗ trợ giáo trình PDF có lớp chữ (không OCR) và mục lục in; slide `.ppt` cũ đọc bằng Apache POI nên có thể mất bố cục.
+- Landing dùng minh họa CSS phẳng; cảnh 3D (R3F) để sau 3 sprint.
 
 ## Deploy lên server
 Cấu hình tối thiểu: VPS Linux **2 vCPU, ≥ 2 GB RAM** (Spring Boot ~600 MB, Postgres ~200 MB, Next ~150 MB; script tự tạo thêm 2 GB swap). Không cần GPU.
@@ -91,4 +126,4 @@ eval/             thresholds.yaml (khóa trước khi chạy), gold/, results/
 |---|---|
 | S1 | Tạo môn → tải giáo trình → mục lục có trang → hỏi 1 câu có trích dẫn |
 | S2 | Tải slide (.ppt/.pptx/.pdf) → bảng đối chiếu slide ↔ tiểu mục + trang; hỏi đáp ưu tiên giáo trình, biết từ chối; có Hit@3 |
-| S3 | Rà soát lệch có trích nguyên văn; trang kết quả 3 phép đo + so với NotebookLM; demo 10 phút |
+| S3 | Landing + rà soát lệch có trích nguyên văn; trang kết quả 3 phép đo + so với NotebookLM; demo 10 phút (`docs/DEMO.md`) |
