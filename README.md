@@ -8,7 +8,7 @@ Web giúp sinh viên IT ôn thi từ giáo trình tiếng Anh (nguồn CHÍNH) v
 - lộ trình ôn theo từng bộ slide: tiểu mục cần đọc theo thứ tự sách, khoảng trang, cờ lệch, tick "Đã ôn" (không gọi Gemini);
 - trang Kết quả benchmark: ba phép đo so với ngưỡng đã đăng ký trước.
 
-Trang `/` là trang giới thiệu, thư viện môn học nằm ở `/courses`.
+Trang `/` là trang giới thiệu 3D kể chuyện theo cuộn (US-23: mô hình môn CTDL&GT dựng bằng three.js + React Three Fiber, camera đi qua 6 bước theo cuộn trang); thư viện môn học nằm ở `/courses`. Các trang dữ liệu không dùng canvas 3D.
 
 Repo gồm mã nguồn (`backend/`, `frontend/`), quy trình SDD + TDD, spec từng user story, hệ thiết kế và bộ công cụ chạy/deploy.
 
@@ -96,7 +96,7 @@ Kết quả hiện có (2026-12-06): Hit@3 0,833 (dưới sàn 0,85); rà soát 
 - **Hỏi đáp:** người chấm A (Claude) và B (Gemini) đều là LLM; điểm chính thức là cột `final` do người phân xử.
 - **Không có đăng nhập.** Ra Internet phải đặt sau Caddy có mật khẩu (mục Deploy).
 - Chỉ hỗ trợ giáo trình PDF có lớp chữ (không OCR) và mục lục in; slide `.ppt` cũ đọc bằng Apache POI nên có thể mất bố cục.
-- Landing dùng minh họa CSS phẳng; cảnh 3D (R3F) để sau 3 sprint.
+- **Landing 3D (US-23):** chỉ chạy ở trình duyệt (`dynamic(..., { ssr: false })`), HTML ban đầu chỉ có khung chờ nền `sky`. Chunk cảnh 3D khoảng 1,0 MB (≈ 290 KB gzip), chỉ tải ở `/`. Máy không có WebGL thấy minh họa CSS thay cho canvas, nội dung và timeline vẫn dùng được. `@react-three/fiber@9.7.0` khai peer `react <19.3` trong khi app dùng React 19.3.1: `package.json` có `overrides` cho riêng gói này; toàn bộ e2e (kể cả so ảnh với bản mẫu) chạy xanh trên 19.3.1. Test Playwright vẽ WebGL bằng swiftshader (CPU) nên chậm: bộ US-23 mất khoảng 10 phút.
 
 ## Deploy lên server
 Cấu hình tối thiểu: VPS Linux **2 vCPU, ≥ 2 GB RAM** (Spring Boot ~600 MB, Postgres ~200 MB, Next ~150 MB; script tự tạo thêm 2 GB swap). Không cần GPU.

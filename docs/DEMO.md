@@ -22,7 +22,7 @@ Người đọc: người trình bày demo ở buổi nghiệm thu S3. Spec: `sp
 
 | # | Thời gian | Bấm / làm | Phải thấy | Nói |
 |---|---|---|---|---|
-| 1 | 0:00–1:30 | Mở `/`. Cuộn qua 5 bước kể chuyện, hoặc bấm timeline "Stacks 7", "Stacks 13" | h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide". Bảng số liệu bên phải đổi theo bước: Stacks 7 → 15.1.1, tr. 688, nhãn vàng "Ngoài danh sách đọc"; Stacks 13 → "Không có trong sách" | "Giáo trình là nguồn CHÍNH, slide là PHỤ. Mọi số trên trang này là kết quả thật của môn CTDL&GT." |
+| 1 | 0:00–1:30 | Mở `/`. Cuộn qua 5 bước kể chuyện, hoặc bấm timeline "Stacks 7", "Stacks 13" | h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide". Cảnh 3D: camera bay qua mô hình môn học tới đúng ô tiểu mục của từng bước. Bảng số liệu bên phải đổi theo bước: Stacks 7 → 15.1.1, nhãn "Ngoài phần đọc"; Stacks 13 → "—", "Không có trong sách". Máy chiếu không có WebGL thì hiện minh họa phẳng, nội dung giữ nguyên | "Giáo trình là nguồn CHÍNH, slide là PHỤ. Mọi số trên trang này là kết quả thật của môn CTDL&GT." |
 | 2 | 1:30–2:00 | Bấm **Mở thư viện môn học** | `/courses`, thẻ môn "CTDL&GT Java" | "Mỗi môn có một giáo trình PDF và nhiều bộ slide." |
 | 3 | 2:00–3:00 | Mở môn → tab **Giáo trình** → bấm mục **6.1** | Mục lục 3 cấp, chi tiết "6.1 … tr. 226" | "Mục lục đọc từ chính sách, số trang là số in trên sách, không phải số trang PDF." |
 | 4 | 3:00–4:00 | Tab **Tài liệu phụ** | `2A-Stacks.ppt` 19 slide. Danh sách đọc "6.1; 3.1–3.4" | "Giảng viên chỉ ghi phần đọc ở mức chương." |
