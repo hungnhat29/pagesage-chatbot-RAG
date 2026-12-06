@@ -66,6 +66,10 @@ Ngưỡng được khóa trong `eval/thresholds.yaml` **trước** khi chạy v�
 
 Hỏi đáp: hết hạn mức giữa chừng thì chạy lại đúng lệnh đó, script tự làm tiếp từ `eval/results/qa/partial.json`. Chấm xong bảng `_grading.csv` (cột `grader_a`, `grader_b`, `final`) thì chạy `python -I eval/scripts/eval_qa.py --score <tệp _grading.csv>` rồi `make results`.
 
+Rà soát lệch: script tải deck tổng hợp `eval-dev-claims-*` vào môn được chỉ định. Deck này sẽ lẫn vào câu "Slide nói khác" của hỏi đáp, nên sau khi đo trên môn demo hãy khôi phục bản dump sạch hoặc xóa deck (`docs/DEMO.md` mục 4).
+
+Kết quả hiện có (2026-12-06): Hit@3 0,833 (dưới sàn 0,85); rà soát lệch dev P 1,000 / R 0,923 (không độc lập); hỏi đáp từ chối đúng 10/10, trích dẫn 0,817, trả lời đúng 37/40 **sơ bộ** (chờ chấm B + phân xử, `eval/results/qa/GRADING.md`).
+
 ## Gemini (gói miễn phí)
 - **Chat:** `gemini-3.8-flash`. Bản Stable, miễn phí ở free tier, hỗ trợ structured output. Kiểm trên https://aistudio.google.com/docs/models/gemini-3.8-flash ngày 2026-12-01.
 - **Chat dự phòng:** `gemini-3.5-flash-lite` (miễn phí). Ngày 2026-12-03 `gemini-3.8-flash` trả 503 "high demand" liên tục ở free tier, nên khi mô hình chính lỗi, timeout (12 s, biến `GEMINI_CHAT_TIMEOUT_SECONDS`) hoặc hết hạn mức, backend hỏi lại đúng một lần bằng mô hình dự phòng (`GEMINI_CHAT_FALLBACK_MODEL`; để trống thì tắt dự phòng).

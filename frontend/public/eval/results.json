@@ -1,0 +1,94 @@
+{
+  "lockedOn": "2026-12-06",
+  "lockedBy": "Claude (ủy quyền chủ dự án) — khóa trước lượt chạy eval-align đầu tiên; chưa đổi giá trị nào",
+  "commit": "42b0681",
+  "sections": [
+    {
+      "id": "align",
+      "title": "Đối chiếu slide → mục sách (US-17)",
+      "date": "2026-12-06",
+      "runCommit": "c15483b",
+      "rows": [
+        {
+          "metric": "Hit@3",
+          "threshold": "≥ 0,85 (mục tiêu 0,90)",
+          "value": "0,833",
+          "verdict": "FAIL",
+          "note": "Baseline chỉ từ khóa 0,667; tập test độc lập 0,760 (n=25)"
+        },
+        {
+          "metric": "MRR",
+          "threshold": "—",
+          "value": "0,775",
+          "verdict": "INFO",
+          "note": "Hit@1 0,717; n=60 slide"
+        },
+        {
+          "metric": "Kappa giữa người gán",
+          "threshold": "mục tiêu 0,6",
+          "value": "—",
+          "verdict": "NONE",
+          "note": "Trên 15 slide gán chung · chỉ báo; chờ người gán thứ hai"
+        }
+      ]
+    },
+    {
+      "id": "discrepancy",
+      "title": "Rà soát lệch slide ↔ sách (US-18)",
+      "date": "2026-12-06",
+      "runCommit": "b43b7b3",
+      "rows": [
+        {
+          "metric": "Precision",
+          "threshold": "≥ 0,80",
+          "value": "1,000",
+          "verdict": "DEV",
+          "note": "Tập dev 30 khẳng định — không độc lập; tập test 70 chờ khóa"
+        },
+        {
+          "metric": "Recall",
+          "threshold": "≥ 0,50",
+          "value": "0,923",
+          "verdict": "DEV",
+          "note": "Tập dev 30 khẳng định — không độc lập; tập test 70 chờ khóa; mẫu nhỏ, sai số khoảng ±17 điểm"
+        }
+      ]
+    },
+    {
+      "id": "qa",
+      "title": "Hỏi đáp có trích dẫn (US-19)",
+      "date": "2026-12-06",
+      "runCommit": "42b0681",
+      "rows": [
+        {
+          "metric": "Trả lời đúng",
+          "threshold": "≥ 30/40",
+          "value": "37/40",
+          "verdict": "PENDING",
+          "note": "Sơ bộ (Claude chấm) — chờ Gemini chấm B và người dùng phân xử"
+        },
+        {
+          "metric": "Độ chính xác trích dẫn",
+          "threshold": "≥ 0,80",
+          "value": "0,817",
+          "verdict": "PASS",
+          "note": "49/60 trích dẫn CHÍNH đúng mục (hoặc mục con/cha trực tiếp)"
+        },
+        {
+          "metric": "Từ chối đúng khi không có",
+          "threshold": "≥ 7/10",
+          "value": "10/10",
+          "verdict": "PASS",
+          "note": "Chỉ báo; từ chối nhầm 1/40"
+        },
+        {
+          "metric": "So với NotebookLM",
+          "threshold": "trong khoảng ±15 điểm",
+          "value": "—",
+          "verdict": "NONE",
+          "note": "Trên 25 câu chung · người dùng chạy tay 2 chế độ"
+        }
+      ]
+    }
+  ]
+}
