@@ -69,3 +69,8 @@ Trạng thái máy: docker compose đang chạy (mockprj-postgres/backend/fronte
 - Sửa khi nghiệm thu: Dockerfile chép public/ (L-009); trang Kết quả 375 px (US-19 spec v3, S-19-R, L-010); DB demo dọn chỉ còn môn 5, gỡ deck eval-dev-claims (L-011).
 - Dump: backups/S3.sql.gz = backups/2026-12-06.sql.gz (sạch, 5 MB); 2026-12-06-pre-clean.sql.gz, 2026-12-06-before-qa.sql.gz (có môn test + deck eval).
 - Chờ người dùng: ký ACCEPTANCE S3; T-43 tập test 70 + hash; T-44 chấm B + phân xử QA; NotebookLM T-20b; κ; video; VM demo (Q-4); gh auth login (release); đọc lại spec US-08/14/18/19/22.
+
+## Cập nhật 2026-12-06 (tối) — US-23 landing 3D (v1.1)
+- US-23 merge vào main (9b36936): `/` là cảnh R3F kể chuyện theo cuộn (components/landing3d, chép nguyên bàn giao design/handoff/landing-3d), route group `app/(app)` cho courses/results.
+- Test: e2e mock 99 (US-23 22 test, ~10 phút vì swiftshader), Vitest 15, backend 164, @demo live 1/1 trên Docker. Ảnh preview ↔ app: docs/sprints/v1.1/evidence/.
+- Chờ người dùng: xác nhận spec US-23 v3 (làm rõ phép so ảnh S-23-2/3, "Chờ chủ dự án xác nhận" trong Lịch sử); nghiệm thu theo danh sách tick; tag v1.1 sau nghiệm thu; vẫn chờ ký ACCEPTANCE S3.
