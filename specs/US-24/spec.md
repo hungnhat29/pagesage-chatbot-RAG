@@ -3,7 +3,7 @@ id: US-24
 title: Nạp giáo trình bền, chạy tiếp được, có cache
 sprint: v1.1 (sau S3)
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
@@ -105,7 +105,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 #### S-24-11 (R-24-3) — 401/403 hoặc chưa cấu hình khóa thì dừng job, không thử lại
 - **Given** lô thứ 2 gặp `AuthenticationException` (403)
 - **When** worker xử lý
-- **Then** (giao diện xem S-24-32) các đoạn của lô 2 có `FAILED` và `embed_error` bắt đầu bằng `"403"`. Các lô sau vẫn `PENDING`, chưa gọi. Job `FAILED` với `error = "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại."`, tài liệu `FAILED`. Không có lời gọi thứ hai cho lô 2. Với `AiNotConfiguredException`, thông điệp giữ như cũ (`AiErrors.ingestMessage`). Bấm Chạy lại sẽ embed cả các đoạn `FAILED` lẫn `PENDING`.
+- **Then** (giao diện xem S-24-32) các đoạn của lô 2 có `FAILED` và `embed_error` bắt đầu bằng `"403"`. Các lô sau vẫn `PENDING`, chưa gọi. Job `FAILED` với `error = "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại."`, tài liệu `PARTIAL` (từ v4 theo US-25 R-25-1: đã lưu đoạn thì tài liệu vẫn dùng được; trước v4 là `FAILED`). Không có lời gọi thứ hai cho lô 2. Với `AiNotConfiguredException`, thông điệp giữ như cũ (`AiErrors.ingestMessage`). Bấm Chạy lại sẽ embed cả các đoạn `FAILED` lẫn `PENDING`.
 
 #### S-24-12 (R-24-3, R-24-9) — 503 liên tục 3 phút không làm hỏng job
 - **Given** fake ném `InternalServerException("503 UNAVAILABLE")` liên tục trong 180 giây theo đồng hồ giả, kể từ lô thứ 2
@@ -188,7 +188,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 #### S-24-26 (R-24-7) — 202 ngay, có mã băm, giới hạn ≥ 60 MB
 - **Given** fake embedding bị chặn bằng latch
 - **When** tải `noBookmarks(5)` làm MAIN
-- **Then** phản hồi 202 trả về trước khi latch mở, trong vòng 2 giây. `document.content_sha256` = SHA-256 của bytes (tính trong lúc ghi tệp, chỉ đọc một lượt). Cấu hình giữ nguyên: Spring `max-file-size: 100MB` / `max-request-size: 101MB`, Next `proxyClientMaxBodySize: "101mb"`, Caddy `max_size 101MB`. Cả ba đều ≥ 60 MB và S-01-3 đã kiểm biên 100 MB. Sách demo (10 420 464 byte) đi qua cả 3 tầng (kiểm tay trên Docker, ghi vào SO-DO).
+- **Then** phản hồi 202 trả về trước khi latch mở, trong vòng 2 giây; trạng thái tài liệu lúc đó là `PROCESSING` hoặc `PARTIAL` (từ v4: US-25 chuyển `PARTIAL` ngay khi lưu đoạn xong, PDF nhỏ có thể xong trước khi test đọc). `document.content_sha256` = SHA-256 của bytes (tính trong lúc ghi tệp, chỉ đọc một lượt). Cấu hình giữ nguyên: Spring `max-file-size: 100MB` / `max-request-size: 101MB`, Next `proxyClientMaxBodySize: "101mb"`, Caddy `max_size 101MB`. Cả ba đều ≥ 60 MB và S-01-3 đã kiểm biên 100 MB. Sách demo (10 420 464 byte) đi qua cả 3 tầng (kiểm tay trên Docker, ghi vào SO-DO).
 
 ### R-24-8 — Tiến độ
 
@@ -258,3 +258,4 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 | 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` + log lỗi thật 2026-12-07 | người dùng (2026-12-07) |
 | 2 | 2026-12-07 | Theo yêu cầu khi duyệt: thêm R-24-10, S-24-30..32 — job hỏng hoặc tạm dừng giữa chừng thì báo phần đã giữ lại (số đoạn, tới trang in nào, số chương đầy đủ, mục còn chờ) và tính năng nào dùng được hay chưa | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |
 | 3 | 2026-12-07 | Sửa chỗ không khớp, hành vi giữ nguyên: fixture của S-24-1 là `uniqueBook(tag, 25)` (3 mục, 5 đoạn) thay cho `noBookmarks(5)`. Test S-24-17 và S-24-B được cô lập khỏi dữ liệu của test khác trong DB dùng chung (job PAUSED/RUNNING giả); assertion giữ nguyên | Claude (ghi lại khi làm xanh; không đổi hành vi) |
+| 4 | 2026-12-07 | Theo US-25 v2 (đã duyệt): S-24-11 tài liệu `PARTIAL` thay vì `FAILED`; S-24-26 chấp nhận `PROCESSING` hoặc `PARTIAL`; S-24-30 luật `features` khi `PARTIAL` do US-25 thay (5 tính năng dùng được, có `note`); S-24-19 nhãn thư viện thành "Dùng được — đang hoàn tất x%" | người dùng (duyệt US-25 v2, 2026-12-07) |
