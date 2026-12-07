@@ -15,6 +15,10 @@ export interface DocumentSummary {
   pageCount: number | null;
   warning: string | null;
   jobId: number | null;
+  /** US-25: x % đoạn đủ điều kiện đã có vector (null khi chưa lưu đoạn nào); backend cũ có thể chưa trả. */
+  indexPercent?: number | null;
+  /** US-25 R-25-9: số đoạn đang dùng model embedding dự phòng. */
+  fallbackChunks?: number;
 }
 
 export interface Course {
@@ -60,6 +64,8 @@ export interface Job {
   waitReason?: WaitReason | null;
   resumeAt?: string | null;
   apiCalls?: number;
+  /** US-25: đoạn phần đầu/cuối sách không tạo chỉ mục. */
+  skippedChunks?: number;
 }
 
 export interface TocSection {
@@ -86,7 +92,18 @@ export interface Coverage {
   lastPrintedPage: number | null;
   chaptersComplete: number;
   chaptersTotal: number;
-  features: { key: FeatureKey; label: string; available: boolean; reason: string | null }[];
+  /** US-25: tính năng dùng được khi PARTIAL kèm {@code note} (kết quả có thể chưa đầy đủ). */
+  features: { key: FeatureKey; label: string; available: boolean; reason: string | null; note?: string | null }[];
+  skippedChunks?: number;
+}
+
+/** US-25 S-25-16: mục phần đầu/cuối sách không tạo chỉ mục. */
+export interface EmbedSkip {
+  sectionId: number;
+  title: string;
+  printedPage: number;
+  chunks: number;
+  skipped: boolean;
 }
 
 export interface Toc {
@@ -107,6 +124,14 @@ export interface Citation {
 export interface QaResult {
   answer: string;
   citations: Citation[];
+  /** US-25: ghi chú khi chỉ mục chưa đủ (null khi đủ). */
+  indexNote?: string | null;
+}
+
+/** US-25 R-25-10: một lượt hội thoại gửi kèm câu hỏi tiếp. */
+export interface QaHistoryTurn {
+  question: string;
+  answer: string;
 }
 
 export interface ChunkView {
@@ -142,6 +167,8 @@ export interface AlignmentSlide {
   content: boolean;
   label: ScopeLabel | null;
   suggestions: AlignmentSuggestion[];
+  /** US-25 S-25-9: chưa đủ chỉ mục để kết luận — "chờ chỉ mục". */
+  indexPending?: boolean;
 }
 
 export interface AlignmentView {
@@ -154,6 +181,8 @@ export interface AlignmentView {
   error: string | null;
   readingList: string;
   slides: AlignmentSlide[];
+  /** US-25: độ phủ chỉ mục lúc chạy (null nếu chạy trước US-25). */
+  indexCoverage?: number | null;
 }
 
 /** US-08: rà soát lệch slide ↔ sách. */
@@ -174,6 +203,8 @@ export interface DiscrepancyItem {
   explanation: string | null;
   status: "PENDING" | "CONFIRMED" | "REJECTED";
   follow: "BOOK" | "SLIDE" | null;
+  /** US-25: "không thấy" khi chỉ mục chưa đủ. */
+  indexPartial?: boolean;
 }
 
 export interface DiscrepancyView {
@@ -185,6 +216,8 @@ export interface DiscrepancyView {
   error: string | null;
   counts: { CONFLICT: number; NOT_FOUND: number; CONSISTENT: number; pending: number };
   items: DiscrepancyItem[];
+  /** US-25: độ phủ chỉ mục lúc chạy. */
+  indexCoverage?: number | null;
 }
 
 export interface DiscrepancyEstimate {

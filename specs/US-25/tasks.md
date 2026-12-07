@@ -36,9 +36,9 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 - [x] S-25-27 – contract (tiếp) → phạm vi mục, bù đoạn, `SECTION_NOT_IN_COURSE`
 
 ## 5. Giao diện
-- [ ] S-25-11, 17, 18, 26, 28 – `/e2e-from-spec US-25` → `frontend/e2e/US-25.spec.ts` (đỏ)
-- [ ] `DocStatusTag`, `EmbedSkips` – Vitest (đỏ) → component
-- [ ] Trang môn, thư viện, QA (trò chuyện + chip mục), đối chiếu, rà soát, lộ trình (xanh); hồi quy `US-11/12/24.spec.ts`; `/design-guard`
+- [x] S-25-11, 17, 18, 26, 28 – `/e2e-from-spec US-25` → `frontend/e2e/US-25.spec.ts` (đỏ)
+- [x] `DocStatusTag`, `EmbedSkips` – Vitest (đỏ) → component
+- [x] Trang môn, thư viện, QA (trò chuyện + chip mục), đối chiếu, rà soát, lộ trình (xanh); hồi quy `US-11/12/24.spec.ts`; `/design-guard`
 
 ## 6. Eval + đo
 - [ ] S-25-19 – commit `eval(US-25): ngưỡng qa_no_vector, qa_partial_30` (chỉ `thresholds.yaml`) TRƯỚC khi chạy

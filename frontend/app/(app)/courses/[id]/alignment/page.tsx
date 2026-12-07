@@ -173,6 +173,11 @@ export default function AlignmentPage() {
 
           {view?.status === "DONE" && (
             <>
+              {view.indexCoverage != null && view.indexCoverage < 100 && (
+                <p data-testid="index-partial-banner" className="notice-info t-body-sm">
+                  Kết quả này chạy khi chỉ mục mới {view.indexCoverage}%. Bấm Đối chiếu lại khi giáo trình Sẵn sàng để có kết quả đầy đủ.
+                </p>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-md">
                 <div role="group" aria-label="Lọc theo nhãn" data-testid="label-filter" className="pill-bar rounded-xl sm:rounded-full">
                   {FILTERS.map((f) => (
@@ -241,7 +246,9 @@ function Row({ slide }: { slide: AlignmentSlide }) {
         )}
       </td>
       <td className="px-lg py-3.5">
-        {slide.label && (
+        {slide.indexPending ? (
+          <span data-testid="scope-tag" className="pill-tag tag-neutral">chờ chỉ mục</span>
+        ) : slide.label && (
           <span data-testid="scope-tag" className={`pill-tag ${LABEL_CLASS[slide.label]}`}>{LABEL_TEXT[slide.label]}</span>
         )}
       </td>

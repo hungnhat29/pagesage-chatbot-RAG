@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, FILE_TOO_LARGE, MAX_UPLOAD_BYTES, api, loadErrorMessage } from "@/lib/api";
-import type { Course, Coverage, Job, Toc, TocSection } from "@/lib/types";
+import type { Course, Coverage, EmbedSkip, Job, Toc, TocSection } from "@/lib/types";
 import { formatVnTime } from "@/lib/time";
 import { CourseHeader } from "@/components/CourseHeader";
 import { CourseTabs } from "@/components/CourseTabs";
 import { IndexCoverage } from "@/components/IndexCoverage";
+import { DocStatusTag } from "@/components/DocStatusTag";
+import { EmbedSkips } from "@/components/EmbedSkips";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ReplaceDialog } from "@/components/ReplaceDialog";
@@ -55,6 +57,8 @@ export default function CoursePage() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [pendingReplace, setPendingReplace] = useState<{ file: File; message: string } | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [skips, setSkips] = useState<EmbedSkip[]>([]);
+  const [skipBusy, setSkipBusy] = useState<number | null>(null);
 
   const loadCourse = useCallback(
     () =>
@@ -75,6 +79,9 @@ export default function CoursePage() {
           setCourse(c);
           setToc(doc && (doc.status === "READY" || kept) ? await api.getToc(doc.id) : null);
           setCoverage(doc && kept ? await api.getCoverage(doc.id).catch(() => null) : null);
+          // US-25 S-25-17: phần đầu/cuối sách không tạo chỉ mục — chỉ khi tài liệu dùng được
+          const usable = doc?.status === "READY" || doc?.status === "PARTIAL";
+          setSkips(doc && usable ? await api.getEmbedSkips(doc.id).catch(() => []) : []);
         })
         .catch((e: unknown) => setLoadError(loadErrorMessage(e))),
     [courseId],
@@ -135,6 +142,22 @@ export default function CoursePage() {
     }
   }
 
+  /** S-25-17: bật lại (skipped=false) → job tạo chỉ mục chạy lại; "Bỏ qua lại" → skipped=true. */
+  async function toggleSkip(sectionId: number, skipped: boolean) {
+    const docId = course?.mainDocument?.id;
+    if (docId == null) return;
+    setSkipBusy(sectionId);
+    setUploadError(null);
+    try {
+      await api.setEmbedSkip(docId, sectionId, skipped);
+      await loadCourse();
+    } catch (e) {
+      setUploadError((e as ApiError).message);
+    } finally {
+      setSkipBusy(null);
+    }
+  }
+
   if (loadError) return <p role="alert" data-testid="page-error" className="notice-error t-body-sm">{loadError}</p>;
   if (!course) {
     return (
@@ -151,10 +174,13 @@ export default function CoursePage() {
   const failed = job?.status === "FAILED" || (!running && doc?.status === "FAILED");
   const ready = !running && !failed && doc?.status === "READY";
   const partial = !running && !failed && doc?.status === "PARTIAL";
+  // US-25 S-25-L: PARTIAL vẫn dùng được khi job đang chạy (mục lục + nhãn "Dùng được — đang hoàn tất x%")
+  const usable = !failed && (doc?.status === "READY" || doc?.status === "PARTIAL");
+  const tagStatus = failed ? "FAILED" : doc?.status === "PARTIAL" ? "PARTIAL" : running ? "PROCESSING" : doc?.status ?? null;
   const progress = job?.progress ?? 0;
   const totalChunks = job?.totalChunks ?? 0;
   const waitText = job?.waitReason ? WAIT_TEXT[job.waitReason] : undefined;
-  const showToc = toc && (ready || partial || (failed && totalChunks > 0));
+  const showToc = toc && (usable || (failed && totalChunks > 0));
   const showCoverage = coverage && coverage.totalChunks > 0 && (partial || failed);
 
   return (
@@ -178,10 +204,7 @@ export default function CoursePage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              {ready && <span className="pill-tag tag-success">Sẵn sàng</span>}
-              {running && <span className="pill-tag tag-warning">Đang xử lý</span>}
-              {partial && <span className="pill-tag tag-info">Đang hoàn tất</span>}
-              {failed && <span className="pill-tag tag-conflict">Lỗi xử lý</span>}
+              <DocStatusTag status={tagStatus} indexPercent={doc.indexPercent} />
               {!running && (
                 <>
                   <label htmlFor={replaceInputId} className="btn btn-secondary">
@@ -274,7 +297,7 @@ export default function CoursePage() {
                   <p className="t-body">
                     Mục này bắt đầu ở <strong className="text-ink">tr. {selected.printedPage}</strong> trong sách in.
                   </p>
-                  <Link href={`/courses/${courseId}/qa`} className="btn btn-secondary self-start">Hỏi về mục này</Link>
+                  <Link href={`/courses/${courseId}/qa?section=${selected.id}`} className="btn btn-secondary self-start">Hỏi về mục này</Link>
                 </>
               ) : (
                 <div className="flex flex-col items-start gap-sm">
@@ -286,6 +309,8 @@ export default function CoursePage() {
           </div>
         </section>
       )}
+
+      {usable && <EmbedSkips items={skips} busyId={skipBusy} onToggle={toggleSkip} />}
 
       {pendingReplace && (
         <ReplaceDialog
