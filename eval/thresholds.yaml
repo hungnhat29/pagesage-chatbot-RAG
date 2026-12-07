@@ -28,3 +28,19 @@ qa:                 # US-19
   abstain_min: "7/10"     # chỉ báo
   notebooklm_subset: 25
   equivalence_band_points: 15
+
+# US-25 — khóa 2026-12-07 TRƯỚC lượt chạy đầu của chế độ thiếu vector (giá trị theo specs/US-25/spec.md v2, người dùng duyệt 2026-12-07).
+# Không đổi ngưỡng cũ ở trên.
+qa_no_vector:       # US-25, 0 % vector, chỉ từ khóa
+  gold: eval/gold/qa.csv
+  citation_precision_min: 0.70
+  false_refusal_max: "10/40"
+  abstain_min: "6/10"        # chỉ báo
+  correct_min: "24/40"       # chấm như US-19 (A sơ bộ, final do người)
+
+qa_partial_30:      # US-25, 30 % vector đầu theo thứ tự ưu tiên
+  gold: eval/gold/qa.csv
+  citation_precision_min: 0.75
+  false_refusal_max: "6/40"
+  abstain_min: "7/10"        # chỉ báo
+  correct_min: "27/40"
