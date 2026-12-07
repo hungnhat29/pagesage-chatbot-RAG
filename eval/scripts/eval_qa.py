@@ -2,6 +2,8 @@
 
 Chạy thật: python -I eval/scripts/eval_qa.py --base http://localhost:8080 --course 5
 Chấm:     python -I eval/scripts/eval_qa.py --score eval/results/qa/<ngày>_<commit>_grading.csv
+Thiếu vector (US-25 S-25-19): thêm --vector-mode none|30 → môn bản sao "eval-novec-<0|30>", so với ngưỡng
+qa_no_vector / qa_partial_30 (thiếu khóa ngưỡng thì dừng trước khi gọi API).
 Định nghĩa chỉ số: specs/US-19/spec.md. LLM không tự chấm điểm chính thức (cột final do người phân xử).
 """
 import argparse
@@ -15,6 +17,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import eval_align as ea  # noqa: E402
 import qa_live  # noqa: E402
+import vector_mode as vm  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NOT_FOUND = "Mình không thấy nội dung này trong tài liệu của môn."
@@ -77,11 +80,11 @@ def save_partial(path, done):
     pathlib.Path(path).write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def run(base, course, gold_path, out_dir, pause):
+def run(base, course, gold_path, out_dir, pause, suffix="", extra=None, thresholds=None):
     rows = list(csv.DictReader(open(gold_path, encoding="utf-8")))
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    partial = out / "partial.json"
+    partial = out / f"partial{suffix}.json"
     done = load_partial(partial)
     todo = pending(rows, done)
     print(f"{len(rows) - len(todo)} câu đã có kết quả, chạy {len(todo)} câu")
@@ -103,9 +106,11 @@ def run(base, course, gold_path, out_dir, pause):
         time.sleep(pause)
     results = [done[r["id"]] for r in rows]
     auto = auto_metrics(rows, results)
-    stamp = f"{dt.date.today().isoformat()}_{ea.commit()}"
+    stamp = f"{dt.date.today().isoformat()}_{ea.commit()}{suffix}"
     report = {"date": dt.date.today().isoformat(), "commit": ea.commit(), "course": course, "auto": auto, "score": None,
-              "results": results}
+              **(extra or {}), "results": results}
+    if thresholds is not None:
+        report["compare"] = vm.compare(auto, thresholds)
     (out / f"{stamp}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     with open(out / f"{stamp}_grading.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
@@ -116,6 +121,9 @@ def run(base, course, gold_path, out_dir, pause):
                         "; ".join(c["label"] for c in res["citations"]), "", "", ""])
     partial.unlink(missing_ok=True)
     print(json.dumps(auto, ensure_ascii=False))
+    if thresholds is not None:
+        for k, v in report["compare"].items():
+            print(f"  {k}: {v['value']} (ngưỡng {v.get('min', v.get('max'))}) → {v['verdict']}")
     print("đã ghi", out / f"{stamp}.json", "và bảng chấm _grading.csv")
 
 
@@ -128,6 +136,9 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "eval" / "results" / "qa"))
     ap.add_argument("--pause", type=float, default=4.0)
     ap.add_argument("--score", help="bảng chấm đã điền → ghi điểm vào JSON cùng tên")
+    ap.add_argument("--vector-mode", choices=sorted(vm.MODES), help="US-25: đo khi thiếu vector (none = 0 %%, 30 = 30 %%)")
+    ap.add_argument("--thresholds", default=str(ROOT / "eval" / "thresholds.yaml"))
+    ap.add_argument("--pdf", help="US-25: PDF của môn gốc (mặc định đọc trong container backend)")
     args = ap.parse_args()
     if args.score:
         s = score(args.score)
@@ -140,7 +151,22 @@ def main():
         return
     if args.course is None:
         ap.error("--course bắt buộc khi chạy thật")
-    run(args.base, args.course, args.gold, args.out, args.pause)
+    if args.vector_mode is None:
+        run(args.base, args.course, args.gold, args.out, args.pause)
+        return
+    try:
+        th = vm.load_thresholds(args.thresholds, args.vector_mode)
+    except vm.EvalError as e:
+        ap.error(str(e))
+    try:
+        course, info = vm.prepare(args.base, args.course, args.vector_mode, args.pdf)
+    except vm.EvalError as e:
+        print(f"DỪNG: {e}")
+        sys.exit(1)
+    pct = vm.MODES[args.vector_mode][1]
+    run(args.base, course, args.gold, args.out, args.pause, suffix=f"_novec-{pct}",
+        extra={"vector_mode": args.vector_mode, "threshold_key": vm.threshold_key(args.vector_mode), "thresholds": th,
+               "prepared": info}, thresholds=th)
 
 
 if __name__ == "__main__":
