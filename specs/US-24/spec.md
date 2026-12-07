@@ -147,7 +147,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 #### S-24-19 (R-24-4, R-24-8) — Giao diện khi tài liệu PARTIAL
 - **Given** API giả trả `mainDocument.status="PARTIAL"` và job `{status:"PAUSED", waitReason:"DAILY_QUOTA", resumeAt:"2026-12-07T08:01:00Z", embeddedChunks:432, totalChunks:864}`
 - **When** mở `/courses/{id}`
-- **Then** `document-partial` (lớp `notice-info`) hiện "Đang hoàn tất: đã tạo chỉ mục 432/864 đoạn. Phần còn lại tự chạy sau khi hạn mức Gemini reset lúc 15:01 07/12 (giờ Việt Nam)." Nút `resume-button` "Chạy tiếp ngay" có mặt. `toc-tree` hiện mục lục. Không có `job-error`. Bấm nút thì gọi `POST /api/jobs/{id}/resume` và hiện `job-progress`. Thẻ môn ở `/courses` có nhãn `pill-tag tag-info` "Đang hoàn tất". Với `waitReason="OVERLOADED"`, câu thứ hai là "Gemini đang quá tải, tự chạy tiếp lúc HH:mm dd/MM (giờ Việt Nam).". Với job `DONE` và `failedChunks=1`, câu là "Đang hoàn tất: 1 đoạn chưa tạo được chỉ mục." và nút "Chạy tiếp ngay" vẫn có.
+- **Then** `document-partial` (lớp `notice-info`) hiện "Đang hoàn tất: đã tạo chỉ mục 432/864 đoạn. Phần còn lại tự chạy sau khi hạn mức Gemini reset lúc 15:01 07/12 (giờ Việt Nam)." Nút `resume-button` "Chạy tiếp ngay" có mặt. `toc-tree` hiện mục lục. Không có `job-error`. Bấm nút thì gọi `POST /api/jobs/{id}/resume` và hiện `job-progress`. Thẻ môn ở `/courses` có nhãn `pill-tag tag-info` "Dùng được — đang hoàn tất x%" (v4, theo US-25 S-25-18). Với `waitReason="OVERLOADED"`, câu thứ hai là "Gemini đang quá tải, tự chạy tiếp lúc HH:mm dd/MM (giờ Việt Nam).". Với job `DONE` và `failedChunks=1`, câu là "Đang hoàn tất: 1 đoạn chưa tạo được chỉ mục." và nút "Chạy tiếp ngay" vẫn có.
 
 ### R-24-5 — Cache theo mã băm
 
