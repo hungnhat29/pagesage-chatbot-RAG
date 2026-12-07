@@ -57,7 +57,9 @@ public class AiConfig {
                 .modelName(p.embeddingModel())
                 .outputDimensionality(p.embeddingDim())
                 .timeout(Duration.ofSeconds(p.timeoutSeconds()))
-                .maxRetries(p.maxRetries())
+                // US-24: Embedder tự thử lại (backoff + RetryInfo + PAUSED). LangChain4j thử lại thêm thì một lô
+                // hỏng thành tới 24 lời gọi (log 2026-12-07) và đốt hạn mức ngày.
+                .maxRetries(0)
                 .build();
     }
 
