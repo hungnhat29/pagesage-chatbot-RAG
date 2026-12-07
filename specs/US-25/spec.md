@@ -3,7 +3,7 @@ id: US-25
 title: Dùng được giáo trình ngay, embed theo thứ tự ưu tiên
 sprint: v1.1 (sau S3)
 status: approved   # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
@@ -80,12 +80,12 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
 #### S-25-3 (R-25-2) — 0 % vector: chỉ từ khóa, không gọi embedding
 - **Given** môn có giáo trình `goodrichLike()` ở `PARTIAL` với mọi đoạn `PENDING` (embedding NULL). Job `PAUSED` `DAILY_QUOTA`. `FakeChatModel` trả câu trả lời trích `[#<id đoạn 6.1>]`.
 - **When** `POST /api/courses/{id}/qa {"question":"Stack là gì?"}` (`QueryRewriter` giả trả "What is a stack?")
-- **Then** 200. `citations` chứa mục 6.1. `indexNote="Đang hoàn tất chỉ mục (0%) — kết quả có thể chưa đầy đủ"`. `FakeEmbeddingModel.calls()` không tăng.
+- **Then** 200. `citations` chứa mục 6.1 hoặc tiểu mục 6.1.x. `indexNote="Đang hoàn tất chỉ mục (0%) — kết quả có thể chưa đầy đủ"`. Không có lời gọi embedding câu hỏi (`FakeEmbeddingModel.queryCalls()` = 0) và không có lời gọi `embedAll`.
 
 #### S-25-4 (R-25-2) — Độ phủ một phần: tầng 1 không từ chối khi có kết quả từ khóa
 - **Given** như S-25-3, nhưng 50 % đoạn (`ord` chẵn) có vector giả. Fake embedding trả vector câu hỏi có cosine < 0,60 với mọi đoạn.
 - **When** hỏi "Stack là gì?"
-- **Then** không bị từ chối. `indexNote` chứa "(50%)". Ngữ cảnh gửi LLM gồm các đoạn từ RRF của hai nhánh, trong đó có đoạn 6.1 chưa có vector (tìm được nhờ từ khóa).
+- **Then** không bị từ chối. `indexNote` chứa "(x%)" (x tính từ DB, khoảng 30–60 %). Vì độ tương đồng vector lớn nhất dưới ngưỡng tầng 1, nhánh vector không đủ tin cậy nên ngữ cảnh gửi LLM lấy từ nhánh từ khóa (v3). Ngữ cảnh có đoạn thuộc mục 6.1 (gồm tiểu mục 6.1.x) chưa có vector.
 
 #### S-25-5 (R-25-2) — Độ phủ một phần, không có kết quả từ khóa → từ chối
 - **Given** như S-25-4
@@ -109,9 +109,9 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
 - **Then** cả hai trả 202 (không 409 `NO_DOCUMENT`). Job `ALIGN` tới `DONE` trong lúc job INGEST vẫn `RUNNING` (latch chưa mở), nhờ chạy trên `featureExecutor`. Giáo trình `PROCESSING` (chưa lưu đoạn) hoặc `FAILED` thì vẫn 409 `NO_DOCUMENT` như S-06-X và S-08-X.
 
 #### S-25-9 (R-25-3) — Đối chiếu khi độ phủ < 100 %
-- **Given** giáo trình `PARTIAL` 0 % vector. Slide 3 của `alignmentDeck()` có từ khóa khớp mục 6.1. Một slide nội dung có từ không xuất hiện trong sách.
+- **Given** giáo trình `PARTIAL` 0 % vector. Slide 2 "What is a stack?" của `alignmentDeck()` có từ khóa khớp mục 6.1. Slide 3 "Kubernetes" có từ không xuất hiện trong sách.
 - **When** đối chiếu chế độ `hybrid`
-- **Then** slide 3: `notInBook=false`, `indexPending=false`, gợi ý hạng 1 là 6.1. Slide không khớp: `notInBook=false`, `indexPending=true`, `suggestions=[]`. `GET /alignments` có `indexCoverage=0`. Khi giáo trình `READY`, slide không khớp lại bị `notInBook=true` như S-06-4, `indexPending=false`, `indexCoverage=100`.
+- **Then** slide 2: `notInBook=false`, `indexPending=false`, gợi ý hạng 1 là 6.1. Slide 3: `notInBook=false`, `indexPending=true`, `suggestions=[]`, nhãn phạm vi `null`. `GET /alignments` có `indexCoverage=0`. Khi giáo trình `READY`, slide không khớp lại bị `notInBook=true` như S-06-4, `indexPending=false`, `indexCoverage=100`.
 
 #### S-25-10 (R-25-3) — Rà soát khi độ phủ < 100 %
 - **Given** giáo trình `PARTIAL` 0 % vector; `FakeChatModel` theo kịch bản S-08-1 trả 1 khẳng định `NOT_FOUND` và 1 `CONFLICT`
@@ -320,3 +320,4 @@ Test dùng thêm bean `fallbackEmbeddingModel` là một `FakeEmbeddingModel` th
 |---|---|---|---|
 | 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` (US-25) và số liệu outline sách demo | — |
 | 2 | 2026-12-07 | Theo yêu cầu khi duyệt: R-25-9 model embedding dự phòng (`gemini-embedding-2`, 768 chiều) khi model chính hết hạn mức, kèm `REEMBED` về model chính; R-25-10 hỏi đáp nối tiếp; R-25-11 "Hỏi về mục này" mở hỏi đáp đúng mục. S-25-21..28 | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |
+| 3 | 2026-12-07 | Làm rõ khi viết test (không đổi phạm vi): S-25-4 khi vector dưới ngưỡng tầng 1 thì ngữ cảnh lấy từ nhánh từ khóa (vector dưới ngưỡng là nhiễu, đẩy đoạn tìm được nhờ từ khóa ra khỏi top 5); "mục 6.1" gồm tiểu mục 6.1.x; S-25-3 đếm lời gọi embedding câu hỏi bằng `queryCalls()`; S-25-9 đúng số slide của `alignmentDeck()` (slide 2 khớp, slide 3 Kubernetes). | chờ người dùng xác nhận khi nghiệm thu |
