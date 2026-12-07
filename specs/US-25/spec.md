@@ -3,7 +3,7 @@ id: US-25
 title: Dùng được giáo trình ngay, embed theo thứ tự ưu tiên
 sprint: v1.1 (sau S3)
 status: approved   # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
@@ -282,6 +282,7 @@ Test dùng thêm bean `fallbackEmbeddingModel` là một `FakeEmbeddingModel` th
 - **US-12 / US-11:** `QaResult` có thêm `indexNote`. Điều kiện 409 `NO_DOCUMENT` đổi thành "CHÍNH chưa dùng được".
 - **US-24 S-24-14 và slide hết hạn mức ngày:** khi đã cấu hình model dự phòng, việc hết hạn mức của model chính không còn dẫn tới `PAUSED` (giáo trình) hay `FAILED` (slide) nữa, mà chuyển sang model dự phòng (S-25-21). Để các test US-24 giữ nguyên, profile test để `embedding-fallback-model` rỗng. Test US-25 bật model dự phòng bằng `@TestPropertySource`.
 - **US-11 / US-12 (hỏi đáp):** request có thêm `history` và `sectionId`, cả hai đều tùy chọn. Trang hỏi đáp chuyển từ "một câu hỏi" sang "cuộc trò chuyện". Các e2e cũ của US-11 và US-12 phải vẫn xanh: lượt đầu tiên hiển thị như cũ.
+- **US-22 S-22-3, S-22-4 (kịch bản demo):** bước 8 hỏi câu thứ hai trên cùng trang nên nay là lượt thứ 2 của cuộc trò chuyện (lượt 1 vẫn hiện, request lượt 2 có `history`). Các bước kiểm câu trả lời của **lượt mới nhất** (`qa-answer` cuối cùng) thay vì `qa-answer` duy nhất. Nội dung kiểm giữ nguyên.
 - **US-01:** nhãn "Đang xử lý" của tài liệu CHÍNH đổi thành "Đang đọc PDF" (S-25-18). `job-status` "Đang xử lý giáo trình… x%" giữ nguyên.
 
 ## Đo bằng eval (không phải unit test)
@@ -321,3 +322,4 @@ Test dùng thêm bean `fallbackEmbeddingModel` là một `FakeEmbeddingModel` th
 | 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` (US-25) và số liệu outline sách demo | — |
 | 2 | 2026-12-07 | Theo yêu cầu khi duyệt: R-25-9 model embedding dự phòng (`gemini-embedding-2`, 768 chiều) khi model chính hết hạn mức, kèm `REEMBED` về model chính; R-25-10 hỏi đáp nối tiếp; R-25-11 "Hỏi về mục này" mở hỏi đáp đúng mục. S-25-21..28 | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |
 | 3 | 2026-12-07 | Làm rõ khi viết test (không đổi phạm vi): S-25-4 khi vector dưới ngưỡng tầng 1 thì ngữ cảnh lấy từ nhánh từ khóa (vector dưới ngưỡng là nhiễu, đẩy đoạn tìm được nhờ từ khóa ra khỏi top 5); "mục 6.1" gồm tiểu mục 6.1.x; S-25-3 đếm lời gọi embedding câu hỏi bằng `queryCalls()`; S-25-9 đúng số slide của `alignmentDeck()` (slide 2 khớp, slide 3 Kubernetes). | chờ người dùng xác nhận khi nghiệm thu |
+| 4 | 2026-12-07 | Thêm ảnh hưởng tới US-22 S-22-3/S-22-4: câu hỏi thứ hai của kịch bản demo là lượt 2 của cuộc trò chuyện (R-25-10), e2e kiểm `qa-answer` của lượt mới nhất. Không đổi hành vi US-25. | chờ người dùng xác nhận khi nghiệm thu |
