@@ -71,5 +71,86 @@ class ScoreTest(unittest.TestCase):
             self.assertIsNone(s["agreement"])
 
 
+
+# ---------------- US-25 S-25-19: chế độ thiếu vector ----------------
+import vector_mode as vm  # noqa: E402
+from unittest import mock  # noqa: E402
+
+TH_YAML = """locked_on: "2026-12-06"
+qa:
+  correct_min: "30/40"
+qa_no_vector:       # US-25
+  gold: eval/gold/qa.csv
+  citation_precision_min: 0.70
+  false_refusal_max: "10/40"
+  abstain_min: "6/10"        # chỉ báo
+  correct_min: "24/40"
+"""
+
+
+def _chunk(i, ord_, prio, status="DONE"):
+    return {"id": i, "ord": ord_, "embed_priority": prio, "embed_status": status}
+
+
+class VectorModeTest(unittest.TestCase):
+    def test_s25_19_select_kept_by_priority_then_ord(self):
+        chunks = [_chunk(1, 0, 0), _chunk(2, 1, 0), _chunk(3, 2, 10), _chunk(4, 3, 0, "SKIPPED"), _chunk(5, 4, 10),
+                  _chunk(6, 5, 0), _chunk(7, 6, 0), _chunk(8, 7, 0), _chunk(9, 8, 0), _chunk(10, 9, 0), _chunk(11, 10, 0)]
+        # 10 đoạn đủ điều kiện (bỏ SKIPPED) → giữ ceil(30·10/100) = 3: ưu tiên cao trước (ord 2, 4), rồi ord nhỏ nhất
+        self.assertEqual(vm.select_kept(chunks, 30), [3, 5, 1])
+        self.assertEqual(vm.select_kept(chunks, 0), [])
+        self.assertEqual(len(vm.select_kept(chunks[:7], 30)), 2)  # 6 đủ điều kiện → ceil(1,8) = 2
+
+    def test_s25_19_mode_key(self):
+        self.assertEqual(vm.threshold_key("none"), "qa_no_vector")
+        self.assertEqual(vm.threshold_key("30"), "qa_partial_30")
+        with self.assertRaises(vm.EvalError):
+            vm.threshold_key("50")
+
+    def test_s25_19_reads_block_from_yaml(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "t.yaml"
+            p.write_text(TH_YAML, encoding="utf-8")
+            th = vm.load_thresholds(p, "none")
+            self.assertEqual(th["citation_precision_min"], 0.70)
+            self.assertEqual(th["false_refusal_max"], "10/40")
+            self.assertEqual(th["abstain_min"], "6/10")
+            self.assertEqual(th["correct_min"], "24/40")
+            with self.assertRaisesRegex(vm.EvalError, "qa_partial_30"):
+                vm.load_thresholds(p, "30")
+
+    def test_s25_19_missing_key_stops_before_api(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "t.yaml"
+            p.write_text(TH_YAML, encoding="utf-8")
+            argv = ["eval_qa.py", "--course", "5", "--vector-mode", "30", "--thresholds", str(p), "--out", d]
+            with mock.patch.object(vm, "prepare") as prep, mock.patch.object(eq.qa_live, "post") as post,                     mock.patch.object(sys, "argv", argv):
+                with self.assertRaises(SystemExit):
+                    eq.main()
+            prep.assert_not_called()
+            post.assert_not_called()
+
+    def test_s25_19_compare_with_thresholds(self):
+        th = {"citation_precision_min": 0.70, "false_refusal_max": "10/40", "abstain_min": "6/10", "correct_min": "24/40"}
+        auto = {"citation_precision": 0.75, "false_refusal": 11, "answerable_total": 40, "abstain_correct": 6,
+                "abstain_total": 10}
+        c = vm.compare(auto, th)
+        self.assertEqual(c["citation_precision"]["verdict"], "PASS")
+        self.assertEqual(c["false_refusal"]["verdict"], "FAIL")
+        self.assertEqual(c["abstain"]["verdict"], "PASS")
+        self.assertEqual(c["correct"]["verdict"], "PENDING")  # cần chấm tay
+
+    def test_s25_19_sql_keeps_selected_and_pauses_job(self):
+        sql = vm.reset_sql(77, [3, 5])
+        self.assertIn("embedding = null", sql)
+        self.assertIn("embed_status = 'PENDING'", sql)
+        self.assertIn("document_id = 77", sql)
+        self.assertIn("embed_status <> 'SKIPPED'", sql)
+        self.assertIn("array[3,5]::bigint[]", sql)
+        self.assertIn("resume_at = '2099-01-01'", sql)
+        self.assertIn("status = 'PARTIAL'", sql)
+        self.assertIn("array[]::bigint[]", vm.reset_sql(77, []))
+
+
 if __name__ == "__main__":
     unittest.main()
