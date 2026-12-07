@@ -82,7 +82,9 @@ public class IngestPipeline {
     private List<float[]> embedWithLimits(long jobId, List<ChunkDraft> batch) throws InterruptedException {
         return embedder.embedAll(batch.stream().map(ChunkDraft::text).toList(),
                 batch.stream().map(ChunkDraft::wordCount).toList(),
-                () -> jobs.progress(jobId, 0, "Chờ hạn mức Gemini…"));
+                new Embedder.Listener() {
+                    @Override public void waiting(WaitReason reason, long seconds) { jobs.progress(jobId, 0, "Chờ hạn mức Gemini…"); }
+                });
     }
 
     private void fail(long jobId, long documentId, String message, Exception e) {

@@ -45,13 +45,26 @@ app:
   upload:
     max-bytes: 104857600      # 100 MB
   embedding:
-    batch-size: ${EMBEDDING_BATCH_SIZE:16}
+    # US-24: lô tối đa 100 đoạn (giới hạn embedAll), đồng thời ≤ TPM token và ≤ RPM đoạn (EmbeddingBatcher)
+    batch-size: ${EMBEDDING_BATCH_SIZE:100}
     batch-delay-ms: ${EMBEDDING_BATCH_DELAY_MS:0}
     # S-01-14: hạn mức free tier đo 2026-12-03 = 100 đoạn/phút, 30 000 token/phút → để dư 10%
     tokens-per-minute: ${EMBEDDING_TPM:27000}
     requests-per-minute: ${EMBEDDING_RPM:90}
-    rate-limit-retries: ${EMBEDDING_RATE_LIMIT_RETRIES:5}
-    rate-limit-wait-ms: ${EMBEDDING_RATE_LIMIT_WAIT_MS:60000}
+    # S-24-8/9: backoff mũ 2 → 60 s, jitter ±20 %, chờ max(backoff, RetryInfo)
+    backoff-initial-ms: ${EMBEDDING_BACKOFF_INITIAL_MS:2000}
+    backoff-max-ms: ${EMBEDDING_BACKOFF_MAX_MS:60000}
+    backoff-jitter: 0.2
+    # S-24-14/15: hạn mức NGÀY (1 000 đoạn/ngày, log 2026-12-07) → PAUSED tới 00:00 Pacific (15:00 giờ VN)
+    daily-quota-after429: 8
+    daily-quota-retry-delay-s: 300
+    # S-24-13: 5xx liên tục 15 phút → PAUSED 15 phút
+    overload-pause-after-ms: 900000
+    quota-reset-zone: America/Los_Angeles
+    display-zone: Asia/Ho_Chi_Minh
+    lease-minutes: 10
+    resume-margin-ms: 60000
+    resume-poll-ms: ${EMBEDDING_RESUME_POLL_MS:60000}
   qa:
     top-k: 5
     max-question-chars: 1000

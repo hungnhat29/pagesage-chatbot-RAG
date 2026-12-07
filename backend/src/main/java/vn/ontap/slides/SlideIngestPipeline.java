@@ -59,7 +59,11 @@ public class SlideIngestPipeline {
                 List<Integer> batch = withText.subList(from, Math.min(withText.size(), from + BATCH));
                 List<String> texts = batch.stream().map(i -> parsed.get(i).fullText()).toList();
                 List<Integer> words = texts.stream().map(SlideIngestPipeline::words).toList();
-                List<float[]> vectors = embedder.embedAll(texts, words, () -> jobs.progress(jobId, 0, "Chờ hạn mức Gemini…"));
+                List<float[]> vectors = embedder.embedAll(texts, words, new Embedder.Listener() {
+                    @Override public void waiting(vn.ontap.ingest.WaitReason reason, long seconds) {
+                        jobs.progress(jobId, 0, "Chờ hạn mức Gemini…");
+                    }
+                });
                 for (int k = 0; k < batch.size(); k++) {
                     int i = batch.get(k);
                     slides.insertChunk(doc.id(), ids.get(i), parsed.get(i), words.get(k), vectors.get(k));
