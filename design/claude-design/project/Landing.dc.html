@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Giấy Ôn Tập – Giới thiệu</title>
 <script src="./support.js"></script>
-<script src="/_blob/1160cf11a91f210e55183529e1f04010"></script>
+<script src="/_blob/f35db628ff88d40eafcf84c887792317"></script>
 </head>
 <body>
 <x-dc>
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0;background:#F7F4EA}
-a{color:#B5532F}a:hover{color:#8E3B1F}
+a{color:#8E3B1F}a:hover{color:#6E2D17}
 </style>
 </helmet>
 <div style="position: relative; min-height: 5200px; overflow: clip; background-color: #F7F4EA; background-image: radial-gradient(900px 520px at 88% -6%, rgba(197,197,152,0.38), rgba(197,197,152,0) 62%), radial-gradient(760px 480px at -8% 18%, rgba(245,238,205,0.95), rgba(245,238,205,0) 62%), radial-gradient(900px 700px at 104% 92%, rgba(200,100,60,0.07), rgba(200,100,60,0) 60%), radial-gradient(800px 640px at -6% 96%, rgba(141,144,89,0.10), rgba(141,144,89,0) 60%), linear-gradient(180deg, #EEF0E4 0px, #F7F4EA 520px, #F7F4EA 100%); color: #3B2F27; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 16px; line-height: 1.6">
@@ -55,7 +55,7 @@ a{color:#B5532F}a:hover{color:#8E3B1F}
         <button type="button" aria-pressed="{{deckStacks}}" onClick="{{goStacks}}" style="{{stacksStyle}}">Stacks</button>
         <button type="button" aria-pressed="{{deckLists}}" onClick="{{goLists}}" style="{{listsStyle}}">Lists</button>
       </div>
-      <aside aria-live="polite" style="position: absolute; right: 24px; top: 20px; width: 300px; background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+      <aside aria-live="polite" style="position: absolute; right: 24px; top: 20px; width: 300px; background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
           <span style="font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: #231B16">{{cur.big}}</span>
           <span style="{{cur.tagStyle}}">{{cur.tag}}</span>
@@ -78,8 +78,8 @@ a{color:#B5532F}a:hover{color:#8E3B1F}
     </div>
     <div style="position: relative; z-index: 2">
       <section ref="{{stepRefs.s0}}" data-step="0" aria-label="Bước 0" style="min-height: 780px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Giáo trình là CHÍNH · slide là PHỤ</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Giáo trình là CHÍNH · slide là PHỤ</span>
             <h1 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 40px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: #231B16; font-size: 38px">Ôn thi từ đúng trang sách, không lạc giữa các slide</h1>
             <p style="margin: 0; font-size: 17px; line-height: 1.65">Tải giáo trình tiếng Anh và slide của giảng viên. Giấy Ôn Tập gắn từng slide vào <strong style="color: #231B16">tiểu mục và số trang</strong>, đánh dấu chỗ slide nói khác sách, rồi trả lời câu hỏi tiếng Việt kèm trích dẫn.</p>
             <p style="margin: 0; font-size: 15px; color: #6E5F53">Mô hình bên phải là môn CTDL&amp;GT Java thật: mỗi tấm là một tiểu mục của giáo trình, mỗi biển nhỏ là một slide.</p>
@@ -88,40 +88,40 @@ a{color:#B5532F}a:hover{color:#8E3B1F}
         </div>
       </section>
       <section ref="{{stepRefs.s1}}" data-step="1" aria-label="Bước 1" style="min-height: 720px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Bước 1 · Đối chiếu</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Bước 1 · Đối chiếu</span>
             <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Stacks 3 nằm ở 6.1.1, trang 227</h2>
             <p style="margin: 0; line-height: 1.7">Slide “What is a stack?” ứng với mục <em>The Stack Abstract Data Type</em>. Bấm vào là mở đúng trang để đọc bản đầy đủ trong giáo trình, thay vì đoán xem slide lấy từ đâu.</p>
             <p style="margin: 0; line-height: 1.7">Giảng viên đã ghi sẵn phần đọc ở mức chương. Giấy Ôn Tập đi xuống mức <strong style="color: #231B16">tiểu mục và trang</strong>.</p>
         </div>
       </section>
       <section ref="{{stepRefs.s2}}" data-step="2" aria-label="Bước 2" style="min-height: 720px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Bước 2 · Rà soát lệch</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Bước 2 · Rà soát lệch</span>
             <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Stacks 10: code trên slide khác sách</h2>
             <p style="margin: 0; line-height: 1.7">Slide tự mở rộng mảng bằng <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.9em; background: #F1EDE0; padding: 1px 6px; border-radius: 6px; color: #231B16">grow()</code>, sách dùng mảng cố định và ném <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.9em; background: #F1EDE0; padding: 1px 6px; border-radius: 6px; color: #231B16">IllegalStateException</code> khi đầy.</p>
             <p style="margin: 0; line-height: 1.7">Chạy thử code slide thì lỗi ở lần push thứ 4, vì <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.9em; background: #F1EDE0; padding: 1px 6px; border-radius: 6px; color: #231B16">grow()</code> không cập nhật <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.9em; background: #F1EDE0; padding: 1px 6px; border-radius: 6px; color: #231B16">max</code>. Bạn chọn ôn theo sách hay theo slide.</p>
-            <a href="Discrepancy.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #B5532F; font: 600 14px/1.2 'Be Vietnam Pro', system-ui, sans-serif; text-decoration: none; cursor: pointer">Xem 3 chỗ lệch của môn →</a>
+            <a href="Discrepancy.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #8E3B1F; font: 600 14px/1.2 'Be Vietnam Pro', system-ui, sans-serif; text-decoration: none; cursor: pointer">Xem 3 chỗ lệch của môn →</a>
         </div>
       </section>
       <section ref="{{stepRefs.s3}}" data-step="3" aria-label="Bước 3" style="min-height: 720px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Bước 3 · Ngoài phần đọc</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Bước 3 · Ngoài phần đọc</span>
             <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Stacks 7 dẫn tới chương 15</h2>
             <p style="margin: 0; line-height: 1.7">“Reading at home” của bộ slide chỉ ghi 6.1, trang 226. Nhưng slide 7 về bộ nhớ stack lại được sách giải thích ở <strong style="color: #231B16">15.1.1, trang 688</strong>.</p>
             <p style="margin: 0; line-height: 1.7">Những mục như vậy được cắm cờ vàng để bạn biết nên đọc thêm.</p>
         </div>
       </section>
       <section ref="{{stepRefs.s4}}" data-step="4" aria-label="Bước 4" style="min-height: 720px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Bước 4 · Nói thật khi không có</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Bước 4 · Nói thật khi không có</span>
             <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Stacks 13 không có trong sách</h2>
             <p style="margin: 0; line-height: 1.7">Đổi số thập phân sang nhị phân bằng stack chỉ có trên slide. Hệ thống nói rõ là không tìm thấy và <strong style="color: #231B16">không gắn trích dẫn giả</strong>.</p>
         </div>
       </section>
       <section ref="{{stepRefs.s5}}" data-step="5" aria-label="Bước 5" style="min-height: 720px; display: flex; align-items: center; padding: 0 24px; max-width: 1240px; margin: 0 auto; box-sizing: border-box; pointer-events: none">
-        <div style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
-            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Bước 5 · Cả môn học</span>
+        <div style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); background: rgba(255,255,255,0.96); width: 100%; max-width: 440px; padding: 28px 30px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto">
+            <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Bước 5 · Cả môn học</span>
             <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Bộ Lists cũng được gắn vào sách</h2>
             <p style="margin: 0; line-height: 1.7">Lists 7 ứng với 3.2 <em>Singly Linked Lists</em>, trang 122. Hai slide về <code style="font-family: 'JetBrains Mono', monospace; font-size: 0.9em; background: #F1EDE0; padding: 1px 6px; border-radius: 6px; color: #231B16">java.util</code> dẫn tới 7.5, ngoài phần đọc.</p>
             <div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="Main.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #B5532F; color: #FFFFFF; font: 600 15px/1.2 'Be Vietnam Pro', system-ui, sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 10px 24px -16px rgba(35,27,22,0.35), 0 1px 2px rgba(35,27,22,0.05)">Bắt đầu với môn của bạn</a><a href="QA.dc.html" style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid #DDD5BF; border-radius: 10px; background: #FFFFFF; color: #231B16; font: 600 15px/1.2 'Be Vietnam Pro', system-ui, sans-serif; text-decoration: none; cursor: pointer">Thử hỏi đáp</a></div>
@@ -131,27 +131,27 @@ a{color:#B5532F}a:hover{color:#8E3B1F}
   </div>
   <main style="position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 64px 24px 72px; display: flex; flex-direction: column; gap: 40px">
     <section aria-labelledby="feat" style="display: flex; flex-direction: column; gap: 20px">
-      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #B5532F">Một môn học, ba việc</span>
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #8E3B1F">Một môn học, ba việc</span>
       <h2 id="feat" style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16; font-size: 30px">Đọc ít hơn, đúng trang hơn</h2>
       <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
-        <li style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <li style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
           <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: #F7DED3; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5532F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span>
           <h3 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: #231B16">Slide nào ứng với trang nào</h3>
           <p style="margin: 0; font-size: 15px; line-height: 1.6">Mỗi slide được gắn vào tiểu mục và số trang của giáo trình, có thể sửa tay khi máy chọn sai.</p>
         </li>
-        <li style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <li style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
           <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: #F7DED3; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5532F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5v.5"/></svg></span>
           <h3 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: #231B16">Chỗ slide khác sách</h3>
           <p style="margin: 0; font-size: 15px; line-height: 1.6">Hai trích dẫn đặt cạnh nhau; chạy thử code khi cần. Bạn quyết định ôn theo bên nào.</p>
         </li>
-        <li style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <li style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); padding: 24px; display: flex; flex-direction: column; gap: 12px">
           <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; background: #F7DED3; display: inline-flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B5532F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/></svg></span>
           <h3 style="margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; color: #231B16">Hỏi bằng tiếng Việt</h3>
           <p style="margin: 0; font-size: 15px; line-height: 1.6">Trả lời luôn kèm [mục, trang]. Không có trong giáo trình thì nói là không có.</p>
         </li>
       </ul>
     </section>
-    <section style="background: #FFFFFF; border: 1px solid #ECE6D3; border-radius: 16px; box-shadow: 0 22px 48px -28px rgba(35,27,22,0.45), 0 1px 2px rgba(35,27,22,0.06); padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
+    <section style="background: linear-gradient(135deg, rgba(255,253,246,0.93), rgba(255,253,246,0.85)); border: 1px solid rgba(255,255,255,0.8); border-radius: 24px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 24px 60px -32px rgba(35,27,22,0.4), 0 2px 6px -2px rgba(35,27,22,0.06); padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between">
       <div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 520px">
         <h2 style="margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; color: #231B16">Bắt đầu với giáo trình của bạn</h2>
         <p style="margin: 0; font-size: 15px">Tạo môn học, tải giáo trình PDF làm nguồn chính và slide .ppt, .pptx, .pdf làm nguồn phụ.</p>

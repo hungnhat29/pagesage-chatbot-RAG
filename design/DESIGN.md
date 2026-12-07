@@ -329,13 +329,14 @@ components:
 
 | Token | Hex | Dùng cho |
 |---|---|---|
-| `accent` | #B5532F | Nút chính, link, mục đang chọn, chấm timeline |
+| `accent` | #B5532F | **Nền** nút chính, mục đang chọn, chấm timeline. Không dùng làm màu chữ (v2.1) |
 | `accent-3d` | #C8643C | Viền chọn và chấm "!" trong 3D (sáng hơn để nổi dưới đèn) |
 | `accent-tint` | #FBEDE6 | Nền mục đang chọn trong danh sách, cảnh báo nhẹ |
 | `bg` | #F7F4EA | Nền trang |
 | `sky` | #EEF0E4 | Nền cảnh 3D, sương, panel mềm |
 | `surface` | #FFFFFF | Thẻ, nav, ô nhập |
 | `line` / `line-strong` | #ECE6D3 / #DDD5BF | Viền thẻ / viền nút phụ, ô nhập |
+| `accent-hover` | #8E3B1F | Hover nút chính; **màu chữ nhấn** (link, eyebrow, chữ "←" quay lại) từ v2.1 |
 | `ink` / `text` / `muted` | #231B16 / #3B2F27 / #6E5F53 | Tiêu đề / thân / chú thích |
 | `ground-3d` | #D9DBBC | Mặt đất cảnh 3D |
 | `mustard` | #D9A54A | Cờ "ngoài phần đọc" và vài cây thu trong 3D |
@@ -359,6 +360,8 @@ components:
 | `text` trên trắng | 12.95:1 |
 | `muted` trên trắng / trên `bg` | 6.13:1 / 5.57:1 |
 | Trắng trên `primary` (nhãn CHÍNH) | 7.82:1 |
+| `accent` #B5532F làm chữ trên kem `#FFFDF6` | 4.86:1 trên nền đặc, chỉ 4.25:1 trên `tint` → **không dùng làm chữ** |
+| `accent-hover` #8E3B1F làm chữ trên `tint` (xấu nhất) | 6.44:1 |
 
 ### Tỉ lệ dùng màu
 
@@ -370,7 +373,7 @@ hai mảng lớn màu gốc cạnh nhau (ví dụ nền ô liu cạnh nền nâu
 - Một họ: **Be Vietnam Pro** 400/500/600/700/800. Code: **JetBrains Mono**.
 - Bỏ Fraunces và Patrick Hand của v1.
 - `display` 40/800, `h2` 24/800, `h3` 18/700, `stat` 56/800 cho số lớn trong bảng thống kê (ví dụ "6.1.2").
-- `eyebrow` 13/700, chữ in hoa, màu `accent`, đặt trên tiêu đề mỗi khối.
+- `eyebrow` 13/700, chữ in hoa, màu `accent-hover` #8E3B1F (v2.1; trước là `accent`), đặt trên tiêu đề mỗi khối.
 
 ## Layout & Spacing
 
@@ -434,6 +437,61 @@ Theo EnzeD/r3f-skills (Fiber 9.7, three r185, drei 10.7).
 - **Trang dữ liệu:** bảng là cách xem mặc định; bản đồ 3D là cách xem thêm, có danh sách DOM tương đương bên cạnh.
 - **Dự phòng:** không có WebGL thì hiện minh họa CSS phẳng phía sau canvas.
 
+## Kính và nền 3D (v2.1)
+
+> Áp dụng cho **mọi trang trừ trang giới thiệu `/`** (US-26). Bản chuẩn: `design/handoff/glass-ui/` (README,
+> `src/glass.css`, `src/AmbientBackground.tsx`, `preview/`). Lý do và nguồn: `docs/research/Liquid glass và nền 3D cho UI.md`.
+
+**Cách làm.** Kính DOM (CSS `backdrop-filter`) phủ lên **một** canvas R3F cố định phía sau (`AmbientBackground`):
+7 quả cầu mờ vàng → xanh vẽ bằng billboard + shader giả khối cầu, `flat`, không đèn, không hậu kỳ. Canvas
+`aria-hidden`, không nhận chuột, nhịp 30 khung/giây, `dpr [0.75, 1]`, dừng khi tab ẩn; máy yếu
+(`PerformanceMonitor`) hoặc không có WebGL thì chỉ còn gradient CSS `.amb-root`. Không dùng
+`MeshTransmissionMaterial`, hậu kỳ DOF hay khúc xạ SVG.
+
+### Ba tầng bề mặt
+
+| Tầng | Lớp CSS | Dùng cho | Không dùng cho |
+|---|---|---|---|
+| 1. Kính (có blur 16px) | `glass` | Thanh điều hướng nổi, đầu trang môn học (kèm thanh tab), thanh công cụ nổi, ô nhập chat | Bảng, đoạn văn dài, thẻ trong lưới |
+| 2. Kính giả (không blur, kem 85–93%) | `tint` | Thẻ môn học, panel bọc bảng, panel hỏi đáp, panel lộ trình | — |
+| 3. Nội dung | `surface` (86%), `surface-solid` (96%) | `surface-solid`: bảng, khung đọc giáo trình, bản ghi hỏi đáp, biểu mẫu dài. `surface`: hộp thông tin nhỏ trong thẻ | — |
+
+- Tối đa **3** phần tử `.glass` mỗi màn; **không lồng** `.glass` trong `.glass` (pill/tab bên trong kính dùng `glass-inner`, không blur).
+- Modal, toast, dropdown render qua portal ra ngoài phần tử `.glass` (kính tạo containing block cho `position: fixed`).
+- **Chữ trên tầng 1 (`glass`) chỉ dùng `ink` hoặc `text`.** Lý do (tính trên nền xấu nhất, quả cầu `#6DB58A` tối 0,92×
+  dưới kính trắng 34%): `ink` 8.78:1, `text` 6.71:1, nhưng `muted` 3.18:1 và `#8E3B1F` 3.89:1 — không đạt 4,5:1.
+  `muted` và chữ nhấn chỉ đặt trên `tint` / `surface` / `surface-solid` hoặc nền đặc.
+- Công tắc người dùng trên thanh điều hướng: **"Nền chuyển động"** (tắt → khung tĩnh, WCAG 2.2.2) và **"Mặt nền đặc"**
+  (`html[data-surface="solid"]` → mọi tầng thành `#FFFDF6`, không blur), lưu `localStorage`. `prefers-reduced-motion`
+  → khung tĩnh. Trang nào đã có canvas WebGL riêng thì tắt nền (`off`) để chỉ có 1 WebGL.
+
+### Token (trong `frontend/app/styles/glass.css`, `@theme`)
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--color-glass-text-accent` | #8E3B1F | Chữ màu nhấn trên nền kem (bằng `accent-hover`) |
+| `--color-leaf-300` / `-400` / `-500` | #A8D08D / #7CC394 / #6DB58A | Màu phối cho quả cầu nền |
+| `--color-butter-200` | #FCEBB0 | Màu phối cho quả cầu nền |
+| `--radius-glass` | 24px | Bo góc `glass`, `tint` (bề mặt `surface*` giữ 16px) |
+| `--blur-glass` | 16px | `backdrop-filter: blur(16px) saturate(1.4)` |
+| `--shadow-glass` | viền sáng trong + `0 24px 60px -30px rgba(35,27,22,.45)` | Chỉ cho `glass` |
+| `--shadow-tint` | viền sáng trong + `0 24px 60px -32px rgba(35,27,22,.4)` | Chỉ cho `tint` |
+
+Màu quả cầu (shader, `ORBS` trong `AmbientBackground.tsx`) và gradient `.amb-root` được viết cứng trong 2 file đó —
+đây là miễn trừ có chủ đích, giống màu vật liệu three.js của landing. Chuyển động trôi của quả cầu là hàm sin liên tục
+trong shader, không phải CSS easing.
+
+### Tương phản (test tự động, Vitest)
+
+Màu nền hiệu dụng = `α·kem + (1−α)·C`, C chạy qua mọi màu quả cầu (cả bản tối 0,92×) và gradient nền. Yêu cầu ≥ 4,5:1:
+
+| Chữ | `tint` 85% | `surface` 86% | `surface-solid` 96% | `glass` (trắng 34%) |
+|---|---|---|---|---|
+| `ink` #231B16 | 14.53 | 14.66 | 16.06 | 8.78 |
+| `text` #3B2F27 | 11.11 | 11.21 | 12.28 | 6.71 |
+| `muted` #6E5F53 | 5.26 | 5.31 | 5.81 | 3.18 ✗ (cấm) |
+| chữ nhấn #8E3B1F | 6.44 | 6.50 | 7.12 | 3.89 ✗ (cấm) |
+
 ## Figma & Claude Design
 
 Canvas Claude Design "Giấy Ôn Tập – Giao diện" là bản tham chiếu thị giác của v2. Token ở front matter là
@@ -449,4 +507,5 @@ nguồn sự thật; Figma Variables đặt tên theo token (`colors.accent`, `r
 
 - **Nên:** một màu nhấn mỗi màn; bo tròn mọi thứ; nền sáng; số liệu lớn khi kể chuyện; nhãn trạng thái dạng viên thuốc.
 - **Không nên:** góc vuông hoặc 2px; viền đậm; hai mảng lớn màu gốc cạnh nhau; chuyển động giật; chữ viết tay;
-  màu ngoài token; 3D thay cho bảng trên trang dữ liệu.
+  màu ngoài token; 3D thay cho bảng trên trang dữ liệu; kính lồng kính; quá 3 `.glass` một màn; chữ `muted`/nhấn trên `.glass`;
+  chữ màu `accent` #B5532F (chỉ làm nền nút).
