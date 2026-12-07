@@ -6,7 +6,7 @@ Ngày đo: 2026-12-07 · nhánh `feat/US-24-nap-ben-cache` · commit `0812d22` �
 
 | Chỉ số | Trước US-24 | Sau US-24 | Mục tiêu |
 |---|---|---|---|
-| Nạp lần đầu (cache trống) | 1.032 giây (seed 2026-12-03) | **Chưa đo**: cần hạn mức ngày, xem mục "Còn phải đo" | ghi lại thời gian, kể cả lúc tạm dừng |
+| Nạp lần đầu (cache trống) | 1.032 giây (seed 2026-12-03) | **1.008 giây** tới `DONE`, 52 lời gọi, không tạm dừng (đo 2026-12-07 sau 15:00, code nhánh US-25 `a49d081`, xem mục dưới) | ghi lại thời gian, kể cả lúc tạm dừng |
 | Nạp lại đúng tệp đó vào môn khác | như nạp lần đầu (đọc PDF + 864 đoạn gọi Gemini) | **1,39 giây** tới `DONE` (HTTP 202 sau 0,57 giây; dựng chỉ mục 450 ms) | ≤ 10 giây |
 | Số lời gọi Gemini khi nạp lại | ≥ 54 lời gọi (864 đoạn ÷ lô 16; mỗi lô hỏng tốn tới 24 lời gọi) | **0** (`apiCalls=0`, stage "Dùng lại chỉ mục có sẵn") | 0 |
 | 503 kéo dài 3 phút | `FAILED` sau 20 phút 24 giây và 5 phút 26 giây (2026-12-07), **0 đoạn được lưu** | **không hỏng**: `DONE` + `READY`, 11 lời gọi (8 lần lỗi), các đoạn đã xong được giữ (S-24-12, đồng hồ ảo) | không `FAILED` |
@@ -23,10 +23,9 @@ Ngày đo: 2026-12-07 · nhánh `feat/US-24-nap-ben-cache` · commit `0812d22` �
 - `GET /api/documents/4/coverage` trên sách demo: `READY`, 864/864, liên tục tới trang 719, 22/22 chương.
 - DB dev trước khi khôi phục đã sao lưu ở `backups/2026-12-07-before-v6.sql.gz` (không commit).
 
-## Còn phải đo
-**Nạp lần đầu khi cache trống** cần hạn mức ngày của Gemini, mà hạn mức này reset lúc 15:00 giờ Việt Nam. Hạn mức của ngày 2026-12-07 đã bị dùng ở 2 lần hỏng buổi sáng. Phép đo này còn tốn gần hết hạn mức của một ngày (864/1.000 đoạn), nên chưa chạy. Cách đo sau 15:00:
-```sh
-docker compose exec -T postgres psql -U app app -c "delete from embedding_cache"
-# tạo môn mới, tải một bản PDF khác byte (ví dụ ghi thêm 1 byte vào cuối tệp) để không trúng cache cấp file,
-# poll GET /api/jobs/{id} tới DONE/PAUSED; ghi tổng thời gian (kể cả lúc PAUSED) và apiCalls vào bảng trên
-```
+## Nạp lần đầu khi cache trống (đo 2026-12-07, sau 15:00)
+Đo trên nhánh `feat/US-25-dung-duoc-ngay` (commit `a49d081`, đã gồm US-24).
+- Cách đo: sao lưu `embedding_cache` sang một bảng tạm, `delete from embedding_cache`, tạo môn mới, tải bản PDF khác byte (thêm 4 byte cuối tệp), poll mỗi 0,2 giây.
+- Kết quả: **1.008,42 giây** tới `DONE`, **52 lời gọi** Gemini, **0 giây tạm dừng**, 820/820 đoạn `gemini-embedding-001` (44 đoạn phần đầu/cuối sách bị bỏ theo US-25), không cần dùng model dự phòng.
+- So với trước (1.032 giây, 864 đoạn): gần bằng nhau, vì thời gian vẫn do hạn mức 100 đoạn/phút quyết định. US-24 không nhằm làm nhanh lần nạp đầu. Mục tiêu của US-24 là không hỏng và nạp lại trong 1,39 giây.
+- Sau khi đo đã khôi phục cache (994 dòng) và xóa bảng tạm. Môn đo (môn 25) còn trong DB dev.
