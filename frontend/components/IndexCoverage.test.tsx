@@ -43,4 +43,15 @@ describe("IndexCoverage", () => {
     render(<IndexCoverage coverage={ready} />);
     expect(screen.getByTestId("coverage-features")).not.toHaveTextContent("Chưa dùng được:");
   });
+
+  it("US-25 (plan): tính năng dùng được có note → hiện sau nhãn", () => {
+    const NOTE = "Kết quả có thể chưa đầy đủ khi chỉ mục chưa xong.";
+    render(<IndexCoverage coverage={{ ...coverage, features: coverage.features.map((f) =>
+      f.key === "TOC" ? f : { ...f, available: true, reason: null, note: NOTE }) }} />);
+    const items = screen.getAllByTestId("coverage-feature");
+    expect(items.every((el) => el.dataset.available === "true")).toBe(true);
+    expect(items[1]).toHaveTextContent(`Hỏi đáp có trích dẫn — ${NOTE}`);
+    expect(items[0].textContent).toBe("Mục lục và trang của từng tiểu mục");
+    expect(screen.getByTestId("coverage-features")).not.toHaveTextContent("Chưa dùng được:");
+  });
 });
