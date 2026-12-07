@@ -1,0 +1,52 @@
+# Tasks — US-24 (theo thứ tự TDD)
+
+Nhánh `feat/US-24-nap-ben-cache`. Commit `test(US-24): S-24-n …` (đỏ) đi trước `feat(US-24): S-24-n …` (xanh).
+
+## 0. Nền
+- [ ] Spec `approved`, kèm US-01 v6 (S-01-14 được thay) → commit `spec(US-24): …`
+- [ ] Hạ tầng test: `FakeClock` (`AppClock` của profile test), `ScriptedEmbeddingModel` (kịch bản 429/503/400/403 theo văn bản, theo thời gian ảo, đếm lời gọi), `ScaledEmbeddingModel`, `FixturePdfFactory.blankPages`
+
+## 1. Dữ liệu
+- [ ] S-24-2 – test contract `V6MigrationTest` (đỏ) → `V6__resumable_ingest_cache.sql` + placeholder Flyway (xanh)
+- [ ] S-24-2 (dump thật) – khôi phục `backups/S3.sql.gz` vào DB riêng → migrate → ghi kết quả vào SO-DO
+
+## 2. Khối đơn vị (không cần DB)
+- [ ] S-24-8 – unit `BackoffPolicyTest` → `BackoffPolicy`
+- [ ] S-24-9, S-24-15 (phân loại) – unit `GeminiErrorsTest` (JSON 429 thật của ngày 07/12, 503, 400, 403, Retry-After) → `GeminiErrors`
+- [ ] S-24-B (DST), S-24-15 (giờ reset) – unit `QuotaResetTest` → `QuotaReset.nextReset(now, zone)`
+- [ ] S-24-24 – unit `EmbeddingBatcherTest` → `EmbeddingBatcher`
+- [ ] S-24-22, 23 (khóa) – unit `EmbeddingCacheKeyTest` → `EmbeddingCacheKey`
+- [ ] S-24-9, 12, 13, 15, 16, 25 (cấp `Embedder`) – unit `EmbedderTest` với `FakeClock` → viết lại `Embedder`, `QuotaGate`, chuẩn hóa L2; `AiConfig` `maxRetries(0)`
+
+## 3. Hàng đợi + worker
+- [ ] S-24-5, 6 – contract `EmbeddingQueueTest` → `EmbeddingQueue` (SKIP LOCKED + lease)
+- [ ] S-24-1, 27, E – contract `ResumableIngestContractTest` → `IndexRepository.insertChunks` (PENDING), `EmbeddingWorker`, `IngestPipeline`, `JobRepository` (trường mới)
+- [ ] S-24-10, 11, 25 – contract (tiếp) → chia lô khi 400, dừng khi 401/403, vector rỗng
+- [ ] S-24-12, 13 – contract (tiếp) → `waitReason`, `stage` chờ, tạm dừng khi quá tải
+- [ ] S-24-14, 15, 16 – contract (tiếp) → `PAUSED`/`PARTIAL`, `QuotaGate`
+- [ ] S-24-3, 7 – contract → `JobService.retry` (đã có đoạn thì embed phần thiếu)
+- [ ] S-24-17 – contract → `ResumeScheduler` + `@EnableScheduling`
+- [ ] S-24-18 – contract `JobResumeContractTest` → `POST /api/jobs/{id}/resume`
+- [ ] S-24-4 – contract `StartupResumeContractTest` → khôi phục lúc khởi động (`INGEST` được submit lại, loại khác giữ `FAILED`)
+- [ ] S-24-B (thay thế hoặc xóa khi đang giữ lô, lô cuối lẻ) – contract
+- [ ] S-01-14 → đổi kỳ vọng `IngestJobContractTest.rateLimitGivesUp` theo US-01 v6 (commit `test(US-01): …` riêng, ghi lý do)
+- [ ] Slide: `SlideIngestPipeline` bắt `DailyQuotaException` → `FAILED` có giờ (test contract trong `SlideIngestContractTest`)
+
+## 4. Cache
+- [ ] S-24-26 – contract `DocumentUploadContractTest` (202 khi latch còn chặn, `content_sha256`) → `DigestInputStream`
+- [ ] S-24-20, 21 – contract `IndexCacheContractTest` → `IndexReuse`
+- [ ] S-24-22 – contract → cache cấp đoạn trong `EmbeddingWorker`
+- [ ] S-24-23 – contract với `app.ai.embedding-model=test-model-b` → `index_signature`
+- [ ] `DocumentHashBackfill` – contract (tài liệu cũ có `content_sha256` NULL, tệp còn → được tính)
+
+## 5. Giao diện
+- [ ] S-24-19, 28, E – `/e2e-from-spec US-24` → `frontend/e2e/US-24.spec.ts` (đỏ)
+- [ ] `formatVnTime` – Vitest `lib/time.test.ts` (đỏ) → `lib/time.ts`
+- [ ] Trang môn + thư viện (xanh); `/design-guard`
+- [ ] Hồi quy e2e `US-01.spec.ts` (job-status, job-error không đổi)
+
+## 6. Cổng + đo
+- [ ] Refactor; `make test` + `make e2e` xanh (cổng 9.2); `npx tsc --noEmit`, `npx eslint .`
+- [ ] S-24-29 – đo trên Docker dev: (3) nạp lại cùng file vào môn khác: 0 lời gọi, ≤ 10 giây; (1) S-24-12 lấy từ test; (2) nạp lần đầu khi cache trống, sau 15:00 giờ Việt Nam (CẦN HẠN MỨC NGÀY) → `docs/sprints/v1.1/US-24-SO-DO.md`
+- [ ] Commit + push nhánh → merge `--no-ff` vào `main` → push
+- [ ] Báo cáo: bảng Scenario → test, số đo trước/sau, rủi ro còn lại
