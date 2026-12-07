@@ -3,7 +3,7 @@ id: US-24
 title: Nạp giáo trình bền, chạy tiếp được, có cache
 sprint: v1.1 (sau S3)
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
@@ -49,7 +49,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 ### R-24-1 — Trạng thái từng đoạn
 
 #### S-24-1 (R-24-1) — Đoạn được lưu trước khi có vector
-- **Given** fixture `noBookmarks(5)`. `FakeEmbeddingModel` bị chặn ở lần gọi đầu bằng latch.
+- **Given** fixture `uniqueBook(tag, 25)` (25 trang, 3 mục cấp 1, 5 đoạn, nội dung riêng cho mỗi test để không trúng cache). `FakeEmbeddingModel` bị chặn ở lần gọi đầu bằng latch.
 - **When** tải lên làm MAIN và chờ job tới stage `"Tạo chỉ mục"`
 - **Then** DB có N đoạn của tài liệu, tất cả `embed_status='PENDING'`, `embedding IS NULL`, `tsv IS NOT NULL`, `embed_attempts=0`. `GET /api/documents/{id}/toc` trả 200 với 3 mục cấp 1. Sau khi mở latch: job `DONE`, tất cả đoạn `DONE` với `embedding IS NOT NULL` và `embed_attempts=1`.
 
@@ -257,3 +257,4 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 |---|---|---|---|
 | 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` + log lỗi thật 2026-12-07 | người dùng (2026-12-07) |
 | 2 | 2026-12-07 | Theo yêu cầu khi duyệt: thêm R-24-10, S-24-30..32 — job hỏng hoặc tạm dừng giữa chừng thì báo phần đã giữ lại (số đoạn, tới trang in nào, số chương đầy đủ, mục còn chờ) và tính năng nào dùng được hay chưa | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |
+| 3 | 2026-12-07 | Sửa chỗ không khớp, hành vi giữ nguyên: fixture của S-24-1 là `uniqueBook(tag, 25)` (3 mục, 5 đoạn) thay cho `noBookmarks(5)`. Test S-24-17 và S-24-B được cô lập khỏi dữ liệu của test khác trong DB dùng chung (job PAUSED/RUNNING giả); assertion giữ nguyên | Claude (ghi lại khi làm xanh; không đổi hành vi) |
