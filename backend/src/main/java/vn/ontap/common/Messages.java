@@ -24,6 +24,21 @@ public final class Messages {
     public static final String RESTARTED = "Máy chủ khởi động lại khi đang xử lý. Hãy bấm Chạy lại.";
     public static final String EMBEDDING_QUOTA = "Hết hạn mức Gemini khi tạo chỉ mục. Bạn chờ một lúc rồi bấm Chạy lại.";
     public static final String INGEST_FAILED = "Có lỗi khi xử lý giáo trình. Bạn bấm Chạy lại; nếu vẫn lỗi, báo nhóm phát triển.";
+    // US-24: nạp bền, chạy tiếp được
+    public static final String JOB_NOT_RESUMABLE = "Không có phần nào cần chạy tiếp.";
+    public static final String EMBEDDING_AUTH = "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại.";
+    public static final String STAGE_INDEXED = "Đã tạo chỉ mục %d/%d đoạn";
+    public static final String STAGE_WAIT_RATE_LIMIT = "Chờ hạn mức Gemini (429) — thử lại sau %d giây";
+    public static final String STAGE_WAIT_OVERLOADED = "Gemini đang quá tải (503) — thử lại sau %d giây";
+    public static final String STAGE_PAUSED_DAILY = "Hết hạn mức ngày của Gemini — tự chạy tiếp lúc %s (giờ Việt Nam)";
+    public static final String STAGE_PAUSED_OVERLOADED = "Gemini quá tải kéo dài — tự chạy tiếp lúc %s (giờ Việt Nam)";
+    public static final String STAGE_REUSED = "Dùng lại chỉ mục có sẵn";
+    public static final String STAGE_DONE = "Xong";
+    public static final String STAGE_DONE_WITH_FAILED = "Xong — %d đoạn chưa tạo được chỉ mục";
+    public static final String SLIDE_DAILY_QUOTA = "Hết hạn mức ngày của Gemini. Bạn bấm Chạy lại sau %s (giờ Việt Nam).";
+    public static final String EMPTY_VECTOR = "vector rỗng";
+    public static final String FEATURE_NEEDS_FULL_INDEX = "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong.";
+    public static final String FEATURE_NO_CHUNKS = "Chưa đọc được nội dung giáo trình.";
 
     public static final String EMPTY_QUESTION = "Bạn hãy nhập câu hỏi.";
     public static final String QUESTION_TOO_LONG = "Câu hỏi dài quá 1000 ký tự. Bạn rút gọn giúp mình nhé.";

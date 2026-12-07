@@ -1,5 +1,6 @@
 package vn.ontap.slides;
 
+import vn.ontap.common.Messages;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.ontap.ingest.CamelCaseSplitter;
@@ -36,14 +37,16 @@ public class SlideRepository {
     }
 
     /** Một đoạn cho mỗi slide có chữ; {@code page} = {@code pdf_page} = số slide. */
+    /** {@code vector == null} (vector rỗng, S-24-25) → đoạn FAILED, vẫn tìm được theo từ khóa. */
     public void insertChunk(long documentId, long slideId, SlideText slide, int wordCount, float[] vector) {
         String text = slide.fullText();
         jdbc.update("""
                 insert into chunk(document_id, slide_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv,
-                                  embed_status, embed_attempts)
-                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?), 'DONE', 1)""",
+                                  embed_status, embed_attempts, embed_error)
+                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?), ?, 1, ?)""",
                 documentId, slideId, slide.number(), text, slide.number(), slide.number(), wordCount,
-                IndexRepository.vectorLiteral(vector), text + " " + CamelCaseSplitter.expand(text));
+                vector == null ? null : IndexRepository.vectorLiteral(vector), text + " " + CamelCaseSplitter.expand(text),
+                vector == null ? "FAILED" : "DONE", vector == null ? Messages.EMPTY_VECTOR : null);
     }
 
     public List<SlideRow> list(long documentId) {
