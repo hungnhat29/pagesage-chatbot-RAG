@@ -152,5 +152,30 @@ class VectorModeTest(unittest.TestCase):
         self.assertIn("array[]::bigint[]", vm.reset_sql(77, []))
 
 
+class VectorModeResumeTest(unittest.TestCase):
+    def test_s25_19_reuses_prepared_copy(self):
+        courses = [{"id": 5, "name": "CTDL&GT Java", "mainDocument": {"id": 4, "status": "READY"}},
+                   {"id": 23, "name": "eval-novec-0", "mainDocument": {"id": 30, "status": "PARTIAL"}},
+                   {"id": 24, "name": "eval-novec-30", "mainDocument": {"id": 31, "status": "PROCESSING"}}]
+        self.assertEqual(vm.find_prepared(courses, 0), (23, 30))
+        self.assertIsNone(vm.find_prepared(courses, 30))   # chưa chuẩn bị xong → làm lại
+        self.assertIsNone(vm.find_prepared(courses[:1], 0))
+
+    def test_timeout_recorded_and_run_continues(self):
+        rows = [{"id": "Q1", "question": "a", "answerable": "true", "gold_section": "6.1", "short_answer": ""},
+                {"id": "Q2", "question": "b", "answerable": "true", "gold_section": "6.1", "short_answer": ""}]
+        with tempfile.TemporaryDirectory() as d:
+            gold = pathlib.Path(d) / "g.csv"
+            gold.write_text("id,question,answerable,gold_section,short_answer\nQ1,a,true,6.1,\nQ2,b,true,6.1,\n",
+                            encoding="utf-8")
+            ok = (200, {"answer": "x [6.1, tr. 1]", "citations": []}, 1.0)
+            with mock.patch.object(eq.qa_live, "post", side_effect=[TimeoutError("timed out"), ok]),                     mock.patch.object(eq.time, "sleep"), mock.patch("builtins.print"):
+                eq.run("http://x", 1, gold, d, 0, suffix="_t")
+            done = eq.load_partial(pathlib.Path(d) / "partial_t.json")
+            self.assertEqual(done["Q1"]["status"], 0)
+            self.assertEqual(done["Q2"]["status"], 200)
+            self.assertEqual([r["id"] for r in eq.pending(rows, done)], ["Q1"])
+
+
 if __name__ == "__main__":
     unittest.main()
