@@ -137,6 +137,7 @@ test.describe("US-25 — Dùng được ngay khi chỉ mục chưa xong", () => 
     await expect(page.getByTestId("discrepancy-run")).toBeEnabled();
     await expect(page.getByTestId("index-partial-banner")).toHaveText(
       "Kết quả này chạy khi chỉ mục mới 37%. Bấm Rà soát lại khi giáo trình Sẵn sàng để có kết quả đầy đủ.");
+    await page.getByTestId("label-filter").getByRole("button", { name: "Không tìm thấy trong sách" }).click();
     const card = page.locator('[data-testid="discrepancy-card"][data-slide="13"]');
     await expect(card.getByTestId("label-tag")).toHaveText("Chưa thấy — chờ chỉ mục");
   });
