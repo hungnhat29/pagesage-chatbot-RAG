@@ -142,7 +142,8 @@ class DocumentUploadContractTest extends IntegrationTest {
             long docId = body(r).get("documentId").asLong();
             assertThat(jdbc.queryForObject("select content_sha256 from document where id=?", String.class, docId))
                     .isEqualTo(vn.ontap.ingest.EmbeddingCacheKey.sha256Hex(bytes));
-            assertThat(jdbc.queryForObject("select status from document where id=?", String.class, docId)).isEqualTo("PROCESSING");
+            // US-24 v4 (theo US-25 R-25-1): PDF 5 trang có thể đã đọc xong (PARTIAL) trước khi test kịp đọc DB
+            assertThat(jdbc.queryForObject("select status from document where id=?", String.class, docId)).isIn("PROCESSING", "PARTIAL");
         } finally {
             fakeEmbedding.release();
         }
