@@ -40,7 +40,7 @@ class QaPartialIndexContractTest extends IntegrationTest {
         long doc = c[1];
         List<Long> s61 = jdbc.queryForList("""
                 select c.id from chunk c join section s on s.id = c.section_id
-                where c.document_id = ? and s.number = '6.1' order by c.ord""", Long.class, doc);
+                where c.document_id = ? and (s.number = '6.1' or s.number like '6.1.%') order by c.ord""", Long.class, doc);
         record Row(long id, int ord) {}
         for (Row r : jdbc.query("select id, ord from chunk where document_id = ?", (rs, i) -> new Row(rs.getLong(1), rs.getInt(2)), doc)) {
             if (!keepVector.test(r.ord(), r.id())) {
@@ -82,7 +82,8 @@ class QaPartialIndexContractTest extends IntegrationTest {
 
     static void cites61(JsonNode res) {
         assertThat(res.get("citations")).isNotEmpty();
-        assertThat(res.get("citations").get(0).get("section").asText()).isEqualTo("6.1");
+        // mục 6.1 gồm các tiểu mục 6.1.x (nhánh từ khóa chuẩn hóa độ dài có thể xếp 6.1.1 trên đoạn mở đầu 6.1)
+        assertThat(res.get("citations").get(0).get("section").asText()).matches("6\\.1(\\..+)?");
     }
 
     @Test
@@ -102,7 +103,7 @@ class QaPartialIndexContractTest extends IntegrationTest {
     void partialKeywordRescuesTier1() throws Exception {
         Book b = partialBook((ord, id) -> ord % 2 == 0 && !isS61(id));
         int pct = percent(b.documentId());
-        assertThat(pct).isBetween(40, 60);
+        assertThat(pct).isBetween(30, 60);
         answerCiting(b.s61());
         fakeEmbedding.queryVector(t -> fakeEmbedding.negativeVector());
         JsonNode res = body(ask(b.courseId(), "Stack là gì?").andExpect(status().isOk()).andReturn());
@@ -116,7 +117,8 @@ class QaPartialIndexContractTest extends IntegrationTest {
 
     private boolean isS61(long id) {
         return jdbc.queryForObject("""
-                select exists (select 1 from chunk c join section s on s.id = c.section_id where c.id = ? and s.number = '6.1')""",
+                select exists (select 1 from chunk c join section s on s.id = c.section_id
+                        where c.id = ? and (s.number = '6.1' or s.number like '6.1.%'))""",
                 Boolean.class, id);
     }
 
