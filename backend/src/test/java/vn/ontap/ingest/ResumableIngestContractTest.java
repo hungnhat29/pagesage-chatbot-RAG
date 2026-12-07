@@ -205,7 +205,8 @@ class ResumableIngestContractTest extends IntegrationTest {
             int call = fakeEmbedding.calls();
             if (call < 2) return null;
             if (until[0] == null) until[0] = fakeClock.now().plusSeconds(180);
-            if (call >= 3 && jobId[0] > 0) {
+            // chỉ ghi khi đang trong cửa sổ lỗi (job đang chờ thử lại), không ghi ở lời gọi lô 3 sau khi đã hết chờ
+            if (call >= 3 && jobId[0] > 0 && fakeClock.now().isBefore(until[0])) {
                 seen.add(jdbc.queryForObject("select wait_reason || '|' || stage from job where id=?", String.class, jobId[0]));
             }
             return fakeClock.now().isBefore(until[0]) ? new InternalServerException("503 UNAVAILABLE") : null;
@@ -300,6 +301,8 @@ class ResumableIngestContractTest extends IntegrationTest {
     @DisplayName("S-24-17: ResumeScheduler.tick() trước giờ → không làm gì; qua giờ → PENDING → RUNNING → DONE, chỉ embed 4 đoạn còn thiếu")
     void schedulerResumes() throws Exception {
         Up up = pausedByDailyQuota();
+        // cô lập: DB dùng chung giữa các test — job PAUSED do test khác để lại cũng sẽ được tick() chạy tiếp
+        jdbc.update("update job set status='FAILED', wait_reason=null, resume_at=null where status='PAUSED' and id<>?", up.jobId());
         fakeEmbedding.reset();
         resumeScheduler.tick();
         assertThat(job(up.jobId()).get("status").asText()).isEqualTo("PAUSED");
@@ -357,7 +360,10 @@ class ResumableIngestContractTest extends IntegrationTest {
         assertThat(end.get("status").asText()).isEqualTo("DONE");
         assertThat(docStatus(up2.get("documentId").asLong())).isEqualTo("READY");
         assertThat(jdbc.queryForObject("select count(*) from document where id=?", Integer.class, old.documentId())).isZero();
-        await().atMost(Duration.ofSeconds(10)).until(() ->
-                jdbc.queryForObject("select count(*) from job where status='RUNNING'", Integer.class) == 0);
+        // cô lập: chỉ xét job của môn này + job cũ (test khác chèn sẵn job RUNNING giả vào DB dùng chung)
+        await().atMost(Duration.ofSeconds(10)).until(() -> jdbc.queryForObject("""
+                select count(*) from job where status='RUNNING'
+                  and (id = ? or document_id in (select id from document where course_id = ?))""",
+                Integer.class, old.jobId(), old.courseId()) == 0);
     }
 }
