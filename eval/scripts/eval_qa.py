@@ -90,7 +90,10 @@ def run(base, course, gold_path, out_dir, pause, suffix="", extra=None, threshol
     print(f"{len(rows) - len(todo)} câu đã có kết quả, chạy {len(todo)} câu")
     for r in todo:
         for attempt in range(3):
-            status, body, secs = qa_live.post(base, course, r["question"])
+            try:
+                status, body, secs = qa_live.post(base, course, r["question"])
+            except (TimeoutError, OSError) as e:  # máy chủ chậm/ngắt → ghi lỗi, lần chạy sau hỏi lại câu này
+                status, body, secs = 0, {"message": f"lỗi kết nối: {e}"}, 0.0
             if status != 429:
                 break
             print(f"  {r['id']} gặp 429, chờ 60 s")
@@ -104,6 +107,10 @@ def run(base, course, gold_path, out_dir, pause, suffix="", extra=None, threshol
             print("Hết hạn mức Gemini — dừng; chạy lại lệnh sau khi hạn mức reset để làm tiếp.")
             return
         time.sleep(pause)
+    left = pending(rows, done)
+    if left:
+        print(f"Còn {len(left)} câu lỗi ({', '.join(r['id'] for r in left)}) — chạy lại lệnh để hỏi lại, chưa ghi kết quả.")
+        return
     results = [done[r["id"]] for r in rows]
     auto = auto_metrics(rows, results)
     stamp = f"{dt.date.today().isoformat()}_{ea.commit()}{suffix}"

@@ -119,9 +119,22 @@ def _upload_main(base, course, name, data):
                    {"content-type": f"multipart/form-data; boundary={boundary}"})
 
 
+def find_prepared(courses, pct):
+    """Môn bản sao "eval-novec-<pct>" đã chuẩn bị xong (giáo trình PARTIAL) → (id môn, id tài liệu) để chạy tiếp."""
+    for c in courses:
+        doc = c.get("mainDocument") or {}
+        if c.get("name") == f"eval-novec-{pct}" and doc.get("status") == "PARTIAL":
+            return c["id"], doc["id"]
+    return None
+
+
 def prepare(base, course, mode, pdf_path=None):
-    """Tạo môn bản sao thiếu vector; trả (id môn mới, thông tin chuẩn bị)."""
+    """Tạo môn bản sao thiếu vector (hoặc dùng lại bản đã chuẩn bị); trả (id môn, thông tin chuẩn bị)."""
     _, pct = MODES[mode]
+    found = find_prepared(ea._req(base, "GET", "/api/courses"), pct)
+    if found:
+        print(f"dùng lại môn bản sao {found[0]} (tài liệu {found[1]})")
+        return found[0], {"source_course": course, "document": found[1], "reused": True}
     src = ea._req(base, "GET", f"/api/courses/{course}").get("mainDocument")
     if not src:
         raise EvalError(f"Môn {course} chưa có giáo trình CHÍNH.")
