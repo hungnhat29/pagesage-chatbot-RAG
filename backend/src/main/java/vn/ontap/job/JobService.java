@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import vn.ontap.common.ApiException;
 import vn.ontap.common.Messages;
@@ -13,6 +14,8 @@ import vn.ontap.ingest.IngestPipeline;
 import vn.ontap.align.AlignmentPipeline;
 import vn.ontap.discrepancy.DiscrepancyPipeline;
 import vn.ontap.slides.SlideIngestPipeline;
+
+import java.time.Instant;
 
 /** Chạy job nền xử lý giáo trình, chạy lại job lỗi (S-01-4, S-01-5), chạy tiếp job nạp dở (S-24-4, S-24-18). */
 @Service
@@ -26,11 +29,11 @@ public class JobService {
     private final DiscrepancyPipeline discrepancyPipeline;
     private final TaskExecutor executor;
     private final QuotaGate gate;
-    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private final JdbcTemplate jdbc;
 
     public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline, AlignmentPipeline alignmentPipeline, DiscrepancyPipeline discrepancyPipeline,
                       @Qualifier("ingestExecutor") TaskExecutor executor, QuotaGate gate,
-                      org.springframework.jdbc.core.JdbcTemplate jdbc) {
+                      JdbcTemplate jdbc) {
         this.jobs = jobs;
         this.documents = documents;
         this.pipeline = pipeline;
@@ -95,7 +98,7 @@ public class JobService {
     }
 
     /** Lịch chạy tiếp (S-24-17): job PAUSED đã tới giờ. */
-    public void resumeDue(java.time.Instant now) {
+    public void resumeDue(Instant now) {
         for (long id : jobs.claimDuePaused(now)) submit(id, false);
     }
 
