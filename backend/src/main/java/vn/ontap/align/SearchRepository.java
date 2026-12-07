@@ -83,6 +83,11 @@ public class SearchRepository {
         });
     }
 
+    /** US-25 (khung): lọc theo model — chưa có hành vi. */
+    public List<ChunkSim> vectorTopK(List<Long> documentIds, String model, float[] query, int k) {
+        return vectorTopK(documentIds, query, k);
+    }
+
     /** Top-k đoạn của các tài liệu theo từ khóa (OR từ gốc tiếng Anh, chuẩn hóa độ dài) — US-12. */
     public List<Long> keywordTopK(List<Long> documentIds, String text, int k) {
         if (documentIds.isEmpty() || text == null || text.isBlank()) return List.of();

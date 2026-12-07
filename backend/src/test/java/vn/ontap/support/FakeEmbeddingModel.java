@@ -35,7 +35,15 @@ public class FakeEmbeddingModel implements EmbeddingModel {
     private volatile Function<String, float[]> queryVector;
     private volatile Supplier<RuntimeException> queryFailure;
 
-    public FakeEmbeddingModel(int dim) { this.dim = dim; }
+    private final String salt;
+
+    public FakeEmbeddingModel(int dim) { this(dim, ""); }
+
+    /** US-25: {@code salt} khác nhau → vector khác nhau cho cùng văn bản (mô phỏng hai model embedding). */
+    public FakeEmbeddingModel(int dim, String salt) {
+        this.dim = dim;
+        this.salt = salt;
+    }
 
     /** {@code embedAll} ném lỗi ở {@code n} lần gọi kế tiếp rồi chạy bình thường. */
     public void failNext(int n, Supplier<RuntimeException> error) {
@@ -93,7 +101,7 @@ public class FakeEmbeddingModel implements EmbeddingModel {
         float[] v = new float[dim];
         for (String w : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
             if (w.isBlank()) continue;
-            v[Math.floorMod(w.hashCode(), dim)] += 1f;
+            v[Math.floorMod((salt + w).hashCode(), dim)] += 1f;
         }
         double norm = 0;
         for (float x : v) norm += x * x;

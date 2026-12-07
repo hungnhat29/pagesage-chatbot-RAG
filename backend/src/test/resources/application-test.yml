@@ -1,6 +1,8 @@
 app:
   ai:
     provider: fake
+    # US-25: model embedding dự phòng tắt mặc định để test US-24 giữ nguyên (S-25-23b); test US-25 bật bằng @TestPropertySource
+    embedding-fallback-model: ""
   storage:
     dir: ${java.io.tmpdir}/ontap-test-uploads
   embedding:

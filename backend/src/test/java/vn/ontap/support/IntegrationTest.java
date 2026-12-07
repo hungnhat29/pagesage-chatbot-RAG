@@ -35,6 +35,7 @@ public abstract class IntegrationTest {
     @Autowired protected FakeChatModel fakeChat;
     @Autowired @org.springframework.beans.factory.annotation.Qualifier("fallbackChatModel") protected FakeChatModel fakeFallback;
     @Autowired protected FakeEmbeddingModel fakeEmbedding;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("fallbackEmbeddingModel") protected FakeEmbeddingModel fakeEmbeddingFallback;
     @Autowired @org.springframework.beans.factory.annotation.Qualifier("rewriteChatModel") protected FakeChatModel fakeRewrite;
     @Autowired protected FakeClock fakeClock;
     @Autowired protected vn.ontap.ingest.QuotaGate quotaGate;
@@ -44,6 +45,7 @@ public abstract class IntegrationTest {
         fakeChat.reset();
         fakeFallback.reset();
         fakeEmbedding.reset();
+        fakeEmbeddingFallback.reset();
         fakeRewrite.reset();
         fakeRewrite.respondWith(req -> "");
         fakeClock.reset(java.time.Instant.now());
