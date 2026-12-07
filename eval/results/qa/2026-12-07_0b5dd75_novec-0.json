@@ -1,0 +1,721 @@
+{
+  "date": "2026-12-07",
+  "commit": "0b5dd75",
+  "course": 23,
+  "auto": {
+    "abstain_correct": 10,
+    "abstain_total": 10,
+    "false_refusal": 5,
+    "answerable_total": 40,
+    "citation_correct": 38,
+    "citation_total": 46,
+    "citation_precision": 0.8260869565217391
+  },
+  "score": {
+    "correct": 31,
+    "total": 40,
+    "official": false,
+    "agreement": null,
+    "basis": "sơ bộ (grader_a — Claude)"
+  },
+  "vector_mode": "none",
+  "threshold_key": "qa_no_vector",
+  "thresholds": {
+    "gold": "eval/gold/qa.csv",
+    "citation_precision_min": 0.7,
+    "false_refusal_max": "10/40",
+    "abstain_min": "6/10",
+    "correct_min": "24/40"
+  },
+  "prepared": {
+    "source_course": 5,
+    "document": 30,
+    "reused": true
+  },
+  "results": [
+    {
+      "id": "QA-01",
+      "status": 200,
+      "seconds": 5.8,
+      "answer": "Chào bạn, đối với danh sách liên kết đơn (singly linked list), bạn không thể xóa hiệu quả một nút ở cuối danh sách (tail) ngay cả khi đã duy trì một tham chiếu đến nút cuối cùng, bởi vì bạn cần phải truy cập được nút đứng trước nó để gỡ bỏ nhưng lại không thể di chuyển ngược lại từ đuôi bằng các liên kết next [3.2, tr. 124]. Ngoài ra, bạn cũng không thể xóa hiệu quả một nút bất kỳ ở vị trí giữa (interior position) nếu chỉ có tham chiếu đến nút đó, vì bạn không thể xác định được nút đứng liền trước nó để cập nhật lại tham chiếu next của nút đó [3.4, tr. 132].",
+      "citations": [
+        {
+          "section": "3.2",
+          "page": 124,
+          "role": "MAIN",
+          "label": "[3.2, tr. 124]"
+        },
+        {
+          "section": "3.4",
+          "page": 132,
+          "role": "MAIN",
+          "label": "[3.4, tr. 132]"
+        }
+      ]
+    },
+    {
+      "id": "QA-02",
+      "status": 200,
+      "seconds": 4.8,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-03",
+      "status": 200,
+      "seconds": 14.8,
+      "answer": "Theo tài liệu, cho hai hàm f(n) và g(n) ánh xạ các số nguyên dương thành các số thực dương, ta nói f(n) là O(g(n)) nếu tồn tại hằng số thực c > 0 và hằng số nguyên n0 >= 1 sao cho f(n) <= c * g(n) với mọi n >= n0 [4.3.1, tr. 164].",
+      "citations": [
+        {
+          "section": "4.3.1",
+          "page": 164,
+          "role": "MAIN",
+          "label": "[4.3.1, tr. 164]"
+        }
+      ]
+    },
+    {
+      "id": "QA-04",
+      "status": 200,
+      "seconds": 6.1,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-05",
+      "status": 200,
+      "seconds": 8.5,
+      "answer": "Mình xin giải đáp câu hỏi của bạn như sau: Đệ quy đuôi (tail recursion) là một dạng đệ quy trong đó bất kỳ lời gọi đệ quy nào được thực hiện từ một ngữ cảnh cũng chính là thao tác cuối cùng trong ngữ cảnh đó, với giá trị trả về của lời gọi đệ quy được trả về ngay lập tức bởi đệ quy bao bọc [5.6, tr. 219]. Về cách khử đệ quy đuôi, loại đệ quy này có thể được tự động cài đặt lại thành dạng phi đệ quy bằng cách bao bọc phần thân trong một vòng lặp (loop) để lặp lại, và thay thế lời gọi đệ quy với các tham số mới bằng cách gán lại giá trị cho các tham số hiện có [5.6, tr. 219].",
+      "citations": [
+        {
+          "section": "5.6",
+          "page": 219,
+          "role": "MAIN",
+          "label": "[5.6, tr. 219]"
+        },
+        {
+          "section": "5.6",
+          "page": 219,
+          "role": "MAIN",
+          "label": "[5.6, tr. 219]"
+        }
+      ]
+    },
+    {
+      "id": "QA-06",
+      "status": 200,
+      "seconds": 16.3,
+      "answer": "Trong ADT Stack của giáo trình Goodrich, khi stack đang rỗng, phương thức pop() sẽ trả về giá trị null [6.1.1, tr. 227].",
+      "citations": [
+        {
+          "section": "6.1.1",
+          "page": 227,
+          "role": "MAIN",
+          "label": "[6.1.1, tr. 227]"
+        }
+      ]
+    },
+    {
+      "id": "QA-07",
+      "status": 200,
+      "seconds": 2.2,
+      "answer": "Chào bạn, khi bạn gọi phương thức push() trong lớp ArrayStack mà mảng đã đầy (tức là size() bằng độ dài của mảng data), một ngoại lệ IllegalStateException với thông báo \"Stack is full\" sẽ được ném ra [6.1.2, tr. 230].",
+      "citations": [
+        {
+          "section": "6.1.2",
+          "page": 230,
+          "role": "MAIN",
+          "label": "[6.1.2, tr. 230]"
+        }
+      ]
+    },
+    {
+      "id": "QA-08",
+      "status": 200,
+      "seconds": 4.0,
+      "answer": "Chào bạn, hàng đợi (queue) hoạt động theo nguyên tắc vào trước, ra trước (first-in, first-out - FIFO) [6.2.1, tr. 239]. Khi hàng đợi rỗng, phương thức dequeue() sẽ trả về giá trị null [6.2.1, tr. 239].",
+      "citations": [
+        {
+          "section": "6.2.1",
+          "page": 239,
+          "role": "MAIN",
+          "label": "[6.2.1, tr. 239]"
+        }
+      ]
+    },
+    {
+      "id": "QA-09",
+      "status": 200,
+      "seconds": 11.9,
+      "answer": "Chào bạn! Trong cài đặt hàng đợi bằng mảng vòng (circular array), chỉ số vị trí để thêm phần tử mới (avail) được tính dựa trên công thức avail = (f + sz) % data.length, trong đó f là chỉ số phần tử đầu tiên và sz là kích thước hiện tại của hàng đợi trước khi thêm phần tử mới [6.2.2, tr. 244].",
+      "citations": [
+        {
+          "section": "6.2.2",
+          "page": 244,
+          "role": "MAIN",
+          "label": "[6.2.2, tr. 244]"
+        }
+      ]
+    },
+    {
+      "id": "QA-10",
+      "status": 200,
+      "seconds": 2.3,
+      "answer": "Chào bạn, theo tài liệu, cấu trúc dữ liệu hàng đợi hai đầu (deque) hỗ trợ các phương thức cập nhật (update methods) cơ bản bao gồm addFirst(e) để chèn phần tử mới vào đầu deque, addLast(e) để chèn phần tử mới vào cuối deque, removeFirst() để xóa và trả về phần tử đầu tiên của deque, cùng với removeLast() để xóa và trả về phần tử cuối cùng của deque [6.3.1, tr. 248].",
+      "citations": [
+        {
+          "section": "6.3.1",
+          "page": 248,
+          "role": "MAIN",
+          "label": "[6.3.1, tr. 248]"
+        }
+      ]
+    },
+    {
+      "id": "QA-11",
+      "status": 200,
+      "seconds": 17.8,
+      "answer": "Tổng thời gian để thực hiện một chuỗi gồm n thao tác push trên một array list ban đầu rỗng với chiến lược nhân đôi dung lượng khi đầy là O(n) [7.2.3, tr. 266]. Do đó, chi phí khấu hao (amortized analysis) cho mỗi thao tác là O(1) (tính trung bình mỗi thao tác tốn một lượng thời gian hằng số tương ứng với một cyber-dollar) [7.2.3, tr. 265] [7.2.3, tr. 266].",
+      "citations": [
+        {
+          "section": "7.2.3",
+          "page": 265,
+          "role": "MAIN",
+          "label": "[7.2.3, tr. 265]"
+        },
+        {
+          "section": "7.2.3",
+          "page": 266,
+          "role": "MAIN",
+          "label": "[7.2.3, tr. 266]"
+        }
+      ]
+    },
+    {
+      "id": "QA-12",
+      "status": 200,
+      "seconds": 7.1,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-13",
+      "status": 200,
+      "seconds": 3.6,
+      "answer": "Chào bạn, trong một cây nhị phân đúng (proper binary tree) không rỗng với $n_E$ nút ngoài (external nodes) và $n_I$ nút trong (internal nodes), ta có mối quan hệ là số nút ngoài nhiều hơn số nút trong đúng một nút, tức là $n_E = n_I + 1$ [8.2.2, tr. 322].",
+      "citations": [
+        {
+          "section": "8.2.2",
+          "page": 322,
+          "role": "MAIN",
+          "label": "[8.2.2, tr. 322]"
+        }
+      ]
+    },
+    {
+      "id": "QA-14",
+      "status": 200,
+      "seconds": 7.8,
+      "answer": "Chào bạn, trong quá trình duyệt trung thứ tự (inorder traversal), bạn sẽ ghé thăm một vị trí nằm giữa các phép duyệt đệ quy của cây con bên trái và cây con bên phải của nó [8.4.3, tr. 337]. Đối với mọi vị trí p, phép duyệt này sẽ ghé thăm p sau tất cả các vị trí trong cây con bên trái của p và trước tất cả các vị trí trong cây con bên phải của p [8.4.3, tr. 337].",
+      "citations": [
+        {
+          "section": "8.4.3",
+          "page": 337,
+          "role": "MAIN",
+          "label": "[8.4.3, tr. 337]"
+        }
+      ]
+    },
+    {
+      "id": "QA-15",
+      "status": 200,
+      "seconds": 8.5,
+      "answer": "Theo tài liệu, cấu trúc heap T phải thỏa mãn hai tính chất bổ sung là tính chất quan hệ (relational property) và tính chất cấu trúc (structural property)[9.3.1, tr. 370]. Cụ thể: 1. Tính chất quan hệ (Heap-Order Property): Đối với mọi vị trí p khác nút gốc, khóa lưu tại p lớn hơn hoặc bằng khóa lưu tại nút cha của p [9.3.1, tr. 370]. 2. Tính chất cấu trúc (Complete Binary Tree Property): Heap T phải là một cây nhị phân hoàn chỉnh (complete binary tree), nghĩa là các mức từ 0 đến h-1 có số nút tối đa và các nút còn lại ở mức h nằm ở các vị trí khả dĩ lệch về bên trái nhất [9.3.1, tr. 370].",
+      "citations": [
+        {
+          "section": "9.3.1",
+          "page": 370,
+          "role": "MAIN",
+          "label": "[9.3.1, tr. 370]"
+        }
+      ]
+    },
+    {
+      "id": "QA-16",
+      "status": 200,
+      "seconds": 3.6,
+      "answer": "Theo tài liệu, hai phương pháp xử lý đụng độ (collision-resolution/collision-handling) chính trong bảng băm (hash table) là dùng phương pháp nối kết riêng (separate chaining) và phương pháp địa chỉ mở với dò tuyến tính (open addressing with linear probing)[10.2.4, tr. 422].",
+      "citations": [
+        {
+          "section": "10.2.4",
+          "page": 422,
+          "role": "MAIN",
+          "label": "[10.2.4, tr. 422]"
+        }
+      ]
+    },
+    {
+      "id": "QA-17",
+      "status": 200,
+      "seconds": 9.6,
+      "answer": "Chào bạn, độ phức tạp thời gian tìm kiếm trong trường hợp xấu nhất của cây nhị phân tìm kiếm (binary search tree - BST) là O(h) với h là chiều cao của cây [11.1.1, tr. 462]. Chiều cao h này có thể lớn bằng số lượng các entry n, tuy nhiên trong thực tế chúng ta kỳ vọng nó nhỏ hơn nhiều [11.1.1, tr. 462].",
+      "citations": [
+        {
+          "section": "11.1.1",
+          "page": 462,
+          "role": "MAIN",
+          "label": "[11.1.1, tr. 462]"
+        }
+      ]
+    },
+    {
+      "id": "QA-18",
+      "status": 200,
+      "seconds": 5.4,
+      "answer": "Theo tài liệu, tính chất cân bằng chiều cao (height-balance property) của cây AVL quy định rằng đối với mọi vị trí trong của T, chiều cao các con của p khác nhau tối đa là 1 [11.3, tr. 479].",
+      "citations": [
+        {
+          "section": "11.3",
+          "page": 479,
+          "role": "MAIN",
+          "label": "[11.3, tr. 479]"
+        }
+      ]
+    },
+    {
+      "id": "QA-19",
+      "status": 200,
+      "seconds": 6.0,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-20",
+      "status": 200,
+      "seconds": 21.1,
+      "answer": "Thuật toán Dijkstra dựa trên mẫu thiết kế greedy-method design pattern (mẫu thiết kế phương pháp tham lam) để tìm đường đi ngắn nhất từ một nguồn [14.6.1, tr. 652]. Điều kiện về trọng số cạnh là tất cả các trọng số cạnh trong đồ thị G phải không âm (nonnegative), nghĩa là w(e) ≥ 0 với mỗi cạnh e của G [14.6.1, tr. 652].",
+      "citations": [
+        {
+          "section": "14.6.1",
+          "page": 652,
+          "role": "MAIN",
+          "label": "[14.6.1, tr. 652]"
+        }
+      ]
+    },
+    {
+      "id": "QA-21",
+      "status": 200,
+      "seconds": 2.3,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-22",
+      "status": 200,
+      "seconds": 25.2,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-23",
+      "status": 200,
+      "seconds": 7.8,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-24",
+      "status": 200,
+      "seconds": 2.4,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-25",
+      "status": 200,
+      "seconds": 7.7,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-26",
+      "status": 200,
+      "seconds": 23.2,
+      "answer": "Mình xin giải thích sự khác biệt như sau: Khi bạn dùng toán tử bằng nhau hay các phương thức khác, tài liệu không nhắc đến toán tử \"==\" dùng để so sánh hai mảng trong Java mà chỉ cung cấp thông tin về phương thức equals(A, B) thuộc lớp java.util.Arrays [3.1.3, tr. 112]. Phương thức equals(A, B) sẽ trả về true nếu và chỉ nếu mảng A và mảng B bằng nhau, tức là hai mảng có cùng số lượng phần tử và mọi cặp phần tử tương ứng trong hai mảng đều bằng nhau (có các giá trị giống nhau theo đúng thứ tự đó) [3.1.3, tr. 112].",
+      "citations": [
+        {
+          "section": "3.1.3",
+          "page": 112,
+          "role": "MAIN",
+          "label": "[3.1.3, tr. 112]"
+        }
+      ]
+    },
+    {
+      "id": "QA-27",
+      "status": 200,
+      "seconds": 7.3,
+      "answer": "Phương thức clone() của mảng tạo bản sao nông (shallow copy) nghĩa là nó tạo ra một mảng mới mà các ô của mảng này tham chiếu đến cùng các đối tượng mà mảng ban đầu tham chiếu đến [3.6.1, tr. 142].",
+      "citations": [
+        {
+          "section": "3.6.1",
+          "page": 142,
+          "role": "MAIN",
+          "label": "[3.6.1, tr. 142]"
+        }
+      ]
+    },
+    {
+      "id": "QA-28",
+      "status": 200,
+      "seconds": 10.8,
+      "answer": "Ví dụ, với tiếng Anh, nếu dịch chuyển 3 ký tự, ta có thể thay thế mỗi chữ A bằng D, B bằng E, C bằng F và tiếp tục như vậy cho đến W được thay bằng Z [3.1.4, tr. 115]. Sau đó, mẫu thay thế sẽ quay vòng (wrap around) sao cho X được thay bằng A, Y bằng B và Z bằng C [3.1.4, tr. 115]. Vì các string (chuỗi) là immutable (không thể thay đổi trực tiếp), bạn không thể trực tiếp chỉnh sửa một instance để mã hóa nó mà cần tạo một string mới [3.1.4, tr. 115]. Kỹ thuật thuận tiện để thực hiện việc này là tạo ra một mảng ký tự tương đương, chỉnh sửa mảng đó, rồi sau đó lắp ráp lại thành một string (mới) dựa trên mảng [3.1.4, tr. 115]. Bạn có thể chuyển đổi từ string sang mảng ký tự bằng phương thức S.toCharArray() [3.1.4, tr. 115].",
+      "citations": [
+        {
+          "section": "3.1.4",
+          "page": 115,
+          "role": "MAIN",
+          "label": "[3.1.4, tr. 115]"
+        }
+      ]
+    },
+    {
+      "id": "QA-29",
+      "status": 200,
+      "seconds": 3.5,
+      "answer": "Chào bạn, thuật toán insertion-sort (sắp xếp chèn) hoạt động bằng cách xét từng phần tử một và đặt phần tử đó vào đúng vị trí tương ứng so với các phần tử đứng trước nó [3.1.2, tr. 110]. Ta bắt đầu với phần tử đầu tiên trong mảng (vốn đã được coi là sắp xếp) [3.1.2, tr. 110]. Khi xét phần tử tiếp theo, nếu nó nhỏ hơn phần tử đứng trước thì ta đổi chỗ chúng [3.1.2, tr. 110]. Tiếp theo, ta xét phần tử thứ ba và đổi chỗ nó dịch về bên trái cho đến khi ở đúng vị trí so với hai phần tử đầu [3.1.2, tr. 110]. Quá trình này tiếp tục diễn ra như vậy với phần tử thứ tư, thứ năm và các phần tử tiếp theo cho đến khi toàn bộ mảng được sắp xếp [3.1.2, tr. 110].",
+      "citations": [
+        {
+          "section": "3.1.2",
+          "page": 110,
+          "role": "MAIN",
+          "label": "[3.1.2, tr. 110]"
+        }
+      ]
+    },
+    {
+      "id": "QA-30",
+      "status": 200,
+      "seconds": 19.5,
+      "answer": "Chào bạn, hàm đệ quy để vẽ thước kẻ kiểu Anh (English ruler) dựa trên ý tưởng mô hình fractal với cấu trúc tự đệ quy [5.1.2, tr. 193]. Phương pháp này được quản lý bởi phương thức chính drawRuler để vẽ toàn bộ thước và phương thức đệ quy drawInterval chịu trách nhiệm vẽ các vạch chia nhỏ bên trong dựa theo độ dài của vạch trung tâm (central tick length) L [5.1.2, tr. 193]. Cụ thể, với trường hợp cơ sở khi L = 0 thì không vẽ gì cả, còn khi L >= 1 thì một khoảng (interval) sẽ được cấu thành theo thứ tự: gọi đệ quy drawInterval(L - 1) để vẽ khoảng phía trên, sau đó gọi phương thức drawLine(L) để vẽ vạch trung tâm, và cuối cùng lại gọi đệ quy drawInterval(L - 1) để vẽ khoảng phía dưới [5.1.2, tr. 193].",
+      "citations": [
+        {
+          "section": "5.1.2",
+          "page": 193,
+          "role": "MAIN",
+          "label": "[5.1.2, tr. 193]"
+        },
+        {
+          "section": "5.1.2",
+          "page": 193,
+          "role": "MAIN",
+          "label": "[5.1.2, tr. 193]"
+        }
+      ]
+    },
+    {
+      "id": "QA-31",
+      "status": 200,
+      "seconds": 19.9,
+      "answer": "Theo mình, đệ quy nhị phân (binary recursion) là trường hợp một lời gọi đệ quy (recursive call) có thể bắt đầu hai lời gọi khác [5.3, tr. 206]. Tuy nhiên, giáo trình không cung cấp ví dụ cụ thể về loại đệ quy này trong các đoạn tài liệu được trích dẫn.",
+      "citations": [
+        {
+          "section": "5.3",
+          "page": 206,
+          "role": "MAIN",
+          "label": "[5.3, tr. 206]"
+        }
+      ]
+    },
+    {
+      "id": "QA-32",
+      "status": 200,
+      "seconds": 6.6,
+      "answer": "Bảy hàm số thường dùng trong phân tích thuật toán bao gồm: hàm hằng (constant), hàm logarit (logarithm), hàm tuyến tính (linear), hàm n-log-n (n-log-n), hàm bậc hai (quadratic), hàm bậc ba (cubic) và hàm mũ (exponential) [4.2.1, tr. 163].",
+      "citations": [
+        {
+          "section": "4.2.1",
+          "page": 163,
+          "role": "MAIN",
+          "label": "[4.2.1, tr. 163]"
+        }
+      ]
+    },
+    {
+      "id": "QA-33",
+      "status": 200,
+      "seconds": 5.9,
+      "answer": "Mình xin giải đáp câu hỏi của bạn dựa trên tài liệu: ADT Map (map abstract data type) là một kiểu dữ liệu trừu tượng được thiết kế để lưu trữ và truy xuất các giá trị một cách hiệu quả dựa trên một khóa tìm kiếm định danh duy nhất [10.1, tr. 402]. Cụ thể, map lưu trữ các cặp khóa-giá trị (key-value) được gọi là các entry [10.1, tr. 402]. Ngoài ra, trong quá trình xây dựng lớp cơ sở AbstractMap để hỗ trợ cho các cài đặt map, tài liệu đề cập đến một số phương thức và tính năng chính như phương thức isEmpty (được cài đặt dựa trên giả định về phương thức size), lớp lồng nhau MapEntry thực thi giao diện public Entry, cùng với các cài đặt cụ thể cho phương thức keySet và values dựa trên sự thích ứng với phương thức entrySet [10.1.3, tr. 406].",
+      "citations": [
+        {
+          "section": "10.1",
+          "page": 402,
+          "role": "MAIN",
+          "label": "[10.1, tr. 402]"
+        },
+        {
+          "section": "10.1.3",
+          "page": 406,
+          "role": "MAIN",
+          "label": "[10.1.3, tr. 406]"
+        }
+      ]
+    },
+    {
+      "id": "QA-34",
+      "status": 200,
+      "seconds": 7.2,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-35",
+      "status": 200,
+      "seconds": 4.7,
+      "answer": "Chào bạn, skip list là một cấu trúc dữ liệu thú vị dùng để hiện thực hóa cấu trúc dữ liệu sorted map ADT (Abstract Data Type), đóng vai trò là một sự thỏa hiệp khôn ngoan để hỗ trợ hiệu quả các thao tác tìm kiếm và cập nhật [10.4, tr. 436]. Một skip list S cho một map M bao gồm một chuỗi các danh sách {S0, S1,..., Sh}, trong đó mỗi danh sách Si lưu trữ một tập hợp con các mục của M được sắp xếp theo khóa tăng dần cùng với hai khóa lính canh (sentinel keys) là -∞ và +∞ [10.4, tr. 436]. Về độ phức tạp, skip list thực hiện các lựa chọn ngẫu nhiên để sắp xếp cấu trúc của mình sao cho thời gian tìm kiếm và cập nhật là O(logn) tính theo kỳ vọng (expected), với n là số lượng mục trong map [10.4, tr. 437].",
+      "citations": [
+        {
+          "section": "10.4",
+          "page": 436,
+          "role": "MAIN",
+          "label": "[10.4, tr. 436]"
+        },
+        {
+          "section": "10.4",
+          "page": 437,
+          "role": "MAIN",
+          "label": "[10.4, tr. 437]"
+        }
+      ]
+    },
+    {
+      "id": "QA-36",
+      "status": 200,
+      "seconds": 6.7,
+      "answer": "Chào bạn! Trong Java Collections Framework, giao diện java.util.Set định nghĩa các phương thức cơ bản (fundamental methods) bao gồm add(e) để thêm phần tử, remove(e) để xóa phần tử, contains(e) để kiểm tra phần tử có thuộc tập hợp không, và iterator() để trả về một iterator của các phần tử [#, 6928]. Ngoài ra, Set còn hỗ trợ các phép toán tập hợp toán học truyền thống thông qua các phương thức: addAll(T) (cập nhật S thành S∪T), retainAll(T) (cập nhật S thành S∩T), và removeAll(T) (cập nhật S thành S−T) [#, 6928].",
+      "citations": [
+        {
+          "section": "10.5.1",
+          "page": 445,
+          "role": "MAIN",
+          "label": "[10.5.1, tr. 445]"
+        }
+      ]
+    },
+    {
+      "id": "QA-37",
+      "status": 200,
+      "seconds": 4.9,
+      "answer": "Chào bạn, theo tài liệu, cây (2,4) (còn được gọi là 2-4 tree hoặc 2-3-4 tree) phải thỏa mãn hai tính chất đơn giản sau: Tính chất kích thước (Size Property) là mọi nút trong (internal node) có tối đa bốn con; và tính chất độ sâu (Depth Property) là tất cả các nút ngoài (external nodes) đều có cùng độ sâu [11.5.2, tr. 503].",
+      "citations": [
+        {
+          "section": "11.5.2",
+          "page": 503,
+          "role": "MAIN",
+          "label": "[11.5.2, tr. 503]"
+        }
+      ]
+    },
+    {
+      "id": "QA-38",
+      "status": 200,
+      "seconds": 3.4,
+      "answer": "Mình xin chia sẻ với bạn về các bước xoay trong splaying của splay tree như sau: splaying một vị trí p bao gồm một chuỗi các phép xoay zig-zig và/hoặc zig-zag, cộng với một phép zig cuối cùng nếu độ sâu d là số lẻ [11.4.4, tr. 495].",
+      "citations": [
+        {
+          "section": "11.4.4",
+          "page": 495,
+          "role": "MAIN",
+          "label": "[11.4.4, tr. 495]"
+        }
+      ]
+    },
+    {
+      "id": "QA-39",
+      "status": 200,
+      "seconds": 4.3,
+      "answer": "Mình xin giải đáp câu hỏi của bạn như sau: Thuật toán heap-sort có thời gian chạy là O(n log n) trong trường hợp xấu nhất, đây là mức thời gian tối ưu đối với các phương pháp sắp xếp dựa trên so sánh [12.4, tr. 561]. Heap-sort có thể dễ dàng thực thi theo kiểu in-place (tại chỗ) và là lựa chọn tự nhiên cho các dãy có kích thước nhỏ và trung bình khi dữ liệu đầu vào có thể chứa vừa trong bộ nhớ chính (main memory) [12.4, tr. 561]. Tuy nhiên, heap-sort có xu hướng kém hiệu quả hơn cả quick-sort và merge-sort trên các dãy lớn [12.4, tr. 561]. Ngoài ra, heap-sort tiêu chuẩn không cung cấp một phép sắp xếp ổn định (stable sort) do có quá trình đổi chỗ các phần tử [12.4, tr. 561].",
+      "citations": [
+        {
+          "section": "12.4",
+          "page": 561,
+          "role": "MAIN",
+          "label": "[12.4, tr. 561]"
+        }
+      ]
+    },
+    {
+      "id": "QA-40",
+      "status": 200,
+      "seconds": 7.8,
+      "answer": "Chào bạn, cấu trúc ma trận kề (adjacency matrix) sử dụng bộ nhớ $O(n^2)$ (trong đó $n$ là số đỉnh) [14.2.4, tr. 625]. Về thời gian, việc kiểm tra hoặc truy cập một cạnh $(u,v)$ bất kỳ có thể được thực hiện trong thời gian $O(1)$ ở trường hợp xấu nhất (worst-case) [14.2.4, tr. 625].",
+      "citations": [
+        {
+          "section": "14.2.4",
+          "page": 625,
+          "role": "MAIN",
+          "label": "[14.2.4, tr. 625]"
+        },
+        {
+          "section": "14.2.4",
+          "page": 625,
+          "role": "MAIN",
+          "label": "[14.2.4, tr. 625]"
+        }
+      ]
+    },
+    {
+      "id": "QA-41",
+      "status": 200,
+      "seconds": 10.0,
+      "answer": "Thuật toán Floyd-Warshall tính bao đóng bắc cầu (transitive closure) của đồ thị có hướng bằng cách tính toán tuần tự một chuỗi các đồ thị có hướng G0, G1,..., Gn [14.4, tr. 643]. Ban đầu, đặt G0 bằng đồ thị ban đầu G với các đỉnh được đánh số thứ tự tùy ý từ v1 đến vn [14.4, tr. 643]. Trong mỗi vòng lặp k (từ 1 đến n), thuật toán xây dựng đồ thị Gk từ Gk−1 bằng cách thêm cạnh có hướng (vi, vj) nếu Gk−1 đã có sẵn cả hai cạnh (vi, vk) và (vk, vj) [14.4, tr. 643]. Khi kết thúc n vòng lặp, đồ thị thu được Gn chính là bao đóng bắc cầu G* của G [14.4, tr. 643].",
+      "citations": [
+        {
+          "section": "14.4",
+          "page": 643,
+          "role": "MAIN",
+          "label": "[14.4, tr. 643]"
+        }
+      ]
+    },
+    {
+      "id": "QA-42",
+      "status": 200,
+      "seconds": 4.5,
+      "answer": "Sắp xếp topo (topological ordering) chỉ áp dụng được cho đồ thị có hướng không có chu trình (directed acyclic graph hoặc DAG) [14.5.1, tr. 647], [14.5, tr. 647].",
+      "citations": [
+        {
+          "section": "14.5",
+          "page": 647,
+          "role": "MAIN",
+          "label": "[14.5, tr. 647]"
+        },
+        {
+          "section": "14.5.1",
+          "page": 647,
+          "role": "MAIN",
+          "label": "[14.5.1, tr. 647]"
+        }
+      ]
+    },
+    {
+      "id": "QA-43",
+      "status": 200,
+      "seconds": 11.2,
+      "answer": "Thuật toán so khớp chuỗi brute-force hoạt động dựa trên phương pháp tìm kiếm vét cạn (exhaustive search), bao gồm hai vòng lặp lồng nhau [13.2.1, tr. 577]. Vòng lặp ngoài duyệt qua tất cả các vị trí bắt đầu có thể của chuỗi pattern trong text, còn vòng lặp trong duyệt qua từng ký tự của pattern để so sánh với ký tự tương ứng trong text [13.2.1, tr. 577]. Trong trường hợp xấu nhất, thời gian chạy của phương pháp brute-force là O(nm) với n là độ dài của text và m là độ dài của pattern [13.2.1, tr. 577].",
+      "citations": [
+        {
+          "section": "13.2.1",
+          "page": 577,
+          "role": "MAIN",
+          "label": "[13.2.1, tr. 577]"
+        }
+      ]
+    },
+    {
+      "id": "QA-44",
+      "status": 200,
+      "seconds": 14.6,
+      "answer": "Chào bạn, thuật toán Boyer-Moore cải thiện thời gian chạy của thuật toán brute-force ( vét cạn) bằng cách sử dụng hai heuristic chính tiết kiệm thời gian, bao gồm: Looking-Glass Heuristic (heuristic kính hiển vi/soi ngược) - khi kiểm tra một vị trí có thể có của pattern so với text, các phép so sánh được thực hiện từ phải sang trái [13.2.2, tr. 578]. Character-Jump Heuristic (heuristic nhảy ký tự) - trong quá trình kiểm tra, nếu có sự không khớp giữa ký tự text[i]=c với ký tự tương ứng pattern[k], thì dựa vào việc c có xuất hiện trong pattern hay không để dịch chuyển pattern cho phù hợp [13.2.2, tr. 578].",
+      "citations": [
+        {
+          "section": "13.2.2",
+          "page": 578,
+          "role": "MAIN",
+          "label": "[13.2.2, tr. 578]"
+        }
+      ]
+    },
+    {
+      "id": "QA-45",
+      "status": 200,
+      "seconds": 2.8,
+      "answer": "Để giải bài toán chuỗi con chung dài nhất (longest common subsequence - LCS) bằng dynamic programming (quy hoạch động), bạn sử dụng kỹ thuật tối ưu hóa bài toán con và chồng chéo bài toán con để tránh cách tiếp cận vét cạn (brute-force) tốn thời gian mũ O(2^nm) [13.5.2, tr. 601] [13.1, tr. 574]. Cụ thể, thuật toán tạo một mảng hai chiều L kích thước (n+1) × (m+1) với các giá trị khởi tạo bằng 0, trong đó L[j][k] lưu độ dài chuỗi con chung dài nhất của các tiền tố X[0..j-1] và Y[0..k-1] [13.5.2, tr. 603] [13.5.2, tr. 602]. Bạn có thể tính toán các giá trị này thông qua hai vòng lặp lồng nhau: nếu ký tự tương ứng khớp nhau (x_{j-1} = y_{k-1}), bạn đặt L[j][k] = 1 + L[j-1][k-1]; ngược lại nếu không khớp, bạn đặt L[j][k] = max(L[j-1][k], L[j][k-1]) [13.5.2, tr. 603] [13.5.2, tr. 602]. Thuật toán này chạy trong thời gian O(nm) nhờ hai vòng lặp lồng nhau duyệt qua độ dài của hai chuỗi [13.5.2, tr. 603].",
+      "citations": [
+        {
+          "section": "13.1",
+          "page": 574,
+          "role": "MAIN",
+          "label": "[13.1, tr. 574]"
+        },
+        {
+          "section": "13.5.2",
+          "page": 603,
+          "role": "MAIN",
+          "label": "[13.5.2, tr. 603]"
+        },
+        {
+          "section": "13.5.2",
+          "page": 601,
+          "role": "MAIN",
+          "label": "[13.5.2, tr. 601]"
+        },
+        {
+          "section": "13.5.2",
+          "page": 602,
+          "role": "MAIN",
+          "label": "[13.5.2, tr. 602]"
+        }
+      ]
+    },
+    {
+      "id": "QA-46",
+      "status": 200,
+      "seconds": 5.2,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-47",
+      "status": 200,
+      "seconds": 5.9,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-48",
+      "status": 200,
+      "seconds": 2.0,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-49",
+      "status": 200,
+      "seconds": 9.7,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    },
+    {
+      "id": "QA-50",
+      "status": 200,
+      "seconds": 1.6,
+      "answer": "Mình không thấy nội dung này trong tài liệu của môn. Bạn thử hỏi cách khác hoặc kiểm tra lại giáo trình.",
+      "citations": []
+    }
+  ],
+  "compare": {
+    "citation_precision": {
+      "value": 0.8260869565217391,
+      "min": 0.7,
+      "verdict": "PASS"
+    },
+    "false_refusal": {
+      "value": "5/40",
+      "max": "10/40",
+      "verdict": "PASS"
+    },
+    "abstain": {
+      "value": "10/10",
+      "min": "6/10",
+      "verdict": "PASS",
+      "indicator": true
+    },
+    "correct": {
+      "value": null,
+      "min": "24/40",
+      "verdict": "PENDING"
+    }
+  }
+}

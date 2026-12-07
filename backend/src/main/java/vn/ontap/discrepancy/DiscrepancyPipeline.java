@@ -2,7 +2,6 @@ package vn.ontap.discrepancy;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.langchain4j.model.embedding.EmbeddingModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -41,12 +40,14 @@ public class DiscrepancyPipeline {
     private final ChunkRepository chunks;
     private final DiscrepancyRepository claims;
     private final CachedChat chat;
-    private final EmbeddingModel embeddingModel;
+    private final vn.ontap.qa.QueryEmbedder queryEmbedder;
+    private final vn.ontap.document.CoverageService coverage;
     private final ObjectMapper json;
     private final int minContentWords;
 
     public DiscrepancyPipeline(JobRepository jobs, DocumentRepository documents, SlideRepository slides, SearchRepository search,
-                               ChunkRepository chunks, DiscrepancyRepository claims, CachedChat chat, EmbeddingModel embeddingModel,
+                               ChunkRepository chunks, DiscrepancyRepository claims, CachedChat chat,
+                               vn.ontap.qa.QueryEmbedder queryEmbedder, vn.ontap.document.CoverageService coverage,
                                ObjectMapper json, @Value("${app.align.min-content-words:4}") int minContentWords) {
         this.jobs = jobs;
         this.documents = documents;
@@ -55,7 +56,8 @@ public class DiscrepancyPipeline {
         this.chunks = chunks;
         this.claims = claims;
         this.chat = chat;
-        this.embeddingModel = embeddingModel;
+        this.queryEmbedder = queryEmbedder;
+        this.coverage = coverage;
         this.json = json;
         this.minContentWords = minContentWords;
     }
@@ -83,15 +85,16 @@ public class DiscrepancyPipeline {
         long started = System.currentTimeMillis();
         try {
             var deck = documents.findById(job.documentId()).orElseThrow();
-            var main = documents.findMain(deck.courseId()).filter(d -> "READY".equals(d.status()))
-                    .orElseThrow(() -> new IllegalStateException("giáo trình CHÍNH chưa READY"));
+            var main = documents.findMain(deck.courseId()).filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status()))
+                    .orElseThrow(() -> new IllegalStateException("giáo trình CHÍNH chưa dùng được"));
+            var cov = coverage.indexState(main.id());
             var extract = extractPrompt();
             var judge = judgePrompt();
             Map<String, String[]> decisions = claims.decisions(deck.id());
             claims.clear(deck.id());
             List<SlideRow> rows = contentSlides(deck.id());
             for (int i = 0; i < rows.size(); i++) {
-                reviewSlide(main.id(), rows.get(i), extract, judge, decisions);
+                reviewSlide(main.id(), rows.get(i), extract, judge, decisions, cov);
                 jobs.progress(jobId, 100 * (i + 1) / rows.size(), "Rà soát");
             }
             jobs.done(jobId);
@@ -103,7 +106,7 @@ public class DiscrepancyPipeline {
     }
 
     private void reviewSlide(long mainId, SlideRow slide, CachedChat.Prompt extract, CachedChat.Prompt judge,
-                             Map<String, String[]> decisions) {
+                             Map<String, String[]> decisions, vn.ontap.document.CoverageService.IndexState cov) {
         List<Claim> found = parseClaims(chat.call(extract, extractInput(slide)), slide);
         if (found.isEmpty()) return;
 
@@ -111,9 +114,13 @@ public class DiscrepancyPipeline {
         List<Map<Long, String>> sent = new ArrayList<>();
         for (int k = 0; k < found.size(); k++) {
             Claim c = found.get(k);
-            float[] q = embeddingModel.embed(c.textEn()).content().vector();
-            List<Long> ids = Rrf.fuse(List.of(search.vectorTopK(List.of(mainId), q, 20).stream().map(SearchRepository.ChunkSim::chunkId).toList(),
-                    search.keywordTopK(List.of(mainId), c.textEn(), 20)), 60, CHUNKS_PER_CLAIM);
+            // US-25 R-25-3: cùng quy tắc với hỏi đáp — chưa đủ chỉ mục thì cổng đóng/lỗi → chỉ từ khóa
+            // R-25-9: mỗi model 1 nhánh vector, chỉ so với đoạn cùng model
+            List<List<Long>> lists = new ArrayList<>();
+            queryEmbedder.embed(c.textEn(), cov.partial(), List.of(mainId)).forEach((model, q) -> lists.add(
+                    search.vectorTopK(List.of(mainId), model, q, 20).stream().map(SearchRepository.ChunkSim::chunkId).toList()));
+            lists.add(search.keywordTopK(List.of(mainId), c.textEn(), 20));
+            List<Long> ids = Rrf.fuse(lists, 60, CHUNKS_PER_CLAIM);
             Map<Long, String> map = new LinkedHashMap<>();
             user.append("Khẳng định ").append(k + 1).append(": ").append(c.textEn()).append('\n');
             user.append("Trên slide: ").append(c.slideQuote() != null ? c.slideQuote() : c.textVi()).append('\n');
@@ -132,7 +139,9 @@ public class DiscrepancyPipeline {
             QuoteCheck.Verdict raw = verdicts.getOrDefault(k + 1, new QuoteCheck.Verdict("NOT_FOUND", null, null, null));
             QuoteCheck.Verdict v = QuoteCheck.apply(raw, sent.get(k));
             String[] d = decisions.get(slide.id() + "\n" + c.textEn());
-            claims.insert(slide.id(), k + 1, c, v, judge.version(), d == null ? "PENDING" : d[0], d == null ? null : d[1]);
+            boolean indexPartial = cov.partial() && "NOT_FOUND".equals(v.label());
+            claims.insert(slide.id(), k + 1, c, v, judge.version(), d == null ? "PENDING" : d[0], d == null ? null : d[1],
+                    indexPartial, cov.percent());
         }
     }
 

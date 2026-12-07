@@ -47,6 +47,8 @@ public class Embedder {
     private final QuotaGate gate;
     private final EmbeddingRateLimiter limiter;
     private final BackoffPolicy backoff;
+    /** Khóa cổng hạn mức ngày (US-25: theo model); null = model chính. */
+    private final String gateKey;
 
     @Autowired
     public Embedder(EmbeddingModel model, EmbeddingProperties props, AppClock clock, QuotaGate gate) {
@@ -54,6 +56,12 @@ public class Embedder {
     }
 
     public Embedder(EmbeddingModel model, EmbeddingProperties props, AppClock clock, QuotaGate gate, Random random) {
+        this(model, props, clock, gate, random, null);
+    }
+
+    public Embedder(EmbeddingModel model, EmbeddingProperties props, AppClock clock, QuotaGate gate, Random random,
+                    String gateKey) {
+        this.gateKey = gateKey;
         this.model = model;
         this.props = props;
         this.clock = clock;
@@ -74,7 +82,7 @@ public class Embedder {
         int consecutive429 = 0;
         Instant overloadedSince = null;
         while (true) {
-            Instant blocked = gate.blockedUntil(clock.now()).orElse(null);
+            Instant blocked = gate.blockedUntil(gateKey, clock.now()).orElse(null);
             if (blocked != null) throw new EmbeddingPausedException(WaitReason.DAILY_QUOTA, blocked);
             limiter.acquire(tokens, segments.size());
             listener.apiCall();
@@ -121,8 +129,8 @@ public class Embedder {
     private EmbeddingPausedException pauseDaily(Instant now, Long retryDelayMs) {
         Instant base = retryDelayMs != null ? now.plusMillis(retryDelayMs) : QuotaReset.nextReset(now, props.resetZone());
         Instant resumeAt = base.plusMillis(props.resumeMarginMs());
-        gate.close(resumeAt);
-        log.warn("hết hạn mức ngày embedding Gemini → tạm dừng tới {}", resumeAt);
+        gate.close(gateKey, resumeAt);
+        log.warn("hết hạn mức ngày embedding Gemini (model {}) → tạm dừng tới {}", gateKey == null ? "chính" : gateKey, resumeAt);
         return new EmbeddingPausedException(WaitReason.DAILY_QUOTA, resumeAt);
     }
 

@@ -200,6 +200,77 @@ public final class FixturePdfFactory {
         }
     }
 
+    /** Mục lá của {@link #frontBackBook}: tiêu đề in trên trang, tiêu đề outline. Thứ tự = thứ tự trang (1 trang/mục). */
+    public static final List<String> FRONT_BACK_LEAVES = List.of(
+            "Preface", "Contents", "1.1 Arrays", "1.2 Lists", "2.1 Stacks", "2.2 Deques", "3.1 Queues", "3.2 Exercises",
+            "Appendix A Java Review", "Bibliography", "Index");
+
+    /**
+     * US-25: sách có outline 2 cấp gồm phần đầu/cuối — Preface, Contents, Chapter 1 Basics (1.1, 1.2), Chapter 2 Stacks
+     * (2.1, 2.2), Chapter 3 Queues (3.1, 3.2 Exercises), Appendix A Java Review, Bibliography, Index. Mỗi mục lá 1 trang
+     * (tiêu đề + 40 từ có {@code tag}) → đúng 1 đoạn; tiêu đề chương không in nên chương không có đoạn riêng.
+     */
+    public static byte[] frontBackBook(String tag) {
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            List<PDPage> pages = new ArrayList<>();
+            for (int i = 0; i < FRONT_BACK_LEAVES.size(); i++) {
+                String title = FRONT_BACK_LEAVES.get(i);
+                PDPage page = new PDPage();
+                doc.addPage(page);
+                pages.add(page);
+                String text = title + " " + tag + " " + tag + "s" + i + " " + body(tag + title, 38).get(0);
+                write(doc, page, wrap(List.of(title, text.substring(title.length() + 1))), Integer.toString(i + 1));
+            }
+            PDDocumentOutline outline = new PDDocumentOutline();
+            doc.getDocumentCatalog().setDocumentOutline(outline);
+            java.util.function.BiFunction<String, Integer, PDOutlineItem> item = (title, page) -> {
+                PDOutlineItem it = new PDOutlineItem();
+                it.setTitle(title);
+                it.setDestination(pages.get(page));
+                return it;
+            };
+            outline.addLast(item.apply("Preface", 0));
+            outline.addLast(item.apply("Contents", 1));
+            String[] chapters = {"Chapter 1 Basics", "Chapter 2 Stacks", "Chapter 3 Queues"};
+            for (int c = 0; c < 3; c++) {
+                PDOutlineItem ch = item.apply(chapters[c], 2 + 2 * c);
+                ch.addLast(item.apply(FRONT_BACK_LEAVES.get(2 + 2 * c), 2 + 2 * c));
+                ch.addLast(item.apply(FRONT_BACK_LEAVES.get(3 + 2 * c), 3 + 2 * c));
+                outline.addLast(ch);
+            }
+            outline.addLast(item.apply("Appendix A Java Review", 8));
+            outline.addLast(item.apply("Bibliography", 9));
+            outline.addLast(item.apply("Index", 10));
+            doc.save(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** US-25 (S-25-B): outline 1 cấp, mỗi tiêu đề 1 trang chữ có {@code tag} → đúng 1 đoạn/mục. */
+    public static byte[] flatOutlineBook(String tag, List<String> titles) {
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            PDDocumentOutline outline = new PDDocumentOutline();
+            doc.getDocumentCatalog().setDocumentOutline(outline);
+            for (int i = 0; i < titles.size(); i++) {
+                String title = titles.get(i);
+                PDPage page = new PDPage();
+                doc.addPage(page);
+                String text = tag + " " + tag + "f" + i + " " + body(tag + title, 38).get(0);
+                write(doc, page, wrap(List.of(title, text)), Integer.toString(i + 1));
+                PDOutlineItem it = new PDOutlineItem();
+                it.setTitle(title);
+                it.setDestination(page);
+                outline.addLast(it);
+            }
+            doc.save(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** PDF không bookmark, không chữ (xử lý xong nhưng 0 đoạn). */
     public static byte[] blankPages(int n) {
         try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {

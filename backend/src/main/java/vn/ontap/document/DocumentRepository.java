@@ -13,13 +13,40 @@ public class DocumentRepository {
                               String status, Integer pageCount, String warning, String contentSha256,
                               String indexSignature) {}
 
-    /** Dạng trả về trong {@code Course.mainDocument} (plan US-01). */
+    /**
+     * Dạng trả về trong {@code Course.mainDocument} (plan US-01). US-25: {@code indexPercent} = độ phủ vector khi tài liệu
+     * dùng được (PARTIAL/READY), null khi chưa; {@code fallbackChunks} = số đoạn đang dùng model dự phòng.
+     */
     public record DocumentSummary(long id, String filename, String role, String status, Integer pageCount,
-                                  String warning, Long jobId) {}
+                                  String warning, Long jobId, Integer indexPercent, int fallbackChunks) {}
+
+    private static final String SUMMARY = """
+            select d.id, d.filename, d.role, d.status, d.page_count, d.warning,
+                   (select j.id from job j where j.document_id = d.id order by j.id desc limit 1) as job_id,
+                   c.eligible, c.done, c.fallback
+            from document d
+            cross join lateral (select count(*) filter (where embed_status <> 'SKIPPED') eligible,
+                                       count(*) filter (where embed_status = 'DONE') done,
+                                       count(*) filter (where embed_status = 'DONE' and embed_model <> ?) fallback
+                                from chunk where document_id = d.id) c
+            """;
+
+    private static final org.springframework.jdbc.core.RowMapper<DocumentSummary> SUMMARY_MAPPER = (rs, i) -> {
+        String status = rs.getString("status");
+        Integer percent = vn.ontap.document.FeatureRules.isUsable(status)
+                ? FeatureRules.indexPercent(rs.getInt("done"), rs.getInt("eligible")) : null;
+        return new DocumentSummary(rs.getLong("id"), rs.getString("filename"), rs.getString("role"), status,
+                (Integer) rs.getObject("page_count"), rs.getString("warning"), (Long) rs.getObject("job_id"), percent,
+                rs.getInt("fallback"));
+    };
 
     private final JdbcTemplate jdbc;
+    private final vn.ontap.ai.AiProperties ai;
 
-    public DocumentRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public DocumentRepository(JdbcTemplate jdbc, vn.ontap.ai.AiProperties ai) {
+        this.jdbc = jdbc;
+        this.ai = ai;
+    }
 
     public long insert(long courseId, String role, String filename, long sizeBytes) {
         return jdbc.queryForObject("""
@@ -57,25 +84,14 @@ public class DocumentRepository {
     }
 
     public Optional<DocumentSummary> findMainSummary(long courseId) {
-        return jdbc.query("""
-                select d.id, d.filename, d.role, d.status, d.page_count, d.warning,
-                       (select j.id from job j where j.document_id = d.id order by j.id desc limit 1) as job_id
-                from document d where d.course_id = ? and d.role = 'MAIN'""", (rs, i) -> new DocumentSummary(
-                rs.getLong("id"), rs.getString("filename"), rs.getString("role"), rs.getString("status"),
-                (Integer) rs.getObject("page_count"), rs.getString("warning"), (Long) rs.getObject("job_id")),
+        return jdbc.query(SUMMARY + " where d.course_id = ? and d.role = 'MAIN'", SUMMARY_MAPPER, ai.embeddingModel(),
                 courseId).stream().findFirst();
     }
 
     /** Tài liệu PHỤ của môn theo thứ tự tải (US-02). */
     public List<DocumentSummary> findSecondarySummaries(long courseId) {
-        return jdbc.query("""
-                select d.id, d.filename, d.role, d.status, d.page_count, d.warning,
-                       (select j.id from job j where j.document_id = d.id order by j.id desc limit 1) as job_id
-                from document d where d.course_id = ? and d.role = 'SECONDARY'
-                order by d.created_at, d.id""", (rs, i) -> new DocumentSummary(
-                rs.getLong("id"), rs.getString("filename"), rs.getString("role"), rs.getString("status"),
-                (Integer) rs.getObject("page_count"), rs.getString("warning"), (Long) rs.getObject("job_id")),
-                courseId);
+        return jdbc.query(SUMMARY + " where d.course_id = ? and d.role = 'SECONDARY' order by d.created_at, d.id",
+                SUMMARY_MAPPER, ai.embeddingModel(), courseId);
     }
 
     public void delete(long id) {

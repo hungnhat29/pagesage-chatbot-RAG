@@ -31,17 +31,18 @@ public class SlideIngestPipeline {
     private final JobRepository jobs;
     private final DocumentRepository documents;
     private final SlideRepository slides;
-    private final Embedder embedder;
+    private final vn.ontap.ingest.EmbeddingModels models;
     private final EmbeddingCache cache;
     private final IngestTexts texts;
     private final SlideExtractor extractor = new SlideExtractor();
 
-    public SlideIngestPipeline(JobRepository jobs, DocumentRepository documents, SlideRepository slides, Embedder embedder,
+    public SlideIngestPipeline(JobRepository jobs, DocumentRepository documents, SlideRepository slides,
+                               vn.ontap.ingest.EmbeddingModels models,
                                EmbeddingCache cache, IngestTexts texts) {
         this.jobs = jobs;
         this.documents = documents;
         this.slides = slides;
-        this.embedder = embedder;
+        this.models = models;
         this.cache = cache;
         this.texts = texts;
     }
@@ -70,10 +71,10 @@ public class SlideIngestPipeline {
                 List<Integer> batch = withText.subList(from, Math.min(withText.size(), from + BATCH));
                 List<String> batchTexts = batch.stream().map(i -> parsed.get(i).fullText()).toList();
                 List<Integer> words = batchTexts.stream().map(SlideIngestPipeline::words).toList();
-                List<float[]> vectors = embed(jobId, batchTexts, words);
+                Embedded e = embedWithFallback(jobId, batchTexts, words);
                 for (int k = 0; k < batch.size(); k++) {
                     int i = batch.get(k);
-                    slides.insertChunk(doc.id(), ids.get(i), parsed.get(i), words.get(k), vectors.get(k));
+                    slides.insertChunk(doc.id(), ids.get(i), parsed.get(i), words.get(k), e.vectors().get(k), e.model());
                 }
                 jobs.progress(jobId, 40 + 60 * (from + batch.size()) / withText.size(), "Tạo chỉ mục");
             }
@@ -96,9 +97,31 @@ public class SlideIngestPipeline {
         }
     }
 
+    private record Embedded(List<float[]> vectors, String model) {}
+
+    /**
+     * US-25 R-25-9: model chính hết hạn mức ngày → cả lô dùng model dự phòng (nếu có và cổng của nó mở); slide được
+     * làm lại bằng model chính qua job REEMBED (S-25-22). Không có dự phòng → ném lại như US-24.
+     */
+    private Embedded embedWithFallback(long jobId, List<String> batchTexts, List<Integer> words) throws InterruptedException {
+        var primary = models.primary();
+        try {
+            return new Embedded(embed(jobId, batchTexts, words, primary), primary.name());
+        } catch (EmbeddingPausedException p) {
+            var fb = models.fallback().orElse(null);
+            if (p.reason() != WaitReason.DAILY_QUOTA || fb == null) throw p;
+            try {
+                return new Embedded(embed(jobId, batchTexts, words, fb), fb.name());
+            } catch (EmbeddingPausedException p2) {
+                throw p;
+            }
+        }
+    }
+
     /** Lấy từ cache trước; chỉ gửi Gemini phần trượt, rồi lưu lại vào cache. */
-    private List<float[]> embed(long jobId, List<String> batchTexts, List<Integer> words) throws InterruptedException {
-        Map<String, float[]> hits = cache.lookup(batchTexts);
+    private List<float[]> embed(long jobId, List<String> batchTexts, List<Integer> words,
+                                vn.ontap.ingest.EmbeddingModels.Model model) throws InterruptedException {
+        Map<String, float[]> hits = cache.lookup(batchTexts, model.name());
         List<String> missTexts = new ArrayList<>();
         List<Integer> missWords = new ArrayList<>();
         for (int k = 0; k < batchTexts.size(); k++) {
@@ -107,14 +130,14 @@ public class SlideIngestPipeline {
                 missWords.add(words.get(k));
             }
         }
-        List<float[]> fresh = missTexts.isEmpty() ? List.of() : embedder.embedAll(missTexts, missWords, new Embedder.Listener() {
+        List<float[]> fresh = missTexts.isEmpty() ? List.of() : model.embedder().embedAll(missTexts, missWords, new Embedder.Listener() {
             @Override public void apiCall() { jobs.countApiCall(jobId); }
 
             @Override public void waiting(WaitReason reason, long seconds) {
                 jobs.waiting(jobId, reason.name(), texts.waiting(reason, seconds));
             }
         });
-        cache.store(missTexts, fresh);
+        cache.store(missTexts, fresh, model.name());
         List<float[]> out = new ArrayList<>(batchTexts.size());
         int m = 0;
         for (String t : batchTexts) out.add(hits.containsKey(t) ? hits.get(t) : fresh.get(m++));

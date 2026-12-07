@@ -26,7 +26,7 @@ public class DiscrepancyController {
 
     public record Estimate(int contentSlides, int calls, int cachedCalls, int callsNeeded) {}
     public record View(long documentId, String filename, String status, Long jobId, int progress, String error,
-                       Map<String, Integer> counts, List<DiscrepancyRepository.Item> items) {}
+                       Map<String, Integer> counts, List<DiscrepancyRepository.Item> items, Integer indexCoverage) {}
     public record Decision(String status, String follow) {}
 
     private static final Set<String> LABELS = Set.of("CONFLICT", "NOT_FOUND", "CONSISTENT");
@@ -72,7 +72,8 @@ public class DiscrepancyController {
     public Map<String, Long> start(@PathVariable long id) {
         var doc = secondary(id);
         if (!"READY".equals(doc.status())) throw ApiException.conflict("SLIDES_NOT_READY", Messages.SLIDES_NOT_READY);
-        boolean mainReady = documents.findMain(doc.courseId()).map(d -> "READY".equals(d.status())).orElse(false);
+        boolean mainReady = documents.findMain(doc.courseId())
+                .map(d -> vn.ontap.document.FeatureRules.isUsable(d.status())).orElse(false);
         if (!mainReady) throw ApiException.conflict("NO_DOCUMENT", Messages.DISCREPANCY_NO_DOCUMENT);
         jobs.latest(id, JobRepository.DISCREPANCY).filter(j -> "PENDING".equals(j.status()) || "RUNNING".equals(j.status()))
                 .ifPresent(j -> { throw ApiException.conflict("DISCREPANCY_RUNNING", Messages.DISCREPANCY_RUNNING); });
@@ -105,7 +106,8 @@ public class DiscrepancyController {
         List<DiscrepancyRepository.Item> items = label == null || label.isBlank() ? all
                 : all.stream().filter(i -> i.label().equals(label)).toList();
         return new View(doc.id(), doc.filename(), status, job == null ? null : job.id(), job == null ? 0 : job.progress(),
-                job == null ? null : job.error(), counts, items);
+                job == null ? null : job.error(), counts, items,
+                "RUNNING".equals(status) ? null : claims.indexCoverage(id));
     }
 
     @PatchMapping("/api/discrepancies/{id}")

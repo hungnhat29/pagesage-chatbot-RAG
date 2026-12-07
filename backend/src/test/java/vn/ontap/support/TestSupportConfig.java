@@ -32,7 +32,15 @@ public class TestSupportConfig {
     FakeChatModel fakeRewriteChatModel() { return new FakeChatModel(); }
 
     @Bean
+    @org.springframework.context.annotation.Primary
     FakeEmbeddingModel fakeEmbeddingModel() { return new FakeEmbeddingModel(768); }
+
+    /**
+     * US-25 R-25-9: model embedding dự phòng giả (vector khác model chính). Chỉ được dùng khi
+     * {@code app.ai.embedding-fallback-model} khác rỗng — test US-25 bật bằng {@code @TestPropertySource}.
+     */
+    @Bean("fallbackEmbeddingModel")
+    FakeEmbeddingModel fakeFallbackEmbeddingModel() { return new FakeEmbeddingModel(768, "fallback:"); }
 
     /** US-24: đồng hồ giả — chờ backoff/hạn mức không tốn thời gian thật. */
     @Bean

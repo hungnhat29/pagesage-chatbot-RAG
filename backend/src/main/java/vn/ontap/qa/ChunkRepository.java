@@ -58,6 +58,36 @@ public class ChunkRepository {
         this.tx = tx;
     }
 
+    /** Mục của tài liệu {@code documentId} (US-25 R-25-11): nhãn "6.1 Stacks" và trang in. */
+    public record SectionInfo(long id, String label, int printedPage) {}
+
+    public Optional<SectionInfo> section(long documentId, long sectionId) {
+        return jdbc.query("select id, number, title, printed_page from section where id = ? and document_id = ?", (rs, i) -> {
+            String number = rs.getString("number");
+            String title = rs.getString("title");
+            String label = number == null || title.startsWith(number) ? title : number + " " + title;
+            return new SectionInfo(rs.getLong("id"), label, rs.getInt("printed_page"));
+        }, sectionId, documentId).stream().findFirst();
+    }
+
+    /** Id của mục và mọi mục con. */
+    public List<Long> subtree(long sectionId) {
+        return jdbc.queryForList("""
+                with recursive t(id) as (select ?::bigint union all select s.id from section s join t on s.parent_id = t.id)
+                select id from t""", Long.class, sectionId);
+    }
+
+    /** {@code limit} đoạn đầu (theo {@code ord}) của các mục — để bù ngữ cảnh khi hỏi theo mục. */
+    public List<Long> firstInSections(List<Long> sectionIds, int limit) {
+        if (sectionIds.isEmpty()) return List.of();
+        return jdbc.query(con -> {
+            var ps = con.prepareStatement("select id from chunk where section_id = any(?) order by ord limit ?");
+            ps.setArray(1, con.createArrayOf("bigint", sectionIds.toArray(Long[]::new)));
+            ps.setInt(2, limit);
+            return ps;
+        }, (rs, i) -> rs.getLong(1));
+    }
+
     public Optional<ChunkMeta> findById(long id) {
         return jdbc.query(SELECT + " where c.id = ?", MAPPER, id).stream().findFirst();
     }
@@ -74,7 +104,8 @@ public class ChunkRepository {
     }
 
     public int countByDocument(long documentId) {
-        Integer n = jdbc.queryForObject("select count(*) from chunk where document_id = ? and embedding is not null",
+        // US-25: đoạn chưa có vector vẫn tìm được theo từ khóa
+        Integer n = jdbc.queryForObject("select count(*) from chunk where document_id = ?",
                 Integer.class, documentId);
         return n == null ? 0 : n;
     }

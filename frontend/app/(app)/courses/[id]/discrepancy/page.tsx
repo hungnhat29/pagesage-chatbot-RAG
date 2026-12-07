@@ -203,6 +203,11 @@ export default function DiscrepancyPage() {
 
           {view && (view.status === "DONE" || view.status === "FAILED") && items.length > 0 && (
             <>
+              {view.indexCoverage != null && view.indexCoverage < 100 && (
+                <p data-testid="index-partial-banner" className="notice-info t-body-sm">
+                  Kết quả này chạy khi chỉ mục mới {view.indexCoverage}%. Bấm Rà soát lại khi giáo trình Sẵn sàng để có kết quả đầy đủ.
+                </p>
+              )}
               {view.counts.CONFLICT === 0 && (
                 <p data-testid="discrepancy-none" className="notice-info t-body-sm">Chưa thấy chỗ nào slide khác sách trong bộ này.</p>
               )}
@@ -248,7 +253,9 @@ function ClaimCard({ item, courseId, onDecide }: {
           )}
           <h3 className="t-h3 text-xl">{title}</h3>
         </div>
-        <span data-testid="label-tag" className={`pill-tag ${LABEL_CLASS[item.label]}`}>{LABEL_TEXT[item.label]}</span>
+        <span data-testid="label-tag" className={`pill-tag ${LABEL_CLASS[item.label]}`}>
+          {item.indexPartial && item.label === "NOT_FOUND" ? "Chưa thấy — chờ chỉ mục" : LABEL_TEXT[item.label]}
+        </span>
       </header>
 
       <div className="grid grid-cols-1 gap-md md:grid-cols-2">

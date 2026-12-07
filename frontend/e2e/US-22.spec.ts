@@ -119,7 +119,8 @@ for (const width of [375, 768, 1440]) {
     // 8. Hỏi câu 2: Kubernetes → từ chối
     await page.getByLabel("Câu hỏi của bạn").fill("Kubernetes là gì và dùng để làm gì?");
     await page.getByRole("button", { name: "Hỏi" }).click();
-    await expect(page.getByTestId("qa-answer")).toContainText("Mình không thấy nội dung này trong tài liệu của môn.");
+    // US-25 v4: câu hỏi thứ hai là lượt 2 của cuộc trò chuyện → kiểm câu trả lời của lượt mới nhất
+    await expect(page.getByTestId("qa-answer").last()).toContainText("Mình không thấy nội dung này trong tài liệu của môn.");
     await step(8, "hoi-dap-tu-choi");
     // 9. Kết quả benchmark
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Kết quả benchmark" }).click();
@@ -170,7 +171,7 @@ test.describe("US-22 @live @demo — kịch bản demo trên môn dựng sẵn",
     await live("hoi-dap-pop");
     await page.getByLabel("Câu hỏi của bạn").fill("Kubernetes là gì và dùng để làm gì?");
     await page.getByRole("button", { name: "Hỏi" }).click();
-    await expect(page.getByTestId("qa-answer")).toContainText("Mình không thấy nội dung này trong tài liệu của môn.", { timeout: 30_000 });
+    await expect(page.getByTestId("qa-answer").last()).toContainText("Mình không thấy nội dung này trong tài liệu của môn.", { timeout: 30_000 });
     await live("hoi-dap-tu-choi");
 
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Kết quả benchmark" }).click();

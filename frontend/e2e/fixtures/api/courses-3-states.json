@@ -1,0 +1,8 @@
+[
+  { "id": 1, "name": "Môn đang đọc", "createdAt": "2026-12-08T08:30:00Z",
+    "mainDocument": { "id": 11, "filename": "a.pdf", "role": "MAIN", "status": "PROCESSING", "pageCount": null, "warning": null, "jobId": 7, "indexPercent": null, "fallbackChunks": 0 } },
+  { "id": 2, "name": "Môn dùng được", "createdAt": "2026-12-08T08:31:00Z",
+    "mainDocument": { "id": 12, "filename": "b.pdf", "role": "MAIN", "status": "PARTIAL", "pageCount": 738, "warning": null, "jobId": 8, "indexPercent": 37, "fallbackChunks": 0 } },
+  { "id": 3, "name": "Môn sẵn sàng", "createdAt": "2026-12-08T08:32:00Z",
+    "mainDocument": { "id": 13, "filename": "c.pdf", "role": "MAIN", "status": "READY", "pageCount": 738, "warning": null, "jobId": 9, "indexPercent": 100, "fallbackChunks": 0 } }
+]

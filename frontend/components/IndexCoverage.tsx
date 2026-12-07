@@ -20,7 +20,9 @@ export function IndexCoverage({ coverage }: { coverage: Coverage }) {
             <span className="font-semibold">Dùng được ngay:</span>
             <ul className="flex flex-col gap-0.5 pl-md">
               {ready.map((f) => (
-                <li key={f.key} data-testid="coverage-feature" data-key={f.key} data-available="true">{f.label}</li>
+                <li key={f.key} data-testid="coverage-feature" data-key={f.key} data-available="true">
+                  {f.label}{f.note ? ` — ${f.note}` : ""}
+                </li>
               ))}
             </ul>
           </>

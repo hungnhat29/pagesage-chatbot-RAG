@@ -34,11 +34,20 @@ public class IngestPipeline {
     private final EmbeddingWorker worker;
     private final IngestTexts texts;
     private final TransactionTemplate tx;
+    private final EmbeddingPriority priority;
+    private final EmbeddingModels models;
+    private final QuotaGate gate;
+    private final vn.ontap.common.AppClock clock;
     private final PdfOutlineParser parser = new PdfOutlineParser();
     private final Chunker chunker = new Chunker();
 
     public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index, IndexReuse reuse,
-                          EmbeddingQueue queue, EmbeddingWorker worker, IngestTexts texts, TransactionTemplate tx) {
+                          EmbeddingQueue queue, EmbeddingWorker worker, IngestTexts texts, TransactionTemplate tx,
+                          EmbeddingPriority priority, EmbeddingModels models, QuotaGate gate,
+                          vn.ontap.common.AppClock clock) {
+        this.models = models;
+        this.gate = gate;
+        this.clock = clock;
         this.jobs = jobs;
         this.documents = documents;
         this.index = index;
@@ -47,6 +56,7 @@ public class IngestPipeline {
         this.worker = worker;
         this.texts = texts;
         this.tx = tx;
+        this.priority = priority;
     }
 
     public void run(long jobId) { run(jobId, false); }
@@ -67,6 +77,7 @@ public class IngestPipeline {
                 if (!reused) parseAndStore(jobId, doc);
             }
             if (includeFailed) queue.requeueFailed(doc.id());
+            markUsable(doc.id());
             EmbeddingWorker.Outcome outcome = worker.drain(jobId, doc.id());
             finish(jobId, doc.id(), outcome, reused);
             log.info("ingest document={} resuming={} reused={} outcome={} ms={}", doc.id(), resuming, reused, outcome,
@@ -89,17 +100,26 @@ public class IngestPipeline {
         tx.executeWithoutResult(status -> {
             index.clear(doc.id());
             List<Long> sectionIds = index.insertSections(doc.id(), parsed.sections());
-            index.insertChunks(doc.id(), sectionIds, chunks);
+            index.insertChunks(doc.id(), sectionIds, chunks, FrontBackMatter.skippedIndexes(parsed.sections()));
             documents.setParsed(doc.id(), parsed.pageCount(), parsed.warning());
         });
+        priority.recompute(doc.id());
         jobs.progress(jobId, 40, "Tạo chỉ mục");
     }
 
     private void finish(long jobId, long documentId, EmbeddingWorker.Outcome outcome, boolean reused) {
         switch (outcome) {
             case EmbeddingWorker.Outcome.Completed c when c.failed() == 0 -> {
-                documents.setStatus(documentId, "READY");
-                jobs.done(jobId, reused && jobs.apiCalls(jobId) == 0 ? Messages.STAGE_REUSED : Messages.STAGE_DONE);
+                int fallback = queue.fallbackCount(documentId, models.primary().name());
+                if (fallback > 0) {
+                    // R-25-9: còn đoạn dự phòng → chưa READY; job REEMBED làm lại khi cổng model chính mở
+                    documents.setStatus(documentId, "PARTIAL");
+                    java.time.Instant at = gate.blockedUntil(clock.now()).orElse(clock.now());
+                    jobs.done(jobId, String.format(Messages.STAGE_DONE_FALLBACK, fallback, texts.vnTime(at)));
+                } else {
+                    documents.setStatus(documentId, "READY");
+                    jobs.done(jobId, reused && jobs.apiCalls(jobId) == 0 ? Messages.STAGE_REUSED : Messages.STAGE_DONE);
+                }
             }
             case EmbeddingWorker.Outcome.Completed c -> {
                 documents.setStatus(documentId, "PARTIAL");
@@ -111,16 +131,30 @@ public class IngestPipeline {
             }
             case EmbeddingWorker.Outcome.Failed f -> {
                 jobs.fail(jobId, f.message());
-                documents.setStatus(documentId, "FAILED");
+                documents.setStatus(documentId, statusAfterFailure(documentId));
             }
         }
+    }
+
+    /**
+     * R-25-1: đã lưu đoạn mà còn đoạn đủ điều kiện chưa DONE → tài liệu dùng được ngay ({@code PARTIAL}) trong lúc tạo
+     * chỉ mục. Không có đoạn đủ điều kiện (PDF không chữ, toàn phần đầu/cuối sách) → giữ nguyên, kết thúc thẳng READY.
+     */
+    private void markUsable(long documentId) {
+        EmbeddingQueue.Counts c = queue.counts(documentId);
+        if (c.total() > 0 && c.done() < c.total()) documents.setStatus(documentId, "PARTIAL");
+    }
+
+    /** R-25-1: job hỏng sau khi đã lưu đoạn → tài liệu vẫn dùng được; chưa có đoạn nào → FAILED như US-01. */
+    private String statusAfterFailure(long documentId) {
+        return index.hasChunks(documentId) ? "PARTIAL" : "FAILED";
     }
 
     private void fail(long jobId, long documentId, String message, Exception e) {
         log.warn("ingest job={} lỗi: {}", jobId, e.toString());
         try {
             jobs.fail(jobId, message);
-            documents.setStatus(documentId, "FAILED");
+            documents.setStatus(documentId, e instanceof PdfUnreadableException ? "FAILED" : statusAfterFailure(documentId));
         } catch (RuntimeException ignored) {
             // tài liệu có thể đã bị thay thế (xóa) trong lúc chạy
         }

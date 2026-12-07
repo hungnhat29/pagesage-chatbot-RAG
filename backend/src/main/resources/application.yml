@@ -37,6 +37,8 @@ app:
     chat-fallback-model: ${GEMINI_CHAT_FALLBACK_MODEL:gemini-3.5-flash-lite}
     chat-timeout-seconds: ${GEMINI_CHAT_TIMEOUT_SECONDS:12}
     embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+    # US-25: model dự phòng khi model chính hết hạn mức ngày (rỗng = tắt). Vector không bao giờ so chéo giữa hai model.
+    embedding-fallback-model: ${GEMINI_EMBEDDING_FALLBACK_MODEL:gemini-embedding-2}
     embedding-dim: 768        # phải khớp vector(768) trong V1__init.sql
     max-retries: ${GEMINI_MAX_RETRIES:3}
     timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}

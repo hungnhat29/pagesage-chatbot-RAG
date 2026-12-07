@@ -1,4 +1,4 @@
-import type { AlignmentView, DiscrepancyEstimate, DiscrepancyItem, DiscrepancyView, ChunkView, Course, Coverage, Job, QaResult, ReadingList, SlidesView, StudyPath, Toc, UploadResult } from "./types";
+import type { AlignmentView, DiscrepancyEstimate, DiscrepancyItem, DiscrepancyView, ChunkView, Course, Coverage, EmbedSkip, Job, QaHistoryTurn, QaResult, ReadingList, SlidesView, StudyPath, Toc, UploadResult } from "./types";
 
 export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
 /** S-12-7: thao tác (hỏi, tải tệp…) không tới được máy chủ. Tải trang lỗi vẫn hiện GENERIC_ERROR qua loadErrorMessage. */
@@ -86,7 +86,16 @@ export const api = {
   resumeJob: (id: number) => request<Job>(`/api/jobs/${id}/resume`, { method: "POST" }),
   getCoverage: (documentId: number) => request<Coverage>(`/api/documents/${documentId}/coverage`),
   getToc: (documentId: number) => request<Toc>(`/api/documents/${documentId}/toc`),
-  ask: (courseId: number, question: string) => request<QaResult>(`/api/courses/${courseId}/qa`, jsonInit("POST", { question })),
+  /** US-25: {@code history}/{@code sectionId} chỉ gửi khi có (câu hỏi đơn lẻ giữ đúng body của US-11). */
+  ask: (courseId: number, question: string, opts: { history?: QaHistoryTurn[]; sectionId?: number | null } = {}) =>
+    request<QaResult>(`/api/courses/${courseId}/qa`, jsonInit("POST", {
+      question,
+      ...(opts.sectionId != null ? { sectionId: opts.sectionId } : {}),
+      ...(opts.history && opts.history.length > 0 ? { history: opts.history } : {}),
+    })),
+  getEmbedSkips: (documentId: number) => request<EmbedSkip[]>(`/api/documents/${documentId}/embed-skips`),
+  setEmbedSkip: (documentId: number, sectionId: number, skipped: boolean) =>
+    request<EmbedSkip>(`/api/documents/${documentId}/embed-skips/${sectionId}`, jsonInit("PATCH", { skipped })),
   getChunk: (id: number) => request<ChunkView>(`/api/chunks/${id}`),
 };
 

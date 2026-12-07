@@ -51,10 +51,10 @@ test.describe("US-24 — Nạp giáo trình bền, chạy tiếp được", () =
     await expect(page.getByTestId("resume-button")).toHaveText("Chạy tiếp ngay");
   });
 
-  test("S-24-19: thư viện gắn nhãn \"Đang hoàn tất\" cho môn có giáo trình PARTIAL", async ({ page }) => {
-    await mockApi(page, { "GET /api/courses": json([fixture("course-partial")]) });
+  test("S-24-19 (v4, theo US-25 S-25-18): thư viện gắn nhãn \"Dùng được — đang hoàn tất x%\" cho môn có giáo trình PARTIAL", async ({ page }) => {
+    await mockApi(page, { "GET /api/courses": json([fixture("course-partial-37")]) });
     await page.goto("/courses");
-    await expect(page.getByText("Đang hoàn tất", { exact: true })).toBeVisible();
+    await expect(page.getByText("Dùng được — đang hoàn tất 37%", { exact: true })).toBeVisible();
   });
 
   test("S-24-28: đang tạo chỉ mục → job-detail x/N; lý do chờ 429 rồi 503 hiện ở job-wait; hết chờ thì ẩn", async ({ page }) => {

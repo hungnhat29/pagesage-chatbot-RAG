@@ -65,7 +65,7 @@ class CoverageContractTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("S-24-30: độ phủ PARTIAL — 433/864, liên tục tới tr. 226, 5/22 chương đầy đủ; chỉ TOC dùng được, 4 tính năng chờ chỉ mục")
+    @DisplayName("S-24-30: độ phủ PARTIAL — 433/864, liên tục tới tr. 226, 5/22 chương đầy đủ; 5 tính năng dùng được, 4 tính năng có ghi chú 50% (v4)")
     void coveragePartial() throws Exception {
         long doc = book("PARTIAL");
         JsonNode c = body(mvc.perform(get("/api/documents/{id}/coverage", doc)).andExpect(status().isOk()).andReturn());
@@ -89,9 +89,12 @@ class CoverageContractTest extends IntegrationTest {
         }
         assertThat(f.get(0).get("available").asBoolean()).isTrue();
         assertThat(f.get(0).get("reason").isNull()).isTrue();
+        // US-24 v4 (theo US-25 R-25-1): PARTIAL → cả 5 tính năng dùng được, 4 tính năng ngoài TOC có ghi chú độ phủ
+        assertThat(f.get(0).get("note").isNull()).isTrue();
         for (int i = 1; i < 5; i++) {
-            assertThat(f.get(i).get("available").asBoolean()).isFalse();
-            assertThat(f.get(i).get("reason").asText()).isEqualTo("Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong.");
+            assertThat(f.get(i).get("available").asBoolean()).isTrue();
+            assertThat(f.get(i).get("reason").isNull()).isTrue();
+            assertThat(f.get(i).get("note").asText()).isEqualTo("Kết quả có thể chưa đầy đủ khi chỉ mục chưa xong (50%).");
         }
     }
 

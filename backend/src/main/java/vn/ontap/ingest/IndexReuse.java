@@ -18,10 +18,12 @@ public class IndexReuse {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
+    private final EmbeddingPriority priority;
 
-    public IndexReuse(JdbcTemplate jdbc, TransactionTemplate tx) {
+    public IndexReuse(JdbcTemplate jdbc, TransactionTemplate tx, EmbeddingPriority priority) {
         this.jdbc = jdbc;
         this.tx = tx;
+        this.priority = priority;
     }
 
     public Optional<Long> findDonor(String sha256, String signature, long excludeDocumentId) {
@@ -43,6 +45,8 @@ public class IndexReuse {
         if (donor.isEmpty()) return false;
         long from = donor.get();
         tx.executeWithoutResult(status -> copy(from, documentId));
+        // S-25-B: thứ tự embed phần còn thiếu theo danh sách đọc của môn ĐÍCH
+        priority.recompute(documentId);
         return true;
     }
 
@@ -67,9 +71,10 @@ public class IndexReuse {
         List<Long> newIds = oldIds.stream().map(map::get).toList();
         jdbc.update("""
                 insert into chunk(document_id, section_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv,
-                                  embed_status, embed_attempts)
+                                  embed_status, embed_attempts, embed_model)
                 select ?, m.new_id, c.ord, c.text, c.kind, c.page, c.pdf_page, c.token_count, c.embedding, c.tsv,
-                       case when c.embed_status = 'DONE' then 'DONE' else 'PENDING' end, 0
+                       case when c.embed_status in ('DONE', 'SKIPPED') then c.embed_status else 'PENDING' end, 0,
+                       case when c.embed_status = 'DONE' then c.embed_model end
                 from chunk c join unnest(?::bigint[], ?::bigint[]) as m(old_id, new_id) on m.old_id = c.section_id
                 where c.document_id = ?""", ps -> {
             ps.setLong(1, to);

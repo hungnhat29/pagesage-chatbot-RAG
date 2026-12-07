@@ -154,7 +154,7 @@ class ResumableIngestContractTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("S-24-11: 403 ở lô 2 → đoạn lô 2 FAILED \"403…\", lô 3 PENDING chưa gọi; job FAILED với thông điệp khóa; không thử lại lô 2")
+    @DisplayName("S-24-11: 403 ở lô 2 → đoạn lô 2 FAILED \"403…\", lô 3 PENDING chưa gọi; job FAILED với thông điệp khóa; tài liệu PARTIAL (v4); không thử lại lô 2")
     void authStopsJob() throws Exception {
         fakeEmbedding.script(texts -> fakeEmbedding.calls() == 2 ? new AuthenticationException("403 PERMISSION_DENIED") : null);
         Up up = start(FixturePdfFactory.uniqueBook(tag(), 60));
@@ -167,7 +167,8 @@ class ResumableIngestContractTest extends IntegrationTest {
                 "PENDING", "PENDING", "PENDING", "PENDING");
         assertThat(jdbc.queryForObject("select embed_error from chunk where document_id=? and ord=4", String.class, up.documentId()))
                 .startsWith("403");
-        assertThat(docStatus(up.documentId())).isEqualTo("FAILED");
+        // US-24 v4 (theo US-25 R-25-1): job hỏng sau khi đã lưu đoạn → tài liệu vẫn dùng được (PARTIAL), không FAILED
+        assertThat(docStatus(up.documentId())).isEqualTo("PARTIAL");
         assertThat(fakeEmbedding.calls()).isEqualTo(2);
     }
 

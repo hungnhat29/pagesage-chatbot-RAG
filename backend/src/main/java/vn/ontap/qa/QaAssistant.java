@@ -10,4 +10,10 @@ public interface QaAssistant {
     @SystemMessage(fromResource = "/prompts/qa-system.md")
     @UserMessage(fromResource = "/prompts/qa-answer.md")
     AnswerWithCitations answer(@V("question") String question, @V("context") String context);
+
+    /** US-25 R-25-10, R-25-11: câu hỏi trong cuộc trò chuyện ({@code history}) và/hoặc theo mục ({@code scope}). */
+    @SystemMessage(fromResource = "/prompts/qa-system.md")
+    @UserMessage(fromResource = "/prompts/qa-answer-chat.md")
+    AnswerWithCitations answerChat(@V("question") String question, @V("history") String history,
+                                   @V("scope") String scope, @V("context") String context);
 }

@@ -24,6 +24,11 @@ public class QaConfig {
         return AiServices.builder(QueryRewriter.class).chatModel(model).build();
     }
 
+    @Bean
+    FollowUpRewriter followUpRewriter(@Qualifier("rewriteChatModel") ChatModel model) {
+        return AiServices.builder(FollowUpRewriter.class).chatModel(model).build();
+    }
+
     private static QaAssistant build(ChatModel model) {
         return AiServices.builder(QaAssistant.class).chatModel(model).build();
     }

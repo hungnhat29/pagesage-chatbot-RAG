@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ApiError, api, loadErrorMessage } from "@/lib/api";
 import type { Course, DocumentSummary } from "@/lib/types";
 import { Loader } from "@/components/Loader";
+import { DocStatusTag } from "@/components/DocStatusTag";
 
 /** Thư viện môn học (US-01: S-01-1, S-01-E, S-01-L, S-01-X) — artboard Main (DESIGN.md v2). */
 export default function LibraryPage() {
@@ -137,10 +138,7 @@ const STEPS = [
   { title: "Hỏi và ôn", body: "Hỏi bằng tiếng Việt, nhận trả lời kèm [mục, trang] bấm mở được đoạn gốc." },
 ];
 
+/** US-25 S-25-18: nhãn chung với trang môn. */
 function StatusTag({ doc }: { doc: DocumentSummary | null }) {
-  if (!doc) return <span className="pill-tag tag-neutral">Trống</span>;
-  if (doc.status === "READY") return <span className="pill-tag tag-success">Sẵn sàng</span>;
-  if (doc.status === "FAILED") return <span className="pill-tag tag-conflict">Lỗi xử lý</span>;
-  if (doc.status === "PARTIAL") return <span className="pill-tag tag-info">Đang hoàn tất</span>;
-  return <span className="pill-tag tag-warning">Đang xử lý</span>;
+  return <DocStatusTag status={doc?.status ?? null} indexPercent={doc?.indexPercent} />;
 }

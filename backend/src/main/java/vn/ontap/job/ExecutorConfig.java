@@ -19,4 +19,19 @@ public class ExecutorConfig {
         ex.initialize();
         return ex;
     }
+
+    /**
+     * US-25 R-25-3: đối chiếu và rà soát chạy trên luồng riêng nên không phải chờ job tạo chỉ mục (có thể chạy nhiều giờ
+     * hoặc đang tạm dừng vì hạn mức) — S-25-8.
+     */
+    @Bean(name = "featureExecutor")
+    TaskExecutor featureExecutor() {
+        ThreadPoolTaskExecutor ex = new ThreadPoolTaskExecutor();
+        ex.setCorePoolSize(1);
+        ex.setMaxPoolSize(1);
+        ex.setThreadNamePrefix("feature-");
+        ex.setWaitForTasksToCompleteOnShutdown(false);
+        ex.initialize();
+        return ex;
+    }
 }

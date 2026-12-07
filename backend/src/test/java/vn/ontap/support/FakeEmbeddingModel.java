@@ -30,8 +30,20 @@ public class FakeEmbeddingModel implements EmbeddingModel {
     private volatile Function<List<String>, RuntimeException> script;
     private volatile float scale = 1f;
     private volatile CountDownLatch block;
+    // US-25: embedding câu hỏi ({@code embed(String)}) — đếm riêng, vector và lỗi điều khiển được
+    private final AtomicInteger queryCalls = new AtomicInteger();
+    private volatile Function<String, float[]> queryVector;
+    private volatile Supplier<RuntimeException> queryFailure;
 
-    public FakeEmbeddingModel(int dim) { this.dim = dim; }
+    private final String salt;
+
+    public FakeEmbeddingModel(int dim) { this(dim, ""); }
+
+    /** US-25: {@code salt} khác nhau → vector khác nhau cho cùng văn bản (mô phỏng hai model embedding). */
+    public FakeEmbeddingModel(int dim, String salt) {
+        this.dim = dim;
+        this.salt = salt;
+    }
 
     /** {@code embedAll} ném lỗi ở {@code n} lần gọi kế tiếp rồi chạy bình thường. */
     public void failNext(int n, Supplier<RuntimeException> error) {
@@ -55,6 +67,22 @@ public class FakeEmbeddingModel implements EmbeddingModel {
 
     public int calls() { return calls.get(); }
 
+    /** Số lời gọi {@code embed(String)} (embedding câu hỏi/khẳng định), không tính {@code embedAll}. */
+    public int queryCalls() { return queryCalls.get(); }
+
+    /** Vector trả cho câu hỏi (null = túi từ như đoạn). */
+    public void queryVector(Function<String, float[]> f) { queryVector = f; }
+
+    /** Mọi lời gọi {@code embed(String)} ném lỗi này (null = bình thường). */
+    public void failQueries(Supplier<RuntimeException> f) { queryFailure = f; }
+
+    /** Vector có mọi thành phần ≤ 0: cosine ≤ 0 với mọi đoạn (vector túi từ không âm). */
+    public float[] negativeVector() {
+        float[] v = new float[dim];
+        java.util.Arrays.fill(v, (float) (-1 / Math.sqrt(dim)));
+        return v;
+    }
+
     public List<String> received() { synchronized (received) { return List.copyOf(received); } }
 
     public void reset() {
@@ -63,6 +91,9 @@ public class FakeEmbeddingModel implements EmbeddingModel {
         script = null;
         scale = 1f;
         calls.set(0);
+        queryCalls.set(0);
+        queryVector = null;
+        queryFailure = null;
         synchronized (received) { received.clear(); }
     }
 
@@ -70,7 +101,7 @@ public class FakeEmbeddingModel implements EmbeddingModel {
         float[] v = new float[dim];
         for (String w : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
             if (w.isBlank()) continue;
-            v[Math.floorMod(w.hashCode(), dim)] += 1f;
+            v[Math.floorMod((salt + w).hashCode(), dim)] += 1f;
         }
         double norm = 0;
         for (float x : v) norm += x * x;
@@ -111,7 +142,11 @@ public class FakeEmbeddingModel implements EmbeddingModel {
 
     @Override
     public Response<Embedding> embed(String text) {
-        return Response.from(Embedding.from(vector(text)));
+        queryCalls.incrementAndGet();
+        Supplier<RuntimeException> f = queryFailure;
+        if (f != null) throw f.get();
+        Function<String, float[]> qv = queryVector;
+        return Response.from(Embedding.from(qv != null ? qv.apply(text) : vector(text)));
     }
 
     @Override
