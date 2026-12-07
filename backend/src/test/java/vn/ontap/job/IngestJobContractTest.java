@@ -140,14 +140,16 @@ class IngestJobContractTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("S-01-14: 429 liên tục quá số lần thử lại → FAILED với thông điệp hết hạn mức")
+    @DisplayName("S-01-14 (US-01 v6, thay bởi S-24-15): 429 liên tục → KHÔNG FAILED: job PAUSED (DAILY_QUOTA), tài liệu PARTIAL, error null")
     void rateLimitGivesUp() throws Exception {
         fakeEmbedding.failNext(50, () -> new dev.langchain4j.exception.RateLimitException("429 RESOURCE_EXHAUSTED"));
         long courseId = createCourse("Môn hết hạn mức");
-        JsonNode up = body(upload(courseId, pdf("a.pdf", FixturePdfFactory.noBookmarks(5)), false));
-        JsonNode end = awaitJobEnd(up.get("jobId").asLong());
-        assertThat(end.get("status").asText()).isEqualTo("FAILED");
-        assertThat(end.get("error").asText()).isEqualTo("Hết hạn mức Gemini khi tạo chỉ mục. Bạn chờ một lúc rồi bấm Chạy lại.");
+        JsonNode up = body(upload(courseId, pdf("a.pdf", FixturePdfFactory.uniqueBook(tag(), 5)), false));
+        JsonNode end = awaitJobStatus(up.get("jobId").asLong(), "PAUSED", "FAILED", "DONE");
+        assertThat(end.get("status").asText()).isEqualTo("PAUSED");
+        assertThat(end.get("waitReason").asText()).isEqualTo("DAILY_QUOTA");
+        assertThat(end.get("error").isNull()).isTrue();
+        mvc.perform(get("/api/courses/{id}", courseId)).andExpect(jsonPath("$.mainDocument.status").value("PARTIAL"));
         fakeEmbedding.reset();
     }
 

@@ -126,4 +126,25 @@ class DocumentUploadContractTest extends IntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_ROLE"));
     }
+
+    @Test
+    @DisplayName("S-24-26: tải lên trả 202 ngay (embedding còn bị chặn), lưu content_sha256 = SHA-256(bytes), tài liệu PROCESSING")
+    void uploadReturnsImmediatelyWithHash() throws Exception {
+        byte[] bytes = FixturePdfFactory.uniqueBook(tag(), 5);
+        fakeEmbedding.block();
+        try {
+            long courseId = createCourse("Môn 202 ngay");
+            long t = System.currentTimeMillis();
+            MvcResult r = upload(courseId, pdf("book.pdf", bytes), false);
+            long ms = System.currentTimeMillis() - t;
+            assertThat(r.getResponse().getStatus()).isEqualTo(202);
+            assertThat(ms).isLessThanOrEqualTo(2_000);
+            long docId = body(r).get("documentId").asLong();
+            assertThat(jdbc.queryForObject("select content_sha256 from document where id=?", String.class, docId))
+                    .isEqualTo(vn.ontap.ingest.EmbeddingCacheKey.sha256Hex(bytes));
+            assertThat(jdbc.queryForObject("select status from document where id=?", String.class, docId)).isEqualTo("PROCESSING");
+        } finally {
+            fakeEmbedding.release();
+        }
+    }
 }

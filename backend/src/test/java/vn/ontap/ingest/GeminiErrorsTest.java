@@ -17,7 +17,7 @@ import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class GeminiErrorsTest {
+public class GeminiErrorsTest {
 
     static final long THRESHOLD = 300_000;
 
@@ -27,7 +27,7 @@ class GeminiErrorsTest {
         return new RateLimitException(body, new HttpException(429, body));
     }
 
-    static String fixture(String name) {
+    public static String fixture(String name) {
         try (InputStream in = GeminiErrorsTest.class.getResourceAsStream("/llm-fixtures/" + name)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {

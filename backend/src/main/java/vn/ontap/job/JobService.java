@@ -66,6 +66,9 @@ public class JobService {
         jobs.failInterrupted(Messages.RESTARTED);
     }
 
+    /** STUB (US-24 đỏ). */
+    public void recoverOnStartup() { throw new UnsupportedOperationException(); }
+
     static ApiException notFound() {
         return ApiException.notFound("JOB_NOT_FOUND", Messages.JOB_NOT_FOUND);
     }

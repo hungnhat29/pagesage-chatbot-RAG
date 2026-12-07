@@ -36,6 +36,8 @@ public abstract class IntegrationTest {
     @Autowired @org.springframework.beans.factory.annotation.Qualifier("fallbackChatModel") protected FakeChatModel fakeFallback;
     @Autowired protected FakeEmbeddingModel fakeEmbedding;
     @Autowired @org.springframework.beans.factory.annotation.Qualifier("rewriteChatModel") protected FakeChatModel fakeRewrite;
+    @Autowired protected FakeClock fakeClock;
+    @Autowired protected vn.ontap.ingest.QuotaGate quotaGate;
 
     @BeforeEach
     void resetFakes() {
@@ -44,6 +46,27 @@ public abstract class IntegrationTest {
         fakeEmbedding.reset();
         fakeRewrite.reset();
         fakeRewrite.respondWith(req -> "");
+        fakeClock.reset(java.time.Instant.now());
+        quotaGate.open();
+    }
+
+    /** Chờ job tới một trong các trạng thái cho trước, trả JSON cuối. */
+    protected JsonNode awaitJobStatus(long jobId, String... statuses) {
+        final JsonNode[] last = new JsonNode[1];
+        java.util.Set<String> want = java.util.Set.of(statuses);
+        await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(50)).until(() -> {
+            last[0] = job(jobId);
+            return want.contains(last[0].path("status").asText());
+        });
+        return last[0];
+    }
+
+    /** Từ riêng cho mỗi lần gọi (chỉ chữ thường a–z) để fixture không trùng cache của test khác. */
+    protected static String tag() {
+        StringBuilder sb = new StringBuilder("zq");
+        java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
+        for (int i = 0; i < 8; i++) sb.append((char) ('a' + r.nextInt(26)));
+        return sb.toString();
     }
 
     protected JsonNode body(MvcResult r) throws Exception {

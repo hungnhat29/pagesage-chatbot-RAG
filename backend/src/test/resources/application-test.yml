@@ -4,12 +4,13 @@ app:
   storage:
     dir: ${java.io.tmpdir}/ontap-test-uploads
   embedding:
-    batch-size: 16
+    # US-24: lô 4 đoạn để test chia lô; hạn mức rất lớn; đồng hồ giả (FakeClock) nên backoff không chờ thật
+    batch-size: 4
     batch-delay-ms: 0
     tokens-per-minute: 100000000
     requests-per-minute: 100000000
-    rate-limit-retries: 3
-    rate-limit-wait-ms: 10
+    # ResumeScheduler không tự chạy trong test (test gọi tick() trực tiếp)
+    resume-poll-ms: 86400000
   discrepancy:
     rate-limit-wait-ms: 10
     rate-limit-retries: 3
