@@ -2,12 +2,12 @@
 id: US-25
 title: Dùng được giáo trình ngay, embed theo thứ tự ưu tiên
 sprint: v1.1 (sau S3)
-status: review     # draft → review → approved
-version: 1
+status: approved   # draft → review → approved
+version: 2
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
-depends_on: US-24 (đoạn có trạng thái, embedding có thể NULL, PARTIAL, độ phủ), US-02 (danh sách đọc), US-06, US-08, US-12
+depends_on: US-24 (đoạn có trạng thái, embedding có thể NULL, PARTIAL, độ phủ, QuotaGate), US-02 (danh sách đọc), US-06, US-08, US-11, US-12
 ---
 
 # US-25 — Dùng được giáo trình ngay, embed theo thứ tự ưu tiên
@@ -23,8 +23,10 @@ Sau US-24, đoạn đã được lưu kèm `tsv` (tìm theo từ khóa tiếng A
 1. Tải sách. Sau ≤ 2 phút, nhãn chuyển sang **"Dùng được — đang hoàn tất 3%"**. Hỏi "Stack là gì?" có câu trả lời kèm trích dẫn 6.1 và ghi chú "Đang hoàn tất chỉ mục (3%) — kết quả có thể chưa đầy đủ".
 2. Đặt danh sách đọc "6.1". Các đoạn của mục 6.1 có vector trước các chương khác.
 3. Danh sách "Phần không tạo chỉ mục" có Preface, Contents, Bibliography, Index. Bấm "Tạo chỉ mục cho phần này" ở Index thì 7 đoạn đó được xếp hàng embed.
+4. Model chính hết hạn mức ngày giữa chừng: phần còn lại được tạo chỉ mục bằng model dự phòng, nhãn "Dùng được — chỉ mục dự phòng". Sau 15:00, các đoạn đó tự được làm lại bằng model chính.
+5. Ở mục 6.1 trong trang giáo trình, bấm "Hỏi về mục này". Trang hỏi đáp mở sẵn chip "Đang hỏi về: 6.1 Stacks · tr. 226". Hỏi "Ý chính của mục này là gì?", rồi hỏi tiếp "Cho ví dụ cài đặt bằng mảng?" mà không phải nhắc lại mục.
 
-**Ràng buộc:** giữ `gemini-embedding-001`, 768 chiều, free tier; không gọi Gemini thật trong test; không sửa ngưỡng cũ trong `eval/thresholds.yaml`; ngưỡng của chế độ đo mới được ghi vào file TRƯỚC lần chạy đầu tiên.
+**Ràng buộc:** `gemini-embedding-001`, 768 chiều, vẫn là model **chính**. Theo yêu cầu khi duyệt (2026-12-07), có thêm model **dự phòng** `gemini-embedding-2` (free tier, `outputDimensionality=768`) chỉ dùng khi model chính hết hạn mức ngày (R-25-9). Không trả phí; không gọi Gemini thật trong test; không sửa ngưỡng cũ trong `eval/thresholds.yaml`; ngưỡng của chế độ đo mới được ghi vào file TRƯỚC lần chạy đầu tiên.
 
 ## Requirement
 - **R-25-1 (dùng được ngay):** Ngay khi đọc PDF và lưu đoạn xong (trước lời gọi embedding đầu tiên), tài liệu CHÍNH PHẢI chuyển sang `PARTIAL`. Tài liệu `PARTIAL` dùng được mục lục, hỏi đáp, đối chiếu, rà soát lệch và lộ trình ôn. Job tạo chỉ mục hỏng sau khi đã lưu đoạn (401/403, lỗi lạ) PHẢI để tài liệu ở `PARTIAL` (job `FAILED`), không chuyển tài liệu sang `FAILED`. PDF hỏng hoặc chưa lưu được đoạn nào thì vẫn `FAILED` như US-01.
@@ -41,12 +43,24 @@ Sau US-24, đoạn đã được lưu kèm `tsv` (tìm theo từ khóa tiếng A
 - **R-25-5 (bỏ phần đầu/cuối sách):** Đoạn thuộc mục KHÔNG có số mục, có tiêu đề khớp danh sách phần đầu/cuối sách (Cover, Title Page, Copyright, Dedication, Preface…, Foreword, Acknowledg…, About the Author(s), Contents, Table of Contents, Index, Bibliography, References), và đoạn thuộc mục con của các mục đó, PHẢI được đánh `SKIPPED`: không embed, nhưng vẫn đọc được và tìm được theo từ khóa. Mục có tiêu đề bắt đầu bằng "Appendix", "Phụ lục", "Exercises", "Problems", "Projects", và mọi mục có số, KHÔNG bị bỏ. Người dùng xem được danh sách mục bị bỏ, bật lại (đoạn chuyển sang `PENDING`, job chạy tiếp) và bỏ lại. Độ phủ và điều kiện `READY` không tính đoạn `SKIPPED`.
 - **R-25-6 (nhãn trạng thái):** Thư viện và trang môn PHẢI hiện một nhãn `pill-tag` cho giáo trình CHÍNH: `PROCESSING` → `tag-warning` "Đang đọc PDF"; `PARTIAL` → `tag-info` "Dùng được — đang hoàn tất x%"; `READY` → `tag-success` "Sẵn sàng"; `FAILED` → `tag-conflict` "Lỗi xử lý" (không đổi). Có e2e mock cho 3 trạng thái đầu.
 - **R-25-7 (đo chất lượng khi thiếu vector):** `/rag-eval` PHẢI có chế độ chạy bộ QA gold 50 câu trên bản sao môn demo với 0 % và 30 % vector (30 % = các đoạn đứng đầu theo thứ tự ưu tiên R-25-4). Ngưỡng của hai chế độ được ghi vào `eval/thresholds.yaml` (khóa `qa_no_vector`, `qa_partial_30`) và commit TRƯỚC lần chạy đầu tiên. Ngưỡng cũ giữ nguyên.
+- **R-25-9 (model embedding dự phòng):** Khi model chính hết hạn mức ngày (theo nhận diện của S-24-14 và S-24-15), nếu đã cấu hình model dự phòng và cổng hạn mức của nó đang mở, worker PHẢI embed các đoạn còn lại bằng model dự phòng thay vì tạm dừng. Mỗi đoạn lưu tên model đã dùng (`embed_model`). Vector của hai model **không bao giờ** được so cosine với nhau: mỗi truy vấn được embed bằng đúng model của các đoạn mà nó so. Tài liệu CHÍNH chỉ `READY` khi mọi đoạn đủ điều kiện có vector của model **chính**. Khi cổng hạn mức của model chính mở lại, hệ thống PHẢI tự tạo job `REEMBED` để làm lại các đoạn đang dùng model dự phòng (cả giáo trình lẫn slide), lấy từ cache trước. Cả hai model đều hết hạn mức thì `PAUSED` như US-24. Không cấu hình model dự phòng thì hành vi giữ đúng như US-24.
+- **R-25-10 (hỏi đáp nối tiếp):** Hỏi đáp PHẢI là một cuộc trò chuyện. Sau mỗi câu trả lời, người dùng hỏi tiếp được ngay. Câu hỏi tiếp được hiểu theo các lượt trước, ví dụ "còn queue thì sao?". Cụ thể:
+  - Request mang `history` gồm các lượt trước. Server chỉ dùng 3 lượt gần nhất, mỗi câu trả lời cắt còn 1.500 ký tự.
+  - Câu hỏi được viết lại thành truy vấn tiếng Anh độc lập, có dùng `history`.
+  - `history` được đưa vào prompt trả lời như ngữ cảnh hội thoại, **không phải nguồn**. Trích dẫn vẫn chỉ hợp lệ khi trỏ tới đoạn tìm được ở lượt này (hậu kiểm US-12 giữ nguyên).
+  - Giao diện giữ cả cuộc trò chuyện (tối đa 20 lượt, còn sau khi tải lại trang) và có nút "Cuộc trò chuyện mới".
+  - Câu hỏi đơn lẻ (không có `history`, không có `sectionId`) đi đúng đường US-12 với prompt cũ.
+- **R-25-11 (hỏi về một mục):** Bấm "Hỏi về mục này" ở trang giáo trình PHẢI mở trang hỏi đáp với mục đó đã chọn sẵn: chip "Đang hỏi về: <số mục> <tiêu đề> · tr. <trang in>". Mọi câu hỏi trong cuộc trò chuyện (cả câu hỏi tiếp) gửi kèm `sectionId`, cho tới khi người dùng bỏ chọn mục. Khi có `sectionId`:
+  - Tìm kiếm chỉ trên đoạn của mục đó và các mục con (không dùng slide). Nếu chưa đủ 6 đoạn thì bù bằng các đoạn đầu của mục theo `ord`.
+  - Không từ chối ở tầng 1.
+  - Prompt nêu rõ "Câu hỏi về mục <số> <tiêu đề> (tr. <trang>)" để câu hỏi như "Ý chính của mục này là gì?" được hiểu đúng mục.
 - **R-25-8 (đo thời gian):** Ghi vào `docs/sprints/v1.1/US-25-SO-DO.md`: thời gian từ lúc tải lên tới `PARTIAL` (mục tiêu ≤ 120 giây với sách demo) và tới 100 % vector.
 
 **Định nghĩa dùng chung:**
 - *Đoạn đủ điều kiện* = đoạn có `embed_status ≠ SKIPPED`.
-- *Độ phủ x %* = `floor(100 · DONE / đủ điều kiện)`. Khi không có đoạn đủ điều kiện thì x = 100. Ví dụ: 863/864 cho 99 %, không làm tròn lên 100 %.
+- *Độ phủ x %* = `floor(100 · DONE / đủ điều kiện)` (DONE bằng model nào cũng tính). Khi không có đoạn đủ điều kiện thì x = 100. Ví dụ: 863/864 cho 99 %, không làm tròn lên 100 %.
 - *Tài liệu dùng được* = `status ∈ {PARTIAL, READY}`.
+- *Đoạn dự phòng* = đoạn `DONE` có `embed_model ≠ model chính`. Giáo trình còn đoạn dự phòng thì giữ `PARTIAL` dù độ phủ đã 100 %, và nhãn là "Dùng được — chỉ mục dự phòng".
 
 ## Scenario
 Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng 11 mục lá, mỗi mục lá cho đúng 1 đoạn. Theo `ord`, các mục là: "Preface", "Contents", chương "1 Basics" (1.1, 1.2), chương "2 Stacks" (2.1, 2.2), chương "3 Queues" (3.1, "3.2 Exercises"), "Appendix A Java Review", "Bibliography", "Index". Chương không có chữ riêng nên không có đoạn. Như vậy có 11 đoạn: 4 `SKIPPED` (Preface, Contents, Bibliography, Index) và 7 đủ điều kiện. Lô embedding trong test là 4 (`application-test.yml`).
@@ -168,7 +182,84 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
 - **When** tải một bản sách khác byte (thêm 1 byte cuối tệp) để không trúng cache cấp file
 - **Then** `US-25-SO-DO.md` ghi thời gian tải lên → `PARTIAL` (mục tiêu ≤ 120 giây), thời gian → 100 % (trúng cache theo đoạn), và thời gian → 100 % khi cache trống (chỉ đo sau 15:00, CẦN HẠN MỨC NGÀY; nếu bị `PAUSED` thì ghi cả thời gian tạm dừng).
 
+### R-25-9 — Model embedding dự phòng
+Test dùng thêm bean `fallbackEmbeddingModel` là một `FakeEmbeddingModel` thứ hai (cấu hình `app.ai.embedding-fallback-model=test-fallback`). Vector giả của hai model khác nhau cho cùng một văn bản.
+
+#### S-25-21 (R-25-9) — Model chính hết hạn mức ngày → chuyển sang model dự phòng
+- **Given** đồng hồ `2026-12-07T03:03:03Z`. Model chính ném 429 hạn mức ngày (JSON thật) từ lô 2 của `uniqueBook(tag, 60)` (12 đoạn).
+- **When** tải lên và chờ job kết thúc
+- **Then**:
+  - Model chính nhận 2 lời gọi; model dự phòng nhận 2 lô (8 đoạn: `ord` 4–11).
+  - Đoạn 0–3 có `embed_model='gemini-embedding-001'`, đoạn 4–11 có `embed_model='test-fallback'`. Cả 12 đoạn `DONE`.
+  - Job INGEST `DONE` với stage "Xong — 8 đoạn dùng model dự phòng, sẽ làm lại bằng model chính lúc 15:01 07/12 (giờ Việt Nam)". Tài liệu `PARTIAL`, `indexPercent=100`, `fallbackChunks=8`.
+  - `embedding_cache` có 8 dòng khóa theo `test-fallback`. Không có dòng nào của model chính cho 8 đoạn đó.
+
+#### S-25-22 (R-25-9) — Làm lại bằng model chính khi hạn mức reset
+- **Given** tài liệu S-25-21 và slide `alignmentDeck()` được nạp lúc cổng model chính đóng (vì vậy embed bằng `test-fallback`)
+- **When** `ResumeScheduler.tick()` lúc `2026-12-07T08:01:00Z` (cổng model chính mở)
+- **Then** có job `REEMBED` cho giáo trình và cho bộ slide. Model chính nhận đúng 8 đoạn của giáo trình và các đoạn slide. Sau đó mọi đoạn có `embed_model='gemini-embedding-001'`, và giáo trình `READY`. Gọi `tick()` trước giờ reset thì không tạo job. Job `REEMBED` gặp hạn mức ngày thì `PAUSED`, không dùng lại model dự phòng. Tài liệu có job `RUNNING` hoặc `PENDING` thì không tạo thêm job.
+
+#### S-25-23 (R-25-9) — Cả hai model hết hạn mức, hoặc không cấu hình dự phòng
+- **Given** (a) cả hai model ném 429 hạn mức ngày; (b) `app.ai.embedding-fallback-model=` (rỗng)
+- **When** tải `uniqueBook(tag, 60)`
+- **Then** (a) job `PAUSED` `DAILY_QUOTA`, tài liệu `PARTIAL`, model dự phòng nhận đúng 1 lời gọi rồi đóng cổng riêng của nó. (b) hành vi đúng như S-24-14, và các test US-24 không phải sửa.
+
+#### S-25-24 (R-25-9) — Tìm kiếm khi có hai model: không so chéo vector
+- **Given** giáo trình có đoạn 6.1 dùng `test-fallback`, các đoạn khác dùng model chính
+- **When** hỏi "Stack là gì?"
+- **Then**:
+  - Câu hỏi được embed bằng cả hai model, mỗi model 1 lời gọi.
+  - Nhánh vector chạy riêng cho từng model: mỗi nhánh chỉ so với đoạn có `embed_model` của nó. RRF gộp 3 danh sách (vector chính, vector dự phòng, từ khóa).
+  - Ngưỡng tầng 1 0,60 chỉ áp dụng cho độ tương đồng của model chính. Khi có đoạn dự phòng, quy tắc "có từ khóa thì không từ chối" của S-25-4 được áp dụng.
+  - `indexNote="Một phần chỉ mục đang dùng model dự phòng — kết quả có thể chưa đầy đủ"` (khi độ phủ < 100 % thì dùng câu của R-25-2).
+  - Đối chiếu: vector slide chỉ so với đoạn sách cùng `embed_model`. Slide dự phòng mà không có đoạn sách cùng model thì đi theo quy tắc `indexPending` / từ khóa của S-25-9.
+
+### R-25-10 — Hỏi đáp nối tiếp
+#### S-25-25 (R-25-10) — API có history
+- **Given** giáo trình `READY` (`goodrichLike()`); `FakeChatModel` ghi lại prompt nhận được
+- **When** `POST /qa {"question":"Còn queue thì sao?","history":[{"question":"Stack là gì?","answer":"Stack là cấu trúc LIFO [6.1, tr. 226]."}]}`
+- **Then**:
+  - Prompt viết lại (`qa-rewrite-followup.md`) chứa "Stack là gì?" và "Còn queue thì sao?".
+  - Prompt trả lời (`qa-answer-chat.md`) có khối "Hội thoại trước (chỉ để hiểu câu hỏi, không phải nguồn)" chứa lượt trước.
+  - Nếu mô hình trích `[#id]` của một đoạn không tìm được ở lượt này (kể cả đoạn đã trích ở lượt trước), dấu đó bị loại như S-12-3.
+  - Với 5 lượt `history` thì chỉ 3 lượt cuối vào prompt. Câu trả lời 3.000 ký tự bị cắt còn 1.500.
+  - `history` sai kiểu (không phải mảng) trả 400 `INVALID_HISTORY` "Lịch sử hỏi đáp không hợp lệ.".
+  - Không có `history` thì prompt và kết quả giống US-12. Test QA cũ giữ nguyên.
+
+#### S-25-26 (R-25-10) — Giao diện cuộc trò chuyện
+- **Given** API giả trả lần lượt 2 câu trả lời có trích dẫn
+- **When** hỏi "Stack là gì?", rồi hỏi tiếp "Còn queue thì sao?"
+- **Then**:
+  - Có 2 khối `qa-turn` theo thứ tự, mỗi khối có `chat-bubble-user` và `qa-answer` kèm chip trích dẫn riêng. Ô hỏi vẫn dùng được sau mỗi câu trả lời.
+  - Request thứ hai có `history` = lượt 1 (câu hỏi + câu trả lời).
+  - Cột "Nguồn của câu trả lời" hiện nguồn của lượt mới nhất.
+  - Tải lại trang thì vẫn thấy 2 lượt (`localStorage` khóa `qa-chat-<courseId>`).
+  - Nút `qa-new-chat` "Cuộc trò chuyện mới" (`btn btn-secondary btn-sm`) xóa các lượt, và request kế tiếp không có `history`.
+  - Lượt lỗi hiện `qa-error` ngay dưới câu hỏi của lượt đó, các lượt trước giữ nguyên.
+  - Lượt thứ 21 làm lượt cũ nhất bị bỏ khỏi `localStorage`.
+
+### R-25-11 — Hỏi về một mục
+#### S-25-27 (R-25-11) — API có sectionId
+- **Given** giáo trình `goodrichLike()`, mục 6.1 (id `s61`)
+- **When** `POST /qa {"question":"Ý chính của mục này là gì?","sectionId":s61}`
+- **Then**:
+  - Ngữ cảnh gửi LLM chỉ gồm đoạn của 6.1 và các mục con 6.1.x (không có đoạn của mục khác, không có slide). Số đoạn bằng `min(6, số đoạn của 6.1)`, đã bù theo `ord`.
+  - Prompt trả lời có dòng "Câu hỏi về mục 6.1 Stacks (tr. 226)".
+  - Không bị từ chối ở tầng 1 dù độ tương đồng < 0,60.
+  - `sectionId` của tài liệu khác môn trả 400 `SECTION_NOT_IN_COURSE` "Mục này không thuộc giáo trình của môn.". Kèm `history` thì vẫn giữ phạm vi mục.
+
+#### S-25-28 (R-25-11) — Từ trang giáo trình sang hỏi đáp đúng mục
+- **Given** trang môn đang xem mục 6.1 (`section-detail`)
+- **When** bấm "Hỏi về mục này"
+- **Then**:
+  - Trang đổi sang `/courses/1/qa?section=<id 6.1>`, có `qa-section-chip` (`pill-tag tag-info`) "Đang hỏi về: 6.1 Stacks · tr. 226" kèm nút "Bỏ chọn mục".
+  - Ô hỏi có placeholder "Hỏi về mục 6.1, ví dụ: Ý chính của mục này là gì?".
+  - Câu hỏi đầu và câu hỏi tiếp đều gửi `sectionId`. Bấm "Bỏ chọn mục" thì chip mất, URL bỏ `?section`, và câu sau không gửi `sectionId`.
+  - Mục đã chọn được lưu cùng cuộc trò chuyện; "Cuộc trò chuyện mới" cũng bỏ chọn mục.
+  - `?section` không có trong mục lục thì không hiện chip và hỏi trên toàn giáo trình.
+
 ### Trạng thái bắt buộc
+- **S-25-E (rỗng, hỏi đáp):** Chưa có lượt nào thì hiện khung giới thiệu như US-11. Có chip mục thì khung giới thiệu ghi "Hỏi về mục 6.1 Stacks bằng tiếng Việt".
 - **S-25-E (rỗng):** PDF không có chữ (0 đoạn) thì đi thẳng tới `READY`, `indexPercent=100` (S-24-E, không qua `PARTIAL`). Danh sách đọc rỗng theo S-25-14. Không có mục phần đầu/cuối thì `GET /embed-skips` trả `[]` và khối `embed-skips` ẩn.
 - **S-25-L (đang tải):** Tài liệu `PARTIAL` trong khi job `RUNNING`: trang môn hiện cùng lúc `job-progress`, mục lục, nhãn "Dùng được — đang hoàn tất x%" (S-25-1, S-25-18). Hỏi đáp trong lúc đó trả `indexNote`.
 - **S-25-X (lỗi):** Embedding câu hỏi lỗi khi chưa đủ 100 % thì rơi về từ khóa (S-25-6). Job tạo chỉ mục hỏng sau khi đã lưu đoạn thì tài liệu vẫn dùng được (S-25-2). PATCH phần bị bỏ sai trả 409/404 (S-25-16). Đối chiếu khi giáo trình chưa lưu đoạn nào trả 409 (S-25-8).
@@ -189,6 +280,8 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
   - Mỗi thay đổi có ghi lý do trong commit `test(US-24): … theo US-25`.
 - **US-06 / US-08:** điều kiện 409 `NO_DOCUMENT` đổi từ "CHÍNH chưa `READY`" thành "CHÍNH chưa dùng được" (`PROCESSING`/`FAILED`/không có). Các test hiện có dùng môn không có giáo trình nên không phải sửa. `AlignmentView` có thêm `indexCoverage`, slide có thêm `indexPending`. `DiscrepancyView` có thêm `indexCoverage`, mục có thêm `indexPartial`.
 - **US-12 / US-11:** `QaResult` có thêm `indexNote`. Điều kiện 409 `NO_DOCUMENT` đổi thành "CHÍNH chưa dùng được".
+- **US-24 S-24-14 và slide hết hạn mức ngày:** khi đã cấu hình model dự phòng, việc hết hạn mức của model chính không còn dẫn tới `PAUSED` (giáo trình) hay `FAILED` (slide) nữa, mà chuyển sang model dự phòng (S-25-21). Để các test US-24 giữ nguyên, profile test để `embedding-fallback-model` rỗng. Test US-25 bật model dự phòng bằng `@TestPropertySource`.
+- **US-11 / US-12 (hỏi đáp):** request có thêm `history` và `sectionId`, cả hai đều tùy chọn. Trang hỏi đáp chuyển từ "một câu hỏi" sang "cuộc trò chuyện". Các e2e cũ của US-11 và US-12 phải vẫn xanh: lượt đầu tiên hiển thị như cũ.
 - **US-01:** nhãn "Đang xử lý" của tài liệu CHÍNH đổi thành "Đang đọc PDF" (S-25-18). `job-status` "Đang xử lý giáo trình… x%" giữ nguyên.
 
 ## Đo bằng eval (không phải unit test)
@@ -208,6 +301,8 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
     correct_min: "27/40"
   ```
   Lý do chọn số: lượt 2026-12-06 với 100 % vector đạt độ chính xác trích dẫn 0,817, từ chối nhầm 1/40, sơ bộ 37/40. Ngưỡng của 0 % cho phép giảm 10–15 điểm so với `qa` (≥ 30/40, ≥ 0,80), vì nhánh từ khóa không bắt được câu hỏi diễn đạt khác chữ trong sách. Đây là mức "dùng được, kèm cảnh báo", không phải mức chất lượng của sách `READY`.
+- Hỏi đáp nối tiếp và hỏi về một mục dùng prompt mới (`qa-rewrite-followup.md`, `qa-answer-chat.md`). Câu hỏi đơn lẻ vẫn dùng prompt cũ, nên kết quả eval `qa` cũ không bị ảnh hưởng. Chất lượng câu hỏi tiếp được kiểm tay với 5 cặp câu (ghi vào `US-25-SO-DO.md`, chỉ báo, không có ngưỡng). Bộ gold nhiều lượt nằm ngoài phạm vi.
+- Model dự phòng không được đo eval riêng, vì trạng thái cuối luôn là model chính (S-25-22). Ngưỡng 0,60 và 0,68 chỉ áp dụng cho model chính.
 - Đối chiếu khi `PARTIAL` không có gold riêng. Không đo `eval-align` ở chế độ thiếu vector trong US-25 (ghi ở Ngoài phạm vi).
 
 ## Ngoài phạm vi
@@ -216,9 +311,12 @@ Fixture mới `FixturePdfFactory.frontBackBook(tag)`: PDF có outline và đúng
 - Đo `eval-align` và `eval-discrepancy` ở chế độ thiếu vector.
 - Nhận diện phần đầu/cuối sách cho sách không có outline (mục "Trang 1–10") và theo nội dung trang. Chỉ nhận diện theo tiêu đề mục lục.
 - Embed đoạn `SKIPPED` khi chúng đã có sẵn trong `embedding_cache`: không làm, để `SKIPPED` luôn nghĩa là "không có vector".
-- Đổi model embedding, số chiều, trả phí; slide (bộ slide nhỏ, giữ hành vi US-24).
+- Đổi model embedding **chính** hoặc số chiều; trả phí; model dự phòng thứ ba.
+- Đo eval cho câu hỏi nối tiếp nhiều lượt; lưu cuộc trò chuyện trên server (chỉ lưu ở trình duyệt); chia sẻ cuộc trò chuyện.
+- Tạm dừng/chạy tiếp cho slide (giữ US-24); slide chỉ được thêm model dự phòng + làm lại bằng `REEMBED`.
 
 ## Lịch sử thay đổi
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
-| 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` (US-25) và số liệu outline sách demo | — (chờ duyệt) |
+| 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` (US-25) và số liệu outline sách demo | — |
+| 2 | 2026-12-07 | Theo yêu cầu khi duyệt: R-25-9 model embedding dự phòng (`gemini-embedding-2`, 768 chiều) khi model chính hết hạn mức, kèm `REEMBED` về model chính; R-25-10 hỏi đáp nối tiếp; R-25-11 "Hỏi về mục này" mở hỏi đáp đúng mục. S-25-21..28 | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |

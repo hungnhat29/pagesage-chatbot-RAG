@@ -3,7 +3,7 @@
 Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi trước `feat(US-25): S-25-n …` (xanh).
 
 ## 0. Nền
-- [ ] Spec `approved` (v1) cùng US-24 v4 → commit `spec(US-25): …`
+- [x] Spec `approved` (v2, 2026-12-07, duyệt kèm R-25-9..11) cùng US-24 v4 → commit `spec(US-25): …`
 - [ ] `FixturePdfFactory.frontBackBook(tag)`
 
 ## 1. Dữ liệu + luật
@@ -25,15 +25,26 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 - [ ] S-25-9 – contract `AlignmentPartialContractTest` → `AlignmentPipeline` (`indexPending`, `index_coverage`)
 - [ ] S-25-10 – contract `DiscrepancyPartialContractTest` → `DiscrepancyPipeline` (`QueryEmbedder`, `index_partial`)
 
+## 4b. Model dự phòng (R-25-9)
+- [ ] Kiểm id + `outputDimensionality=768` của `gemini-embedding-2` bằng ListModels (khóa dev, 1 lần, không trong test) → `.env.example`
+- [ ] S-25-21, 23 – contract `FallbackEmbeddingContractTest` → `EmbeddingModels`, `QuotaGate` theo model, `EmbeddingWorker` chuyển model, `embed_model`
+- [ ] S-25-22 – contract `ReembedContractTest` → `ResumeScheduler` tạo `REEMBED`, `ReembedPipeline`, slide dùng model dự phòng
+- [ ] S-25-24 – contract `QaFallbackSearchContractTest` → `SearchRepository` theo model, `QueryEmbedder`, đối chiếu/rà soát cùng model
+
+## 4c. Hỏi đáp nối tiếp + theo mục (R-25-10, R-25-11)
+- [ ] S-25-25 – contract `QaChatContractTest` → `QaController.Ask`, `FollowUpRewriter`, `qa-answer-chat.md`, cắt history
+- [ ] S-25-27 – contract (tiếp) → phạm vi mục, bù đoạn, `SECTION_NOT_IN_COURSE`
+
 ## 5. Giao diện
-- [ ] S-25-11, 17, 18 – `/e2e-from-spec US-25` → `frontend/e2e/US-25.spec.ts` (đỏ)
+- [ ] S-25-11, 17, 18, 26, 28 – `/e2e-from-spec US-25` → `frontend/e2e/US-25.spec.ts` (đỏ)
 - [ ] `DocStatusTag`, `EmbedSkips` – Vitest (đỏ) → component
-- [ ] Trang môn, thư viện, QA, đối chiếu, rà soát, lộ trình (xanh); hồi quy `US-24.spec.ts` (nhãn mới); `/design-guard`
+- [ ] Trang môn, thư viện, QA (trò chuyện + chip mục), đối chiếu, rà soát, lộ trình (xanh); hồi quy `US-11/12/24.spec.ts`; `/design-guard`
 
 ## 6. Eval + đo
 - [ ] S-25-19 – commit `eval(US-25): ngưỡng qa_no_vector, qa_partial_30` (chỉ `thresholds.yaml`) TRƯỚC khi chạy
 - [ ] S-25-19 – unit `test_eval_qa.py` (đỏ) → `vector_mode.py`, `eval_qa.py --vector-mode`
 - [ ] S-25-19 – chạy thật 2 chế độ (CẦN hạn mức chat Gemini) → `eval/results/qa/*_novec-*.json` + ghi kết quả
+- [ ] Kiểm tay 5 cặp câu hỏi tiếp (Gemini thật) → `US-25-SO-DO.md`
 - [ ] S-25-20 – đo tải lên → PARTIAL, → 100 % (cache đoạn); → 100 % khi cache trống sau 15:00 → `docs/sprints/v1.1/US-25-SO-DO.md`
 
 ## 7. Cổng
