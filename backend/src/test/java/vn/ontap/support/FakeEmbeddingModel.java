@@ -8,26 +8,63 @@ import dev.langchain4j.model.output.Response;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Embedding giả, tất định: túi từ băm vào {@code dim} chiều rồi chuẩn hóa.
  * Hai văn bản giống hệt nhau có cosine = 1, nên test điều khiển được thứ hạng tìm kiếm.
+ * US-24: đếm lời gọi {@code embedAll}, ghi các văn bản đã nhận, kịch bản lỗi theo lô ({@link #script}),
+ * nhân độ dài vector ({@link #scale}), chặn bằng latch ({@link #block}). Văn bản chứa {@code ZERO_VECTOR} → vector 0.
  */
 public class FakeEmbeddingModel implements EmbeddingModel {
 
     private final int dim;
-    private final java.util.concurrent.atomic.AtomicInteger failuresLeft = new java.util.concurrent.atomic.AtomicInteger();
-    private volatile java.util.function.Supplier<RuntimeException> failure = () -> new IllegalStateException("fake");
+    private final AtomicInteger failuresLeft = new AtomicInteger();
+    private volatile Supplier<RuntimeException> failure = () -> new IllegalStateException("fake");
+    private final AtomicInteger calls = new AtomicInteger();
+    private final List<String> received = new ArrayList<>();
+    private volatile Function<List<String>, RuntimeException> script;
+    private volatile float scale = 1f;
+    private volatile CountDownLatch block;
 
     public FakeEmbeddingModel(int dim) { this.dim = dim; }
 
     /** {@code embedAll} ném lỗi ở {@code n} lần gọi kế tiếp rồi chạy bình thường. */
-    public void failNext(int n, java.util.function.Supplier<RuntimeException> error) {
+    public void failNext(int n, Supplier<RuntimeException> error) {
         failure = error;
         failuresLeft.set(n);
     }
 
-    public void reset() { failuresLeft.set(0); }
+    /** Mỗi lời gọi {@code embedAll}: hàm trả lỗi để ném (null = chạy bình thường). */
+    public void script(Function<List<String>, RuntimeException> s) { script = s; }
+
+    public void scale(float s) { scale = s; }
+
+    /** Chặn {@code embedAll} tới khi gọi {@link #release()}. */
+    public void block() { block = new CountDownLatch(1); }
+
+    public void release() {
+        CountDownLatch b = block;
+        if (b != null) b.countDown();
+        block = null;
+    }
+
+    public int calls() { return calls.get(); }
+
+    public List<String> received() { synchronized (received) { return List.copyOf(received); } }
+
+    public void reset() {
+        failuresLeft.set(0);
+        release();
+        script = null;
+        scale = 1f;
+        calls.set(0);
+        synchronized (received) { received.clear(); }
+    }
 
     public float[] vector(String text) {
         float[] v = new float[dim];
@@ -45,9 +82,30 @@ public class FakeEmbeddingModel implements EmbeddingModel {
 
     @Override
     public Response<List<Embedding>> embedAll(List<TextSegment> segments) {
+        CountDownLatch b = block;
+        if (b != null) {
+            try {
+                if (!b.await(60, TimeUnit.SECONDS)) throw new IllegalStateException("fake: latch không được mở");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(e);
+            }
+        }
+        calls.incrementAndGet();
+        List<String> texts = segments.stream().map(TextSegment::text).toList();
+        Function<List<String>, RuntimeException> s = script;
+        if (s != null) {
+            RuntimeException e = s.apply(texts);
+            if (e != null) throw e;
+        }
         if (failuresLeft.getAndUpdate(v -> Math.max(0, v - 1)) > 0) throw failure.get();
+        synchronized (received) { received.addAll(texts); }
         List<Embedding> out = new ArrayList<>(segments.size());
-        for (TextSegment s : segments) out.add(Embedding.from(vector(s.text())));
+        for (String t : texts) {
+            float[] v = t.contains("ZERO_VECTOR") ? new float[dim] : vector(t);
+            if (scale != 1f) for (int i = 0; i < v.length; i++) v[i] *= scale;
+            out.add(Embedding.from(v));
+        }
         return Response.from(out);
     }
 

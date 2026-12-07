@@ -33,4 +33,9 @@ public class TestSupportConfig {
 
     @Bean
     FakeEmbeddingModel fakeEmbeddingModel() { return new FakeEmbeddingModel(768); }
+
+    /** US-24: đồng hồ giả — chờ backoff/hạn mức không tốn thời gian thật. */
+    @Bean
+    @org.springframework.context.annotation.Primary
+    FakeClock fakeClock() { return new FakeClock(java.time.Instant.now()); }
 }

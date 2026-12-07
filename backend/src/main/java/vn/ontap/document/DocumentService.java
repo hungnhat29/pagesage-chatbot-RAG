@@ -15,6 +15,7 @@ import vn.ontap.course.CourseRepository;
 import vn.ontap.job.JobRepository;
 import vn.ontap.slides.SlideFormat;
 import vn.ontap.job.JobService;
+import vn.ontap.ingest.IndexSignature;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,7 +24,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.HexFormat;
 
 /** US-01: nhận giáo trình CHÍNH (S-01-1, 2, 3, 6). */
 @Service
@@ -39,11 +44,12 @@ public class DocumentService {
     private final JobRepository jobs;
     private final JobService jobService;
     private final TransactionTemplate tx;
+    private final IndexSignature signature;
     private final Path storageDir;
     private final long maxBytes;
 
     public DocumentService(CourseRepository courses, DocumentRepository documents, JobRepository jobs,
-                           JobService jobService, TransactionTemplate tx,
+                           JobService jobService, TransactionTemplate tx, IndexSignature signature,
                            @Value("${app.storage.dir}") String storageDir,
                            @Value("${app.upload.max-bytes}") long maxBytes) {
         this.courses = courses;
@@ -51,6 +57,7 @@ public class DocumentService {
         this.jobs = jobs;
         this.jobService = jobService;
         this.tx = tx;
+        this.signature = signature;
         this.storageDir = Path.of(storageDir).toAbsolutePath();
         this.maxBytes = maxBytes;
     }
@@ -77,8 +84,9 @@ public class DocumentService {
                 existing.ifPresent(old -> documents.delete(old.id()));
                 long docId = documents.insert(courseId, role, filename, file.getSize());
                 Path target = storageDir.resolve("doc-" + docId + ".pdf");
-                store(file, target);
+                String sha256 = store(file, target);
                 documents.setStoragePath(docId, target.toString());
+                documents.setContent(docId, sha256, signature.value());
                 long jobId = jobs.insert(docId);
                 return new UploadResult(docId, jobId);
             });
@@ -130,14 +138,19 @@ public class DocumentService {
         return name.length() > 512 ? name.substring(0, 512) : name;
     }
 
-    private void store(MultipartFile file, Path target) {
+    /** Ghi tệp và tính SHA-256 trong cùng một lượt đọc (R-24-5a, S-24-26). @return hex SHA-256 */
+    private String store(MultipartFile file, Path target) {
         try {
             Files.createDirectories(storageDir);
-            try (InputStream in = file.getInputStream()) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            try (InputStream in = new DigestInputStream(file.getInputStream(), digest)) {
                 Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             }
+            return HexFormat.of().formatHex(digest.digest());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

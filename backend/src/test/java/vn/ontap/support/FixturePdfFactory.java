@@ -162,6 +162,44 @@ public final class FixturePdfFactory {
         }
     }
 
+    /**
+     * US-24: PDF không bookmark, {@code n} trang, mỗi trang đúng 60 từ có từ riêng {@code tag} → văn bản đoạn không trùng
+     * với test khác (cache theo đoạn) và bytes không trùng (cache theo file). Mỗi 10 trang = 1 mục = 2 đoạn (5 trang/đoạn).
+     * {@code inject}: số trang → từ chèn thêm thay cho một từ (vd "POISON", "ZERO_VECTOR").
+     */
+    public static byte[] uniqueBook(String tag, int n, java.util.Map<Integer, String> inject) {
+        List<String> pages = new ArrayList<>();
+        for (int i = 1; i <= n; i++) pages.add(uniquePage(tag, i, inject.get(i)));
+        return pages(pages);
+    }
+
+    public static byte[] uniqueBook(String tag, int n) { return uniqueBook(tag, n, java.util.Map.of()); }
+
+    /** Một trang 60 từ: {@code tag} + "p{i}" + 57 từ chủ đề (+ từ chèn thay từ cuối). */
+    public static String uniquePage(String tag, int i, String injected) {
+        List<String> w = new ArrayList<>(List.of(body(tag + i, 58).get(0).split(" ")));
+        w.add(0, tag + "p" + i);
+        w.add(0, tag);
+        w = new ArrayList<>(w.subList(0, 60));
+        if (injected != null) w.set(59, injected);
+        return String.join(" ", w);
+    }
+
+    /** PDF không bookmark từ đúng các trang chữ đã cho (chân trang = số trang). */
+    public static byte[] pages(List<String> pageTexts) {
+        try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            for (int i = 0; i < pageTexts.size(); i++) {
+                PDPage page = new PDPage();
+                doc.addPage(page);
+                write(doc, page, wrap(pageTexts.get(i)), Integer.toString(i + 1));
+            }
+            doc.save(out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** PDF không bookmark, không chữ (xử lý xong nhưng 0 đoạn). */
     public static byte[] blankPages(int n) {
         try (PDDocument doc = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {

@@ -1,0 +1,101 @@
+package vn.ontap.ingest;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.sql.Array;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Hàng đợi embedding theo từng đoạn, lưu trong Postgres (R-24-1, R-24-2). Nhận việc bằng
+ * {@code FOR UPDATE SKIP LOCKED} + hạn giữ ({@code embed_lease_until}): hai worker không bao giờ nhận cùng một đoạn (S-24-5),
+ * đoạn của worker đã chết được nhận lại khi hết hạn giữ (S-24-6).
+ */
+@Repository
+public class EmbeddingQueue {
+
+    public record Claimed(long id, int ord, String text, int wordCount) {}
+
+    public record Counts(int total, int done, int failed) {
+        public int pending() { return total - done - failed; }
+    }
+
+    private final JdbcTemplate jdbc;
+    private final int leaseMinutes;
+
+    public EmbeddingQueue(JdbcTemplate jdbc, EmbeddingProperties props) {
+        this.jdbc = jdbc;
+        this.leaseMinutes = props.leaseMinutes() > 0 ? props.leaseMinutes() : 10;
+    }
+
+    /** Nhận tối đa {@code limit} đoạn PENDING chưa bị giữ (hoặc hết hạn giữ), theo thứ tự {@code ord}. */
+    public List<Claimed> claim(long documentId, int limit) {
+        List<Claimed> out = new ArrayList<>(jdbc.query("""
+                update chunk set embed_lease_until = now() + make_interval(mins => ?)
+                where id in (select id from chunk
+                             where document_id = ? and embed_status = 'PENDING'
+                               and (embed_lease_until is null or embed_lease_until < now())
+                             order by ord limit ? for update skip locked)
+                returning id, ord, text, token_count""",
+                (rs, i) -> new Claimed(rs.getLong("id"), rs.getInt("ord"), rs.getString("text"), rs.getInt("token_count")),
+                leaseMinutes, documentId, limit));
+        out.sort(Comparator.comparingInt(Claimed::ord));
+        return out;
+    }
+
+    /** Ghi vector + DONE; {@code countAttempt=false} khi lấy từ cache (không gọi Gemini). */
+    public void markDone(List<Long> ids, List<float[]> vectors, boolean countAttempt) {
+        List<Object[]> args = new ArrayList<>(ids.size());
+        for (int i = 0; i < ids.size(); i++) {
+            args.add(new Object[]{IndexRepository.vectorLiteral(vectors.get(i)), countAttempt ? 1 : 0, ids.get(i)});
+        }
+        jdbc.batchUpdate("""
+                update chunk set embedding = ?::vector, embed_status = 'DONE', embed_attempts = embed_attempts + ?,
+                                 embed_error = null, embed_lease_until = null
+                where id = ?""", args);
+    }
+
+    public void markFailed(List<Long> ids, String error) {
+        jdbc.update("""
+                update chunk set embed_status = 'FAILED', embed_attempts = embed_attempts + 1, embed_error = ?,
+                                 embed_lease_until = null
+                where id = any(?)""", ps -> {
+            ps.setString(1, error);
+            ps.setArray(2, ids(ps.getConnection(), ids));
+        });
+    }
+
+    /** Một lần gọi đã kết thúc mà đoạn vẫn PENDING (lô bị chia nhỏ, hoặc tạm dừng). */
+    public void countAttempt(List<Long> ids) {
+        jdbc.update("update chunk set embed_attempts = embed_attempts + 1 where id = any(?)",
+                ps -> ps.setArray(1, ids(ps.getConnection(), ids)));
+    }
+
+    /** Thả các đoạn còn PENDING để lần chạy sau nhận lại ngay. */
+    public void release(List<Long> ids) {
+        if (ids.isEmpty()) return;
+        jdbc.update("update chunk set embed_lease_until = null where id = any(?) and embed_status = 'PENDING'",
+                ps -> ps.setArray(1, ids(ps.getConnection(), ids)));
+    }
+
+    /** "Chạy lại"/"Chạy tiếp ngay": đoạn FAILED được xếp lại hàng (giữ số lần thử). */
+    public int requeueFailed(long documentId) {
+        return jdbc.update("""
+                update chunk set embed_status = 'PENDING', embed_error = null, embed_lease_until = null
+                where document_id = ? and embed_status = 'FAILED'""", documentId);
+    }
+
+    public Counts counts(long documentId) {
+        return jdbc.queryForObject("""
+                select count(*) total, count(*) filter (where embed_status = 'DONE') done,
+                       count(*) filter (where embed_status = 'FAILED') failed
+                from chunk where document_id = ?""",
+                (rs, i) -> new Counts(rs.getInt("total"), rs.getInt("done"), rs.getInt("failed")), documentId);
+    }
+
+    private static Array ids(java.sql.Connection c, List<Long> ids) throws java.sql.SQLException {
+        return c.createArrayOf("bigint", ids.toArray());
+    }
+}

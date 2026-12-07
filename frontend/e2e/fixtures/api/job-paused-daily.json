@@ -1,0 +1,4 @@
+{ "id": 7, "documentId": 11, "status": "PAUSED", "progress": 70,
+  "stage": "Hết hạn mức ngày của Gemini — tự chạy tiếp lúc 15:01 07/12 (giờ Việt Nam)", "error": null,
+  "embeddedChunks": 432, "totalChunks": 864, "failedChunks": 0, "waitReason": "DAILY_QUOTA",
+  "resumeAt": "2026-12-07T08:01:00Z", "apiCalls": 9 }

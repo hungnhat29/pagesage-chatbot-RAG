@@ -2,8 +2,8 @@ package vn.ontap.ingest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.ontap.ai.AiErrors;
 import vn.ontap.common.Messages;
 import vn.ontap.document.DocumentRepository;
@@ -13,8 +13,13 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Xử lý một giáo trình (S-01-4, 5, 9, 10). Tiến độ: đọc PDF 0–30%, chia đoạn 30–40%, tạo chỉ mục 40–100%.
- * Embedding theo lô, nghỉ {@code batch-delay-ms} giữa các lô để giãn tốc độ gọi Gemini.
+ * Xử lý một giáo trình (US-01, US-24). Tiến độ: đọc PDF 0–30 %, chia đoạn 30–40 %, tạo chỉ mục 40–100 % theo số đoạn DONE.
+ * <ol>
+ *   <li>Tài liệu đã có đoạn (chạy tiếp/chạy lại/khởi động lại) → bỏ qua đọc PDF (S-24-3, 4).</li>
+ *   <li>Chưa có đoạn → dùng lại chỉ mục của tài liệu cùng nội dung nếu có (S-24-20), không thì đọc PDF và lưu mục lục + đoạn
+ *       PENDING trong một transaction (S-24-1).</li>
+ *   <li>{@link EmbeddingWorker} lấp vector; kết thúc READY, PARTIAL (đoạn lỗi hoặc tạm dừng) hoặc FAILED.</li>
+ * </ol>
  */
 @Component
 public class IngestPipeline {
@@ -24,50 +29,48 @@ public class IngestPipeline {
     private final JobRepository jobs;
     private final DocumentRepository documents;
     private final IndexRepository index;
-    private final Embedder embedder;
+    private final IndexReuse reuse;
+    private final EmbeddingQueue queue;
+    private final EmbeddingWorker worker;
+    private final IngestTexts texts;
+    private final TransactionTemplate tx;
     private final PdfOutlineParser parser = new PdfOutlineParser();
     private final Chunker chunker = new Chunker();
-    private final int batchSize;
-    private final long batchDelayMs;
 
-    public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index, Embedder embedder,
-                          @Value("${app.embedding.batch-size}") int batchSize,
-                          @Value("${app.embedding.batch-delay-ms}") long batchDelayMs) {
+    public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index, IndexReuse reuse,
+                          EmbeddingQueue queue, EmbeddingWorker worker, IngestTexts texts, TransactionTemplate tx) {
         this.jobs = jobs;
         this.documents = documents;
         this.index = index;
-        this.embedder = embedder;
-        this.batchSize = batchSize;
-        this.batchDelayMs = batchDelayMs;
+        this.reuse = reuse;
+        this.queue = queue;
+        this.worker = worker;
+        this.texts = texts;
+        this.tx = tx;
     }
 
-    public void run(long jobId) {
+    public void run(long jobId) { run(jobId, false); }
+
+    /** @param includeFailed "Chạy lại"/"Chạy tiếp ngay": xếp lại cả đoạn FAILED (S-24-3, S-24-18b) */
+    public void run(long jobId, boolean includeFailed) {
         var job = jobs.findById(jobId).orElse(null);
         if (job == null) return;
         var doc = documents.findById(job.documentId()).orElse(null);
         if (doc == null) return;
         long started = System.currentTimeMillis();
-        jobs.start(jobId);
+        boolean resuming = index.hasChunks(doc.id());
+        jobs.start(jobId, resuming);
         try {
-            ParsedDocument parsed = parser.parse(Path.of(doc.storagePath()),
-                    pct -> jobs.progress(jobId, pct * 30 / 100, "Đọc PDF"));
-            index.clear(doc.id());
-            List<Long> sectionIds = index.insertSections(doc.id(), parsed.sections());
-            jobs.progress(jobId, 35, "Chia đoạn");
-            List<ChunkDraft> chunks = chunker.chunk(parsed);
-            jobs.progress(jobId, 40, "Tạo chỉ mục");
-            for (int from = 0; from < chunks.size(); from += batchSize) {
-                List<ChunkDraft> batch = chunks.subList(from, Math.min(chunks.size(), from + batchSize));
-                List<float[]> vectors = embedWithLimits(jobId, batch);
-                index.insertChunks(doc.id(), sectionIds, batch, vectors);
-                int done = from + batch.size();
-                jobs.progress(jobId, 40 + 60 * done / chunks.size(), "Tạo chỉ mục");
-                if (done < chunks.size() && batchDelayMs > 0) Thread.sleep(batchDelayMs);
+            boolean reused = false;
+            if (!resuming) {
+                reused = reuse.tryCopy(doc.id(), doc.contentSha256(), doc.indexSignature());
+                if (!reused) parseAndStore(jobId, doc);
             }
-            documents.markReady(doc.id(), parsed.pageCount(), parsed.warning());
-            jobs.done(jobId);
-            log.info("ingest document={} pages={} sections={} chunks={} ms={}", doc.id(), parsed.pageCount(),
-                    parsed.sections().size(), chunks.size(), System.currentTimeMillis() - started);
+            if (includeFailed) queue.requeueFailed(doc.id());
+            EmbeddingWorker.Outcome outcome = worker.drain(jobId, doc.id());
+            finish(jobId, doc.id(), outcome, reused);
+            log.info("ingest document={} resuming={} reused={} outcome={} ms={}", doc.id(), resuming, reused, outcome,
+                    System.currentTimeMillis() - started);
         } catch (PdfUnreadableException e) {
             fail(jobId, doc.id(), Messages.PDF_UNREADABLE, e);
         } catch (InterruptedException e) {
@@ -78,11 +81,39 @@ public class IngestPipeline {
         }
     }
 
-    /** S-01-14: chờ theo hạn mức token/đoạn mỗi phút; gặp 429 thì chờ rồi thử lại. */
-    private List<float[]> embedWithLimits(long jobId, List<ChunkDraft> batch) throws InterruptedException {
-        return embedder.embedAll(batch.stream().map(ChunkDraft::text).toList(),
-                batch.stream().map(ChunkDraft::wordCount).toList(),
-                () -> jobs.progress(jobId, 0, "Chờ hạn mức Gemini…"));
+    private void parseAndStore(long jobId, DocumentRepository.DocumentRow doc) throws PdfUnreadableException {
+        ParsedDocument parsed = parser.parse(Path.of(doc.storagePath()),
+                pct -> jobs.progress(jobId, pct * 30 / 100, "Đọc PDF"));
+        jobs.progress(jobId, 35, "Chia đoạn");
+        List<ChunkDraft> chunks = chunker.chunk(parsed);
+        tx.executeWithoutResult(status -> {
+            index.clear(doc.id());
+            List<Long> sectionIds = index.insertSections(doc.id(), parsed.sections());
+            index.insertChunks(doc.id(), sectionIds, chunks);
+            documents.setParsed(doc.id(), parsed.pageCount(), parsed.warning());
+        });
+        jobs.progress(jobId, 40, "Tạo chỉ mục");
+    }
+
+    private void finish(long jobId, long documentId, EmbeddingWorker.Outcome outcome, boolean reused) {
+        switch (outcome) {
+            case EmbeddingWorker.Outcome.Completed c when c.failed() == 0 -> {
+                documents.setStatus(documentId, "READY");
+                jobs.done(jobId, reused && jobs.apiCalls(jobId) == 0 ? Messages.STAGE_REUSED : Messages.STAGE_DONE);
+            }
+            case EmbeddingWorker.Outcome.Completed c -> {
+                documents.setStatus(documentId, "PARTIAL");
+                jobs.done(jobId, String.format(Messages.STAGE_DONE_WITH_FAILED, c.failed()));
+            }
+            case EmbeddingWorker.Outcome.Paused p -> {
+                documents.setStatus(documentId, "PARTIAL");
+                jobs.pause(jobId, p.reason().name(), p.resumeAt(), texts.paused(p.reason(), p.resumeAt()));
+            }
+            case EmbeddingWorker.Outcome.Failed f -> {
+                jobs.fail(jobId, f.message());
+                documents.setStatus(documentId, "FAILED");
+            }
+        }
     }
 
     private void fail(long jobId, long documentId, String message, Exception e) {

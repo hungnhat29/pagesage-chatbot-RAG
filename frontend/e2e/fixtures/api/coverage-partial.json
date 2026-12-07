@@ -1,0 +1,9 @@
+{ "documentId": 11, "status": "PARTIAL", "embeddedChunks": 433, "totalChunks": 864, "failedChunks": 0,
+  "indexedThroughPrintedPage": 226, "lastPrintedPage": 720, "chaptersComplete": 5, "chaptersTotal": 22,
+  "features": [
+    { "key": "TOC", "label": "Mục lục và trang của từng tiểu mục", "available": true, "reason": null },
+    { "key": "QA", "label": "Hỏi đáp có trích dẫn", "available": false, "reason": "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong." },
+    { "key": "ALIGN", "label": "Đối chiếu slide ↔ sách", "available": false, "reason": "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong." },
+    { "key": "DISCREPANCY", "label": "Rà soát chỗ slide lệch sách", "available": false, "reason": "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong." },
+    { "key": "STUDY_PATH", "label": "Lộ trình ôn", "available": false, "reason": "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong." }
+  ] }

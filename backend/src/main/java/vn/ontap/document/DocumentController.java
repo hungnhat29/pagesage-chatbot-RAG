@@ -23,19 +23,23 @@ import java.util.Map;
 @RestController
 public class DocumentController {
 
+    /** {@code indexState}: DONE | PARTIAL | PENDING | NONE, gộp cả mục con (S-24-31). */
     public record TocSection(long id, String number, String title, int level, int pdfPage, int printedPage,
-                             List<TocSection> children) {}
+                             String indexState, List<TocSection> children) {}
 
     public record Toc(long documentId, String role, String warning, List<TocSection> sections) {}
 
     private final DocumentService service;
     private final DocumentRepository documents;
     private final JdbcTemplate jdbc;
+    private final CoverageService coverage;
 
-    public DocumentController(DocumentService service, DocumentRepository documents, JdbcTemplate jdbc) {
+    public DocumentController(DocumentService service, DocumentRepository documents, JdbcTemplate jdbc,
+                              CoverageService coverage) {
         this.service = service;
         this.documents = documents;
         this.jdbc = jdbc;
+        this.coverage = coverage;
     }
 
     @PostMapping(path = "/api/courses/{id}/documents", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -58,15 +62,23 @@ public class DocumentController {
                 rs.getLong("id"), (Long) rs.getObject("parent_id"), rs.getString("number"), rs.getString("title"),
                 rs.getInt("level"), rs.getInt("pdf_page"), rs.getInt("printed_page")), id);
 
+        Map<Long, CoverageService.SectionCount> counts = coverage.sectionCounts(id);
         Map<Long, List<TocSection>> children = new LinkedHashMap<>();
         for (Row r : rows) children.put(r.id(), new ArrayList<>());
         List<TocSection> roots = new ArrayList<>();
         for (Row r : rows) {
+            String state = counts.getOrDefault(r.id(), new CoverageService.SectionCount(0, 0)).state();
             TocSection node = new TocSection(r.id(), r.number(), r.title(), r.level(), r.pdfPage(), r.printedPage(),
-                    children.get(r.id()));
+                    state, children.get(r.id()));
             if (r.parentId() == null || !children.containsKey(r.parentId())) roots.add(node);
             else children.get(r.parentId()).add(node);
         }
         return new Toc(doc.id(), doc.role(), doc.warning(), roots);
+    }
+
+    /** Độ phủ chỉ mục + tính năng dùng được (S-24-30). */
+    @GetMapping("/api/documents/{id}/coverage")
+    public CoverageService.Coverage coverage(@PathVariable long id) {
+        return coverage.coverage(id);
     }
 }

@@ -1,0 +1,3 @@
+{ "id": 7, "documentId": 11, "status": "FAILED", "progress": 70, "stage": "Lỗi",
+  "error": "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại.",
+  "embeddedChunks": 433, "totalChunks": 864, "failedChunks": 48, "waitReason": null, "resumeAt": null, "apiCalls": 10 }

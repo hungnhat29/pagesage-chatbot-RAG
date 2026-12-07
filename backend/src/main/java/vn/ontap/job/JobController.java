@@ -26,4 +26,11 @@ public class JobController {
     public JobRepository.JobView retry(@PathVariable long id) {
         return service.retry(id);
     }
+
+    /** "Chạy tiếp ngay" (S-24-18). */
+    @PostMapping("/{id}/resume")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public JobRepository.JobView resume(@PathVariable long id) {
+        return service.resume(id);
+    }
 }

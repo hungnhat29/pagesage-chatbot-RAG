@@ -33,17 +33,22 @@ public class IndexRepository {
         return ids;
     }
 
-    public void insertChunks(long documentId, List<Long> sectionIds, List<ChunkDraft> chunks, List<float[]> vectors) {
+    /** R-24-1: đoạn được lưu trước khi có vector — {@code embedding NULL}, {@code tsv} có sẵn, {@code PENDING}. */
+    public void insertChunks(long documentId, List<Long> sectionIds, List<ChunkDraft> chunks) {
         List<Object[]> args = new ArrayList<>(chunks.size());
-        for (int i = 0; i < chunks.size(); i++) {
-            ChunkDraft c = chunks.get(i);
+        for (ChunkDraft c : chunks) {
             String text = clean(c.text());
             args.add(new Object[]{documentId, sectionIds.get(c.sectionIndex()), c.ord(), text, c.printedPage(),
-                    c.pdfPage(), c.wordCount(), vectorLiteral(vectors.get(i)), text + " " + CamelCaseSplitter.expand(text)});
+                    c.pdfPage(), c.wordCount(), text + " " + CamelCaseSplitter.expand(text)});
         }
         jdbc.batchUpdate("""
-                insert into chunk(document_id, section_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv)
-                values (?, ?, ?, ?, 'TEXT', ?, ?, ?, ?::vector, to_tsvector('english', ?))""", args);
+                insert into chunk(document_id, section_id, ord, text, kind, page, pdf_page, token_count, tsv, embed_status)
+                values (?, ?, ?, ?, 'TEXT', ?, ?, ?, to_tsvector('english', ?), 'PENDING')""", args);
+    }
+
+    public boolean hasChunks(long documentId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from chunk where document_id = ?)",
+                Boolean.class, documentId));
     }
 
     public static String vectorLiteral(float[] v) {

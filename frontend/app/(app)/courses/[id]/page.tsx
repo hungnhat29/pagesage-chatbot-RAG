@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, FILE_TOO_LARGE, MAX_UPLOAD_BYTES, api, loadErrorMessage } from "@/lib/api";
-import type { Course, Job, Toc, TocSection } from "@/lib/types";
+import type { Course, Coverage, Job, Toc, TocSection } from "@/lib/types";
+import { formatVnTime } from "@/lib/time";
 import { CourseHeader } from "@/components/CourseHeader";
 import { CourseTabs } from "@/components/CourseTabs";
+import { IndexCoverage } from "@/components/IndexCoverage";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ReplaceDialog } from "@/components/ReplaceDialog";
@@ -14,8 +16,32 @@ import { TocTree } from "@/components/TocTree";
 import { UploadTray } from "@/components/UploadTray";
 
 const POLL_MS = 1500;
+/** Job PAUSED: kiểm thưa hơn để thấy job tự chạy tiếp lúc 15:01 (US-24). */
+const PAUSED_POLL_MS = 30_000;
 
-/** Trang môn học: tải giáo trình CHÍNH, tiến độ xử lý, chạy lại, thay thế, mục lục (US-01). */
+const WAIT_TEXT: Record<string, string> = {
+  RATE_LIMIT: "Đang chờ hạn mức Gemini (429), hệ thống tự thử lại.",
+  OVERLOADED: "Gemini đang quá tải (503), hệ thống tự thử lại.",
+};
+
+/** Câu trong document-partial (S-24-19). */
+function partialText(job: Job | null): string {
+  const done = `đã tạo chỉ mục ${job?.embeddedChunks ?? 0}/${job?.totalChunks ?? 0} đoạn`;
+  if (job?.status === "PAUSED" && job.resumeAt) {
+    const at = formatVnTime(job.resumeAt);
+    const next = job.waitReason === "OVERLOADED"
+      ? `Gemini đang quá tải, tự chạy tiếp lúc ${at} (giờ Việt Nam).`
+      : `Phần còn lại tự chạy sau khi hạn mức Gemini reset lúc ${at} (giờ Việt Nam).`;
+    return `Đang hoàn tất: ${done}. ${next}`;
+  }
+  if (job && (job.failedChunks ?? 0) > 0) return `Đang hoàn tất: ${job.failedChunks} đoạn chưa tạo được chỉ mục.`;
+  return `Đang hoàn tất: ${done}.`;
+}
+
+/**
+ * Trang môn học: tải giáo trình CHÍNH, tiến độ xử lý, chạy lại, thay thế, mục lục (US-01); tiến độ theo đoạn, lý do chờ,
+ * tài liệu PARTIAL + "Chạy tiếp ngay", phần đã giữ lại khi job hỏng giữa chừng (US-24).
+ */
 export default function CoursePage() {
   const courseId = Number(useParams<{ id: string }>().id);
   const replaceInputId = useId();
@@ -23,6 +49,7 @@ export default function CoursePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [job, setJob] = useState<Job | null>(null);
   const [toc, setToc] = useState<Toc | null>(null);
+  const [coverage, setCoverage] = useState<Coverage | null>(null);
   const [selected, setSelected] = useState<TocSection | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -35,15 +62,19 @@ export default function CoursePage() {
         .getCourse(courseId)
         .then(async (c) => {
           let doc = c.mainDocument;
+          let j: Job | null = null;
           if (doc && doc.status !== "READY" && doc.jobId) {
-            const j = await api.getJob(doc.jobId);
+            j = await api.getJob(doc.jobId);
             setJob(j);
             // job đã xong nhưng thông tin môn đọc trước đó còn cũ → đọc lại một lần
             if (j.status === "DONE") c = await api.getCourse(courseId);
             doc = c.mainDocument;
           }
+          // US-24: PARTIAL, hoặc FAILED nhưng đã lưu được đoạn → vẫn mở mục lục + báo phần đã giữ lại
+          const kept = doc?.status === "PARTIAL" || (doc?.status === "FAILED" && (j?.totalChunks ?? 0) > 0);
           setCourse(c);
-          setToc(doc?.status === "READY" ? await api.getToc(doc.id) : null);
+          setToc(doc && (doc.status === "READY" || kept) ? await api.getToc(doc.id) : null);
+          setCoverage(doc && kept ? await api.getCoverage(doc.id).catch(() => null) : null);
         })
         .catch((e: unknown) => setLoadError(loadErrorMessage(e))),
     [courseId],
@@ -54,17 +85,18 @@ export default function CoursePage() {
   }, [loadCourse]);
 
   // Poll tiến độ khi job chưa kết thúc; tiến độ lấy từ DB nên tải lại trang vẫn đúng (S-01-4).
+  // PAUSED poll thưa để thấy job tự chạy tiếp (S-24-19).
   useEffect(() => {
-    if (!job || (job.status !== "PENDING" && job.status !== "RUNNING")) return;
+    if (!job || (job.status !== "PENDING" && job.status !== "RUNNING" && job.status !== "PAUSED")) return;
     const t = setTimeout(async () => {
       try {
         const next = await api.getJob(job.id);
         setJob(next);
-        if (next.status === "DONE" || next.status === "FAILED") await loadCourse();
+        if (next.status !== job.status && next.status !== "PENDING" && next.status !== "RUNNING") await loadCourse();
       } catch {
         setJob({ ...job }); // thử lại ở lượt sau
       }
-    }, POLL_MS);
+    }, job.status === "PAUSED" ? PAUSED_POLL_MS : POLL_MS);
     return () => clearTimeout(t);
   }, [job, loadCourse]);
 
@@ -78,6 +110,7 @@ export default function CoursePage() {
     try {
       const r = await api.uploadDocument(courseId, file, replace);
       setToc(null);
+      setCoverage(null);
       setSelected(null);
       setJob({ id: r.jobId, documentId: r.documentId, status: "PENDING", progress: 0, stage: null, error: null });
       setCourse(await api.getCourse(courseId));
@@ -90,11 +123,11 @@ export default function CoursePage() {
     }
   }
 
-  async function retry() {
+  async function retry(resume = false) {
     if (!job) return;
     setRetrying(true);
     try {
-      setJob(await api.retryJob(job.id));
+      setJob(await (resume ? api.resumeJob(job.id) : api.retryJob(job.id)));
     } catch (e) {
       setUploadError((e as ApiError).message);
     } finally {
@@ -117,7 +150,12 @@ export default function CoursePage() {
   const running = job && (job.status === "PENDING" || job.status === "RUNNING");
   const failed = job?.status === "FAILED" || (!running && doc?.status === "FAILED");
   const ready = !running && !failed && doc?.status === "READY";
+  const partial = !running && !failed && doc?.status === "PARTIAL";
   const progress = job?.progress ?? 0;
+  const totalChunks = job?.totalChunks ?? 0;
+  const waitText = job?.waitReason ? WAIT_TEXT[job.waitReason] : undefined;
+  const showToc = toc && (ready || partial || (failed && totalChunks > 0));
+  const showCoverage = coverage && coverage.totalChunks > 0 && (partial || failed);
 
   return (
     <div className="flex flex-col gap-7">
@@ -142,6 +180,7 @@ export default function CoursePage() {
             <div className="flex flex-wrap items-center gap-2.5">
               {ready && <span className="pill-tag tag-success">Sẵn sàng</span>}
               {running && <span className="pill-tag tag-warning">Đang xử lý</span>}
+              {partial && <span className="pill-tag tag-info">Đang hoàn tất</span>}
               {failed && <span className="pill-tag tag-conflict">Lỗi xử lý</span>}
               {!running && (
                 <>
@@ -172,6 +211,27 @@ export default function CoursePage() {
               <p data-testid="job-status" className="t-body-sm text-text" aria-live="polite">
                 Đang xử lý giáo trình… {progress}%
               </p>
+              {totalChunks > 0 && (
+                <p data-testid="job-detail" className="t-body-sm text-muted">
+                  Đã tạo chỉ mục {job?.embeddedChunks ?? 0}/{totalChunks} đoạn
+                </p>
+              )}
+              {waitText && (
+                <p data-testid="job-wait" className="notice-warning t-body-sm" aria-live="polite">{waitText}</p>
+              )}
+            </div>
+          )}
+
+          {partial && (
+            <div className="flex flex-col items-start gap-sm">
+              <p data-testid="document-partial" className="notice-info t-body-sm">{partialText(job)}</p>
+              {showCoverage && <IndexCoverage coverage={coverage} />}
+              {job && (
+                <button type="button" data-testid="resume-button" className="btn btn-primary" onClick={() => retry(true)}
+                        disabled={retrying}>
+                  {retrying ? <><Loader /> Đang xử lý…</> : "Chạy tiếp ngay"}
+                </button>
+              )}
             </div>
           )}
 
@@ -180,8 +240,9 @@ export default function CoursePage() {
               <p role="alert" data-testid="job-error" className="notice-error t-body-sm">
                 {job?.error ?? "Có lỗi khi xử lý giáo trình. Bạn bấm Chạy lại."}
               </p>
+              {showCoverage && <IndexCoverage coverage={coverage} />}
               {job && (
-                <button type="button" className="btn btn-primary" onClick={retry} disabled={retrying}>
+                <button type="button" className="btn btn-primary" onClick={() => retry()} disabled={retrying}>
                   {retrying ? <><Loader /> Đang xử lý…</> : "Chạy lại"}
                 </button>
               )}
@@ -192,13 +253,14 @@ export default function CoursePage() {
 
       {uploadError && <p role="alert" data-testid="upload-error" className="notice-error t-body-sm">{uploadError}</p>}
 
-      {ready && toc && (
+      {showToc && (
         <section aria-label="Mục lục giáo trình" className="flex flex-col gap-md">
           {toc.warning && <p data-testid="toc-warning" className="notice-warning t-body-sm">{toc.warning}</p>}
           <div className="flex flex-col items-start gap-lg md:flex-row">
             <div className="card flex w-full shrink-0 flex-col gap-3 px-3 py-4.5 md:w-95">
               <h2 className="t-h3 px-1.5">Mục lục</h2>
-              <TocTree sections={toc.sections} selectedId={selected?.id ?? null} onSelect={setSelected} />
+              <TocTree sections={toc.sections} selectedId={selected?.id ?? null} onSelect={setSelected}
+                       showIndexState={!ready} />
             </div>
             <article data-testid="section-detail" className="card flex w-full min-w-0 flex-1 flex-col gap-md px-xl py-7" aria-live="polite">
               {selected ? (
