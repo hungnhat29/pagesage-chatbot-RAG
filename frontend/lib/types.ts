@@ -1,7 +1,11 @@
 // Hợp đồng API theo specs/US-01/plan.md và specs/US-11/plan.md
 export type Role = "MAIN" | "SECONDARY";
-export type DocumentStatus = "PROCESSING" | "READY" | "FAILED";
-export type JobStatus = "PENDING" | "RUNNING" | "DONE" | "FAILED";
+export type DocumentStatus = "PROCESSING" | "READY" | "PARTIAL" | "FAILED";
+export type JobStatus = "PENDING" | "RUNNING" | "PAUSED" | "DONE" | "FAILED";
+/** US-24: lý do chờ khi tạo chỉ mục. */
+export type WaitReason = "RATE_LIMIT" | "OVERLOADED" | "DAILY_QUOTA";
+/** US-24 S-24-31: trạng thái chỉ mục của một mục (gộp mục con). */
+export type IndexState = "DONE" | "PARTIAL" | "PENDING" | "NONE";
 
 export interface DocumentSummary {
   id: number;
@@ -49,6 +53,13 @@ export interface Job {
   progress: number;
   stage: string | null;
   error: string | null;
+  /** US-24 (S-24-27): backend cũ có thể chưa trả → coi như 0/null. */
+  embeddedChunks?: number;
+  totalChunks?: number;
+  failedChunks?: number;
+  waitReason?: WaitReason | null;
+  resumeAt?: string | null;
+  apiCalls?: number;
 }
 
 export interface TocSection {
@@ -58,7 +69,24 @@ export interface TocSection {
   level: number;
   pdfPage: number;
   printedPage: number;
+  indexState?: IndexState;
   children: TocSection[];
+}
+
+export type FeatureKey = "TOC" | "QA" | "ALIGN" | "DISCREPANCY" | "STUDY_PATH";
+
+/** US-24 S-24-30: GET /api/documents/{id}/coverage. */
+export interface Coverage {
+  documentId: number;
+  status: DocumentStatus;
+  embeddedChunks: number;
+  totalChunks: number;
+  failedChunks: number;
+  indexedThroughPrintedPage: number | null;
+  lastPrintedPage: number | null;
+  chaptersComplete: number;
+  chaptersTotal: number;
+  features: { key: FeatureKey; label: string; available: boolean; reason: string | null }[];
 }
 
 export interface Toc {

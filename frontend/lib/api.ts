@@ -1,4 +1,4 @@
-import type { AlignmentView, DiscrepancyEstimate, DiscrepancyItem, DiscrepancyView, ChunkView, Course, Job, QaResult, ReadingList, SlidesView, StudyPath, Toc, UploadResult } from "./types";
+import type { AlignmentView, DiscrepancyEstimate, DiscrepancyItem, DiscrepancyView, ChunkView, Course, Coverage, Job, QaResult, ReadingList, SlidesView, StudyPath, Toc, UploadResult } from "./types";
 
 export const GENERIC_ERROR = "Không tải được dữ liệu. Bạn thử tải lại trang.";
 /** S-12-7: thao tác (hỏi, tải tệp…) không tới được máy chủ. Tải trang lỗi vẫn hiện GENERIC_ERROR qua loadErrorMessage. */
@@ -83,6 +83,8 @@ export const api = {
     request<{ sectionId: number; done: boolean }>(`/api/courses/${courseId}/study-path/${sectionId}`, jsonInit("PATCH", { done })),
   getJob: (id: number) => request<Job>(`/api/jobs/${id}`),
   retryJob: (id: number) => request<Job>(`/api/jobs/${id}/retry`, { method: "POST" }),
+  resumeJob: (id: number) => request<Job>(`/api/jobs/${id}/resume`, { method: "POST" }),
+  getCoverage: (documentId: number) => request<Coverage>(`/api/documents/${documentId}/coverage`),
   getToc: (documentId: number) => request<Toc>(`/api/documents/${documentId}/toc`),
   ask: (courseId: number, question: string) => request<QaResult>(`/api/courses/${courseId}/qa`, jsonInit("POST", { question })),
   getChunk: (id: number) => request<ChunkView>(`/api/chunks/${id}`),

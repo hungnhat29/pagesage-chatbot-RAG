@@ -141,5 +141,6 @@ function StatusTag({ doc }: { doc: DocumentSummary | null }) {
   if (!doc) return <span className="pill-tag tag-neutral">Trống</span>;
   if (doc.status === "READY") return <span className="pill-tag tag-success">Sẵn sàng</span>;
   if (doc.status === "FAILED") return <span className="pill-tag tag-conflict">Lỗi xử lý</span>;
+  if (doc.status === "PARTIAL") return <span className="pill-tag tag-info">Đang hoàn tất</span>;
   return <span className="pill-tag tag-warning">Đang xử lý</span>;
 }
