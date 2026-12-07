@@ -1,0 +1,2 @@
+{ "id": 7, "documentId": 11, "status": "RUNNING", "progress": 70, "stage": "Đã tạo chỉ mục 432/864 đoạn", "error": null,
+  "embeddedChunks": 432, "totalChunks": 864, "failedChunks": 0, "waitReason": null, "resumeAt": null, "apiCalls": 9 }

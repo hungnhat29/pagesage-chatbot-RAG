@@ -1,0 +1,7 @@
+{ "documentId": 11, "role": "MAIN", "warning": null, "sections": [
+  { "id": 1, "number": "5", "title": "Chapter 5 Recursion", "level": 1, "pdfPage": 209, "printedPage": 191, "indexState": "DONE", "children": [] },
+  { "id": 2, "number": "6", "title": "Chapter 6 Stacks, Queues, and Deques", "level": 1, "pdfPage": 243, "printedPage": 225, "indexState": "PENDING", "children": [
+    { "id": 3, "number": "6.1", "title": "6.1 Stacks", "level": 2, "pdfPage": 244, "printedPage": 226, "indexState": "PENDING", "children": [] }
+  ] },
+  { "id": 4, "number": "7", "title": "Chapter 7 List and Iterator ADTs", "level": 1, "pdfPage": 275, "printedPage": 257, "indexState": "PARTIAL", "children": [] }
+] }
