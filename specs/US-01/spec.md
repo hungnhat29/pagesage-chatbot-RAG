@@ -90,7 +90,7 @@ Là sinh viên, tôi muốn tạo môn học, tự tải giáo trình PDF làm n
 - **Kiểm trên sách thật** (test cục bộ, tự bỏ qua khi không có tệp sách): ≥ 19/20 mục cấp 1–2 lấy mẫu từ mục lục in khớp số mục + trang in; ≥ 95% mục cấp 3 bổ sung có tiêu đề xuất hiện trên trang PDF tính ra.
 
 ### S-01-14 (R-01-2, R-01-6) — Tôn trọng hạn mức embedding free tier, 429 thì chờ rồi thử lại
-> **v6 (2026-12-07, chờ duyệt cùng US-24):** Giới hạn TPM/RPM bên dưới vẫn giữ. Phần "chờ cố định `EMBEDDING_RATE_LIMIT_WAIT_MS`, tối đa `EMBEDDING_RATE_LIMIT_RETRIES` lần rồi `FAILED`" được **thay** bằng backoff mũ có jitter, đọc RetryInfo, và `PAUSED`/`PARTIAL` khi hết hạn mức (xem `specs/US-24/spec.md` S-24-8, 9, 14, 15).
+> **v6 (2026-12-07, duyệt cùng US-24):** Giới hạn TPM/RPM bên dưới vẫn giữ. Phần "chờ cố định `EMBEDDING_RATE_LIMIT_WAIT_MS`, tối đa `EMBEDDING_RATE_LIMIT_RETRIES` lần rồi `FAILED`" được **thay** bằng backoff mũ có jitter, đọc RetryInfo, và `PAUSED`/`PARTIAL` khi hết hạn mức (xem `specs/US-24/spec.md` S-24-8, 9, 14, 15).
 - **Given** hạn mức embedding của project là 100 đoạn/phút và 30.000 token/phút (đọc từ lỗi 429 thật ngày 2026-12-03); cấu hình `EMBEDDING_TPM=27000`, `EMBEDDING_RPM=90`
 - **When** job tạo chỉ mục cho sách 738 trang (~864 đoạn)
 - **Then** trong mọi cửa sổ 60 giây, tổng token ước lượng (từ × 1,4) không vượt TPM và số đoạn không vượt RPM; nếu vẫn gặp 429, job chờ (`EMBEDDING_RATE_LIMIT_WAIT_MS`, mặc định 60 000) rồi thử lại lô đó, `stage = "Chờ hạn mức Gemini…"`, tối đa `EMBEDDING_RATE_LIMIT_RETRIES` (mặc định 5) lần liên tiếp; quá số lần thì `FAILED` với thông điệp hết hạn mức như cũ. Tiến độ không lùi.
@@ -125,5 +125,5 @@ Là sinh viên, tôi muốn tạo môn học, tự tải giáo trình PDF làm n
 | 2 | 2026-12-01 | Điền scenario đầy đủ, hợp đồng lỗi, E/L/X/B, data-testid | Chủ dự án (ủy quyền) |
 | 5 | 2026-12-03 | Thêm S-01-14: giới hạn token/phút + chờ-thử-lại khi 429 (seed sách thật dừng ở 44% vì free tier 30k token/phút) | Chủ dự án (ủy quyền) |
 | 4 | 2026-12-01 | Thêm S-01-13: sách thật chỉ có bookmark 2 cấp → bổ sung cấp 3 từ mục lục in (phát hiện khi chạy nghiệm thu trên sách Goodrich ở docs/demo) | Chủ dự án (ủy quyền) |
-| 6 | 2026-12-07 | S-01-14 phần chờ-thử-lại được thay bởi US-24 (backoff + PAUSED/PARTIAL); job INGEST chạy tiếp sau khởi động lại; `DocumentSummary.status` thêm `PARTIAL` | (chờ — duyệt cùng US-24) |
+| 6 | 2026-12-07 | S-01-14 phần chờ-thử-lại được thay bởi US-24 (backoff + PAUSED/PARTIAL); job INGEST chạy tiếp sau khởi động lại; `DocumentSummary.status` thêm `PARTIAL` | người dùng (2026-12-07, cùng US-24) |
 | 3 | 2026-12-01 | S-01-1: chấp nhận `READY` khi job nền xong trước lúc gọi (tránh test phụ thuộc thời gian); nêu rõ id/jobId/role | Chủ dự án (ủy quyền) |

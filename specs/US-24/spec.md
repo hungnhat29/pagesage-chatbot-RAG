@@ -2,8 +2,8 @@
 id: US-24
 title: Nạp giáo trình bền, chạy tiếp được, có cache
 sprint: v1.1 (sau S3)
-status: review       # draft → review → approved
-version: 1
+status: approved     # draft → review → approved
+version: 2
 owner: Claude
 reviewer: người dùng (chủ dự án)
 priority: Must
@@ -39,6 +39,7 @@ Nguyên nhân và các kỹ thuật được phân tích trong `docs/research/T�
 - **R-24-6 (lô + chuẩn hóa):** Lô embedding PHẢI có tối đa 100 đoạn (mặc định mới của `EMBEDDING_BATCH_SIZE`) và đồng thời không vượt ngân sách token/phút và đoạn/phút của `EmbeddingRateLimiter`. Vector 768 chiều PHẢI được chuẩn hóa L2 trước khi lưu vào `chunk` và `embedding_cache`.
 - **R-24-7 (tải lên):** Giới hạn tải lên PHẢI ≥ 60 MB ở cả 3 tầng (Spring, proxy Next.js, Caddy). Lệnh tải lên PHẢI trả 202 ngay sau khi lưu tệp và tính mã băm. Tiến độ lấy qua job.
 - **R-24-8 (tiến độ):** Job PHẢI trả số đoạn đã có chỉ mục, tổng số đoạn, số đoạn lỗi, lý do đang chờ (`RATE_LIMIT`, `OVERLOADED` hoặc `DAILY_QUOTA`), giờ chạy tiếp và số lời gọi Gemini. Giao diện hiện "Đã tạo chỉ mục x/864 đoạn" và lý do đang chờ.
+- **R-24-10 (báo phần đã xong và phần dùng được):** Khi job nạp hỏng hoặc tạm dừng giữa chừng mà đã lưu được đoạn (tài liệu `FAILED` có đoạn, hoặc `PARTIAL`), hệ thống PHẢI cho người dùng biết những gì đã giữ lại: số đoạn đã có chỉ mục, chỉ mục liên tục từ đầu sách tới trang in nào, bao nhiêu chương đã đầy đủ, mục nào trong mục lục còn chờ. Hệ thống cũng PHẢI liệt kê tính năng nào dùng được ngay và tính năng nào chưa dùng được (kèm lý do). Danh sách tính năng do backend tính, để US-25 chỉ cần đổi luật mở tính năng mà không phải sửa giao diện.
 - **R-24-9 (đo trước–sau):** Số đo trước và sau PHẢI được ghi vào `docs/sprints/v1.1/US-24-SO-DO.md`: thời gian nạp lần đầu, thời gian nạp lại cùng file, số lời gọi Gemini, và job có hỏng hay không khi giả lập 503 liên tục 3 phút. Không sửa `eval/thresholds.yaml`.
 
 ## Scenario
@@ -104,7 +105,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 #### S-24-11 (R-24-3) — 401/403 hoặc chưa cấu hình khóa thì dừng job, không thử lại
 - **Given** lô thứ 2 gặp `AuthenticationException` (403)
 - **When** worker xử lý
-- **Then** các đoạn của lô 2 có `FAILED` và `embed_error` bắt đầu bằng `"403"`. Các lô sau vẫn `PENDING`, chưa gọi. Job `FAILED` với `error = "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại."`, tài liệu `FAILED`. Không có lời gọi thứ hai cho lô 2. Với `AiNotConfiguredException`, thông điệp giữ như cũ (`AiErrors.ingestMessage`). Bấm Chạy lại sẽ embed cả các đoạn `FAILED` lẫn `PENDING`.
+- **Then** (giao diện xem S-24-32) các đoạn của lô 2 có `FAILED` và `embed_error` bắt đầu bằng `"403"`. Các lô sau vẫn `PENDING`, chưa gọi. Job `FAILED` với `error = "Gemini từ chối khóa API (401/403). Hãy kiểm tra GEMINI_API_KEY rồi bấm Chạy lại."`, tài liệu `FAILED`. Không có lời gọi thứ hai cho lô 2. Với `AiNotConfiguredException`, thông điệp giữ như cũ (`AiErrors.ingestMessage`). Bấm Chạy lại sẽ embed cả các đoạn `FAILED` lẫn `PENDING`.
 
 #### S-24-12 (R-24-3, R-24-9) — 503 liên tục 3 phút không làm hỏng job
 - **Given** fake ném `InternalServerException("503 UNAVAILABLE")` liên tục trong 180 giây theo đồng hồ giả, kể từ lô thứ 2
@@ -201,6 +202,27 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 - **When** mở trang môn
 - **Then** `job-status` vẫn là "Đang xử lý giáo trình… 70%" (không đổi S-01-L), `job-detail` hiện "Đã tạo chỉ mục 432/864 đoạn". `job-wait` (lớp `notice-warning`, `aria-live="polite"`) lần lượt hiện "Đang chờ hạn mức Gemini (429), hệ thống tự thử lại." và "Gemini đang quá tải (503), hệ thống tự thử lại.". Khi `waitReason=null` thì không có `job-wait`. Khi `totalChunks=0` (đang đọc PDF) thì không có `job-detail`.
 
+### R-24-10 — Báo phần đã xong và phần dùng được
+
+#### S-24-30 (R-24-10) — API độ phủ chỉ mục
+- **Given** sách có 22 chương (cấp 1) và 864 đoạn, xếp theo `ord`. Các đoạn có `ord` 0–431 đều `DONE`, trong đó đoạn cuối (`ord` 431) có trang in 226 và là đoạn cuối của chương 5. Đoạn `ord` 432 là `PENDING`. Riêng đoạn `ord` 500 `DONE` lẻ, nằm ở chương 7. Trang in lớn nhất của sách là 720.
+- **When** `GET /api/documents/{id}/coverage`
+- **Then** 200 trả về `{documentId, status, embeddedChunks:433, totalChunks:864, failedChunks:0, indexedThroughPrintedPage:226, lastPrintedPage:720, chaptersComplete:5, chaptersTotal:22, features:[…]}`. `indexedThroughPrintedPage` là trang in của đoạn cuối trong dãy `DONE` liên tục tính từ `ord` nhỏ nhất. Nếu đoạn đầu tiên chưa `DONE` thì giá trị này là `null`. Mỗi phần tử của `features` có dạng `{key, label, available, reason}`, gồm đúng 5 khóa theo thứ tự:
+  - `TOC` "Mục lục và trang của từng tiểu mục": `available=true`
+  - `QA` "Hỏi đáp có trích dẫn", `ALIGN` "Đối chiếu slide ↔ sách", `DISCREPANCY` "Rà soát chỗ slide lệch sách", `STUDY_PATH` "Lộ trình ôn": `available=false`, `reason="Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong."` (luật của US-24; US-25 sẽ đổi).
+
+  Khi tài liệu `READY` thì cả 5 khóa `available=true`, `reason=null`. Khi tài liệu chưa có đoạn nào (`totalChunks=0`, ví dụ PDF hỏng) thì `TOC` cũng `available=false`. Tài liệu không tồn tại thì 404 `DOCUMENT_NOT_FOUND`.
+
+#### S-24-31 (R-24-10) — Mục lục đánh dấu mục còn chờ chỉ mục
+- **Given** tài liệu như S-24-30
+- **When** `GET /api/documents/{id}/toc`
+- **Then** mỗi `TocSection` có thêm `indexState`: `DONE` (mọi đoạn của mục và các mục con đều `DONE`), `PARTIAL` (có cả `DONE` lẫn chưa `DONE`), `PENDING` (chưa đoạn nào `DONE`), hoặc `NONE` (mục không có đoạn nào). Chương 1–5 là `DONE`, chương 7 là `PARTIAL`, chương 6 là `PENDING`. Giao diện: khi tài liệu chưa `READY`, mỗi `toc-item` có `data-index-state`. Mục `PENDING`/`PARTIAL` có thêm chữ nhỏ `toc-index-pending` (`text-xs text-muted`) "chờ chỉ mục". Khi tài liệu `READY` thì không hiện chữ này.
+
+#### S-24-32 (R-24-10) — Thông báo khi job hỏng giữa chừng hoặc tạm dừng
+- **Given** API giả trả (a) tài liệu `FAILED`, job `FAILED` với `error` 401/403 (S-24-11), độ phủ như S-24-30; (b) tài liệu `PARTIAL`, job `PAUSED` `DAILY_QUOTA` (S-24-19); (c) tài liệu `FAILED` do PDF hỏng, `totalChunks=0`
+- **When** mở `/courses/{id}`
+- **Then** ở (a) và (b), dưới `job-error` hoặc `document-partial` có khối `index-coverage` (`notice-info t-body-sm`) với nội dung "Phần đã xử lý được giữ lại: đã tạo chỉ mục 433/864 đoạn, liên tục từ đầu sách tới trang 226 (5/22 chương đầy đủ). Bấm Chạy lại/Chạy tiếp ngay sẽ chỉ làm tiếp phần còn thiếu." (khi `indexedThroughPrintedPage=null` thì bỏ vế "liên tục…"). Kèm theo là danh sách `coverage-features`: mỗi mục `coverage-feature` có `data-key` và `data-available`, chia hai nhóm "Dùng được ngay:" (`TOC`) và "Chưa dùng được:" (4 tính năng còn lại, kèm `reason`). `toc-tree` hiện mục lục với dấu "chờ chỉ mục" (S-24-31). Nút "Chạy lại" ở (a) và "Chạy tiếp ngay" ở (b) vẫn có. Ở (c) **không** có `index-coverage` và không có mục lục; hành vi giữ như S-01-5.
+
 ### R-24-9 — Đo trước–sau
 
 #### S-24-29 (R-24-9) — Bảng số đo
@@ -211,7 +233,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 ### Trạng thái bắt buộc
 - **S-24-E (rỗng):** PDF có trang nhưng không có chữ (`FixturePdfFactory.blankPages(3)`) cho 0 đoạn. Khi đó job `DONE`, tài liệu `READY`, `totalChunks=0`, `apiCalls=0`, giao diện không hiện `job-detail`. Lần nạp đầu tiên khi `embedding_cache` rỗng thì mọi đoạn đều trượt cache, không lỗi.
 - **S-24-L (đang tải):** S-24-27 và S-24-28. Trong lúc chờ backoff, job vẫn `RUNNING` (không `FAILED`) và thanh tiến độ không lùi.
-- **S-24-X (lỗi):** S-24-10 (400), S-24-11 (401/403, chưa cấu hình khóa), S-24-7 (PDF hỏng). Hết hạn mức Gemini KHÔNG còn là lỗi, mà là `PARTIAL` (S-24-14, S-24-15). `POST /resume` sai trạng thái trả 409 (S-24-18).
+- **S-24-X (lỗi):** S-24-10 (400), S-24-11 (401/403, chưa cấu hình khóa), S-24-7 (PDF hỏng). Job hỏng mà đã lưu được đoạn thì báo phần đã giữ lại và tính năng nào dùng được (S-24-32). Hết hạn mức Gemini KHÔNG còn là lỗi, mà là `PARTIAL` (S-24-14, S-24-15). `POST /resume` sai trạng thái trả 409 (S-24-18).
 - **S-24-B (biên):** Tài liệu bị thay thế (`replace=true`) hoặc bị xóa khi worker đang giữ lô: lần ghi vector không ảnh hưởng dòng nào, worker dừng không lỗi, không có job mồ côi `RUNNING` (contract test). Lô cuối có ít hơn batch (N mod 4 ≠ 0) thì vẫn đủ N đoạn `DONE`. Khi `resumeAt` rơi vào ngày đổi giờ mùa hè ở Pacific, phép tính dùng `ZoneId America/Los_Angeles` (test đơn vị với ngày 2026-03-08). Đoạn có `embed_attempts` ≥ 5 vì lỗi tạm thời qua nhiều lần chạy thì vẫn `PENDING`: tạm dừng không bao giờ biến đoạn thành `FAILED`, chỉ lỗi 400/401/403/vector rỗng mới làm vậy.
 
 ## Ảnh hưởng tới spec đã approved (cần duyệt cùng US-24)
@@ -223,7 +245,7 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 - Không thêm chỉ số chất lượng. US-24 không đổi thứ hạng truy hồi: cosine bất biến với chuẩn hóa, và vector lấy từ cache giống hệt vector gốc. Không chạy lại `/rag-eval` và không sửa `eval/thresholds.yaml`. Số đo hiệu năng nằm ở S-24-29.
 
 ## Ngoài phạm vi
-- Mọi việc của **US-25**: dùng được ngay khi `PARTIAL`/đang embed (hỏi đáp, đối chiếu, rà soát lệch), thứ tự ưu tiên theo danh sách đọc, bỏ lời nói đầu/mục lục/chỉ mục/tài liệu tham khảo khỏi bước embed, nhãn 3 trạng thái trên thư viện, chế độ eval "chưa có vector". Trong US-24, hàng đợi lấy đoạn theo `ord` (thứ tự trang).
+- Mọi việc của **US-25**: MỞ hỏi đáp, đối chiếu và rà soát lệch khi `PARTIAL`/đang embed (US-24 chỉ dựng API `coverage.features` và giao diện liệt kê tính năng; US-25 đổi luật `available` cho `QA`, `ALIGN`, `DISCREPANCY`, `STUDY_PATH`), thứ tự ưu tiên theo danh sách đọc, bỏ lời nói đầu/mục lục/chỉ mục/tài liệu tham khảo khỏi bước embed, nhãn 3 trạng thái trên thư viện, chế độ eval "chưa có vector". Trong US-24, hàng đợi lấy đoạn theo `ord` (thứ tự trang).
 - Đổi model embedding hoặc số chiều; Gemini trả phí; Batch API; Vertex; model local.
 - Cache embedding của **truy vấn** (QA, rà soát lệch), vì đó là đường khác với nạp tài liệu.
 - Tạm dừng và chạy tiếp cho **slide** (bộ slide nhỏ, vẫn `FAILED` rồi bấm Chạy lại), và dùng lại chỉ mục cấp file cho slide.
@@ -233,4 +255,5 @@ Quy ước chung cho test: `FakeEmbeddingModel` (và lớp giả có kịch bả
 ## Lịch sử thay đổi
 | Version | Ngày | Thay đổi | Người duyệt |
 |---|---|---|---|
-| 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` + log lỗi thật 2026-12-07 | (chờ) |
+| 1 | 2026-12-07 | Tạo mới từ `docs/research/PROMPT-US-24-25.md` + log lỗi thật 2026-12-07 | người dùng (2026-12-07) |
+| 2 | 2026-12-07 | Theo yêu cầu khi duyệt: thêm R-24-10, S-24-30..32 — job hỏng hoặc tạm dừng giữa chừng thì báo phần đã giữ lại (số đoạn, tới trang in nào, số chương đầy đủ, mục còn chờ) và tính năng nào dùng được hay chưa | người dùng (2026-12-07, duyệt kèm yêu cầu sửa) |

@@ -3,7 +3,7 @@
 Nhánh `feat/US-24-nap-ben-cache`. Commit `test(US-24): S-24-n …` (đỏ) đi trước `feat(US-24): S-24-n …` (xanh).
 
 ## 0. Nền
-- [ ] Spec `approved`, kèm US-01 v6 (S-01-14 được thay) → commit `spec(US-24): …`
+- [x] Spec `approved` (v2, 2026-12-07), kèm US-01 v6 (S-01-14 được thay) → commit `spec(US-24): …`
 - [ ] Hạ tầng test: `FakeClock` (`AppClock` của profile test), `ScriptedEmbeddingModel` (kịch bản 429/503/400/403 theo văn bản, theo thời gian ảo, đếm lời gọi), `ScaledEmbeddingModel`, `FixturePdfFactory.blankPages`
 
 ## 1. Dữ liệu
@@ -39,9 +39,13 @@ Nhánh `feat/US-24-nap-ben-cache`. Commit `test(US-24): S-24-n …` (đỏ) đi 
 - [ ] S-24-23 – contract với `app.ai.embedding-model=test-model-b` → `index_signature`
 - [ ] `DocumentHashBackfill` – contract (tài liệu cũ có `content_sha256` NULL, tệp còn → được tính)
 
+## 4b. Độ phủ (R-24-10)
+- [ ] S-24-30 – contract `CoverageContractTest` → `CoverageService`, `FeatureRules`, `GET /api/documents/{id}/coverage`
+- [ ] S-24-31 – contract (toc `indexState`) → `DocumentController.toc`
+
 ## 5. Giao diện
-- [ ] S-24-19, 28, E – `/e2e-from-spec US-24` → `frontend/e2e/US-24.spec.ts` (đỏ)
-- [ ] `formatVnTime` – Vitest `lib/time.test.ts` (đỏ) → `lib/time.ts`
+- [ ] S-24-19, 28, 31, 32, E – `/e2e-from-spec US-24` → `frontend/e2e/US-24.spec.ts` (đỏ)
+- [ ] `formatVnTime`, `IndexCoverage`, `TocTree` indexState – Vitest (đỏ) → `lib/time.ts`, `components/IndexCoverage.tsx`, `TocTree.tsx`
 - [ ] Trang môn + thư viện (xanh); `/design-guard`
 - [ ] Hồi quy e2e `US-01.spec.ts` (job-status, job-error không đổi)
 

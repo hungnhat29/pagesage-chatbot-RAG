@@ -37,6 +37,15 @@ paths:
         "202": Job
         "409": Error(JOB_NOT_RESUMABLE "Không có phần nào cần chạy tiếp.")
         "404": Error(JOB_NOT_FOUND)
+  /api/documents/{id}/coverage:          # R-24-10, S-24-30
+    get:
+      responses:
+        "200": { documentId: integer, status: DocumentStatus, embeddedChunks: integer, totalChunks: integer,
+                 failedChunks: integer, indexedThroughPrintedPage: integer|null, lastPrintedPage: integer|null,
+                 chaptersComplete: integer, chaptersTotal: integer,
+                 features: [{ key: TOC|QA|ALIGN|DISCREPANCY|STUDY_PATH, label: string, available: boolean, reason: string|null }] }
+        "404": Error(DOCUMENT_NOT_FOUND)
+  /api/documents/{id}/toc:               # TocSection thêm indexState: DONE|PARTIAL|PENDING|NONE (S-24-31)
   /api/jobs/{id}/retry:      # không đổi hợp đồng; FAILED + đã có đoạn → chỉ embed phần thiếu (S-24-3)
   /api/courses/{id}/documents:   # không đổi hợp đồng; 202 ngay (S-24-26)
 ```
@@ -118,6 +127,7 @@ ON CONFLICT (key) DO NOTHING;
 | `job/ResumeScheduler` | `@EnableScheduling` + `@Scheduled(fixedDelayString="${app.embedding.resume-poll-ms:60000}")`. Hàm `tick()` có thể gọi trực tiếp trong test. |
 | `job/JobController` | `POST /api/jobs/{id}/resume`. |
 | `ai/AiConfig` | `GoogleAiEmbeddingModel.maxRetries(0)`: việc thử lại do `Embedder` lo. Bỏ kiểu 3 × 5 = 24 lời gọi mỗi lô. |
+| `document/CoverageService` + `CoverageController` | Tính độ phủ (S-24-30): dãy `DONE` liên tục theo `ord` (`ord` nhỏ nhất chưa DONE), chương đầy đủ (section cấp 1 + con), `features` qua `FeatureRules` (US-24: chỉ `TOC` khi `totalChunks>0`; tất cả khi `READY`). `DocumentController.toc` thêm `indexState` (gộp số đoạn DONE/tổng theo mục và con). |
 | `slides/SlideIngestPipeline` | Bắt `DailyQuotaException`/`OverloadPauseException` thì `FAILED` với thông điệp kèm giờ. |
 
 Cấu hình `app.embedding` (mới hoặc đổi):
@@ -145,6 +155,8 @@ resume-poll-ms: 60000
   - Khi đang chạy: giữ `job-progress` và `job-status`. Thêm `job-detail` (`t-body-sm text-muted`) và `job-wait` (`notice-warning t-body-sm`, `aria-live="polite"`).
   - Tài liệu `PARTIAL`: `document-partial` (`notice-info t-body-sm`) với `resume-button` (`btn btn-primary`, "Chạy tiếp ngay"; lúc đang gửi hiện `<Loader/> Đang xử lý…`). Mục lục hiện khi `READY` hoặc `PARTIAL`.
   - Poll thêm trạng thái `PAUSED` mỗi 30 giây (để thấy job tự chạy tiếp lúc 15:01). `RUNNING` vẫn poll mỗi 1,5 giây.
+- Component `IndexCoverage` (`components/IndexCoverage.tsx`): `index-coverage` + `coverage-features`/`coverage-feature` (S-24-32). Hiện khi tài liệu `PARTIAL`, hoặc `FAILED` với `totalChunks>0`. Gọi `GET /coverage` khi tải trang và mỗi khi job đổi trạng thái. Mục lục cũng hiện trong hai trường hợp này.
+- `TocTree`: `data-index-state` + `toc-index-pending` "chờ chỉ mục" khi tài liệu chưa `READY` (S-24-31).
 - `app/(app)/courses/page.tsx` `StatusTag`: `PARTIAL` → `pill-tag tag-info` "Đang hoàn tất".
 - Token: chỉ dùng lớp có sẵn trong `ui.css` (`notice-info`, `notice-warning`, `pill-tag`, `tag-info`, `btn-primary`, `t-body-sm`, `text-muted`). Không thêm màu, font hay hiệu ứng. Chạy `/design-guard` trước khi merge.
 - Các tab Hỏi đáp, Đối chiếu, Rà soát vẫn chặn khi chưa `READY` (US-25 sẽ mở).
@@ -163,8 +175,9 @@ resume-poll-ms: 60000
 | S-24-24 | unit | `ingest/EmbeddingBatcherTest.java` |
 | S-24-25 | contract | `ingest/ResumableIngestContractTest.java` (`ScaledEmbeddingModel`) |
 | S-24-26 | contract | `document/DocumentUploadContractTest.java` (thêm case) |
-| S-24-19, 28, E (giao diện) | e2e mock | `frontend/e2e/US-24.spec.ts` |
-| `formatVnTime`, `StatusTag` | unit (Vitest) | `frontend/lib/time.test.ts` |
+| S-24-30, 31 | contract | `document/CoverageContractTest.java` |
+| S-24-19, 28, 31, 32, E (giao diện) | e2e mock | `frontend/e2e/US-24.spec.ts` |
+| `formatVnTime`, `IndexCoverage`, `TocTree` (indexState) | unit (Vitest) | `frontend/lib/time.test.ts`, `components/IndexCoverage.test.tsx`, `components/TocTree.test.tsx` |
 | S-24-29 | đo tay | `docs/sprints/v1.1/US-24-SO-DO.md` |
 | S-01-14 (đổi theo US-01 v6) | contract | `job/IngestJobContractTest.java`: `rateLimitGivesUp` đổi sang `PAUSED` |
 
