@@ -22,3 +22,34 @@ Lúc đo, môn 5 còn deck tổng hợp `eval-dev-claims-8c9f88f7.pdf` do `eval-
 
 ## Còn chờ
 Gemini chấm B trên `2026-12-06_42b0681_blind.csv`, người dùng phân xử cột `final` (`docs/sprints/sprint-3/handoff/T-44.md`). Trang `/results` ghi "Chờ người chấm" cho tới khi đủ `final`.
+
+---
+
+# US-25 S-25-19 — Hỏi đáp khi thiếu vector, lượt 2026-12-07, commit `0b5dd75`
+
+Chạy bằng `python -I eval/scripts/eval_qa.py --course 5 --vector-mode none|30`. Mỗi chế độ dùng một môn bản sao của môn 5 (giáo trình, không slide): `eval-novec-0` (môn 23, tài liệu 30) và `eval-novec-30` (môn 24, tài liệu 31). Ngưỡng `qa_no_vector` / `qa_partial_30` đã commit ở `6bfe565`, trước lượt chạy đầu. Gemini thật.
+
+| Chỉ số | `none` (0 % vector) | Ngưỡng | `30` (30 % vector) | Ngưỡng |
+|---|---|---|---|---|
+| Độ chính xác trích dẫn CHÍNH | **0,826** (38/46) | ≥ 0,70 ✅ | **0,939** (31/33) | ≥ 0,75 ✅ |
+| Từ chối nhầm | **5/40** | ≤ 10/40 ✅ | **13/40** | ≤ 6/40 ❌ **FAIL** |
+| Từ chối đúng (chỉ báo) | 10/10 | ≥ 6/10 ✅ | 10/10 | ≥ 7/10 ✅ |
+| Đúng — chấm A SƠ BỘ | **31/40** | ≥ 24/40 ✅ | **24/40** | ≥ 27/40 ❌ **FAIL** (sơ bộ) |
+
+## Chấm A — `none`
+Sai: QA-02, QA-04, QA-12, QA-19, QA-34, tất cả đều do hệ thống từ chối. Một phần: QA-26 (thiếu `==`), QA-31 (thiếu ví dụ), QA-33 (thiếu get/put/remove), QA-39 (thiếu hai pha, trích 12.4).
+Ghi nhận: QA-36 có dấu trích dẫn hỏng `[#, 6928]` lọt vào câu trả lời, vẫn chấm Đúng.
+
+## Chấm A — `30`
+Sai, đều do từ chối: QA-04, 05, 07, 09, 11, 12, 16, 17, 31, 33, 34, 37, 38. Một phần: QA-30 (không nêu cấu trúc đệ quy L−1, L, L−1), QA-35 (thiếu độ phức tạp kỳ vọng; có dấu hỏng `[#, 7781]`), QA-45 (không mô tả bảng L[j][k]).
+
+## Phân tích lỗi `30` (chưa sửa — cần đổi spec, chờ duyệt)
+- 30 % giữ lại là 260 đoạn đầu theo thứ tự ưu tiên: chương 1 → 5.1.2, vì môn bản sao không có danh sách đọc.
+- 9 trong 13 câu bị từ chối ở chế độ `30` lại được trả lời ở `none`: 8 câu Đúng (QA-05, 07, 09, 11, 16, 17, 37, 38) và 1 câu Một phần (QA-31). Có thêm vector một phần lại **tệ hơn** không có vector nào.
+- Nguyên nhân, đọc từ log backend: nhánh vector vẫn trả các đoạn chương 1–5 với độ tương đồng ≥ 0,60 cho câu hỏi chương 6–11. Khi trộn RRF, các đoạn sai chủ đề này đẩy đoạn trúng từ khóa ra khỏi top 5. Đoạn "Contents" (phần đầu sách, SKIPPED khỏi vector nhưng vẫn ở nhánh từ khóa) cũng chiếm chỗ. Kết quả là mô hình từ chối.
+- Hướng sửa đề xuất (spec v5, chưa làm):
+  - (1) Khi chỉ mục chưa đủ, ưu tiên đoạn trúng từ khóa và chỉ dùng vector bổ sung. Hoặc chỉ giữ vector của những đoạn có mục nằm trong phạm vi đã có vector.
+  - (2) Loại đoạn phần đầu/cuối sách (SKIPPED) khỏi ngữ cảnh hỏi đáp.
+  - Ngưỡng **không đổi**.
+
+Chấm B và `final` do người: chưa có, nên kết quả `correct` ở trên chưa chính thức.

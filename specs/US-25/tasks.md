@@ -43,8 +43,8 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 ## 6. Eval + đo
 - [x] S-25-19 – commit `eval(US-25): ngưỡng qa_no_vector, qa_partial_30` (chỉ `thresholds.yaml`) TRƯỚC khi chạy
 - [x] S-25-19 – unit `test_eval_qa.py` (đỏ) → `vector_mode.py`, `eval_qa.py --vector-mode`
-- [ ] S-25-19 – chạy thật 2 chế độ (CẦN hạn mức chat Gemini) → `eval/results/qa/*_novec-*.json` + ghi kết quả
-- [ ] Kiểm tay 5 cặp câu hỏi tiếp (Gemini thật) → `US-25-SO-DO.md`
+- [x] S-25-19 – chạy thật 2 chế độ (CẦN hạn mức chat Gemini) → `eval/results/qa/*_novec-*.json` + ghi kết quả
+- [x] Kiểm tay 5 cặp câu hỏi tiếp (Gemini thật) → `US-25-SO-DO.md`
 - [ ] S-25-20 – đo tải lên → PARTIAL, → 100 % (cache đoạn); → 100 % khi cache trống sau 15:00 → `docs/sprints/v1.1/US-25-SO-DO.md`
 
 ## 7. Cổng
