@@ -19,15 +19,16 @@ public class JobRepository {
      */
     public record JobView(long id, long documentId, String status, int progress, String stage, String error,
                           int embeddedChunks, int totalChunks, int failedChunks, String waitReason, Instant resumeAt,
-                          int apiCalls) {}
+                          int apiCalls, int skippedChunks) {}
 
     private static final String SELECT = """
             select j.id, j.document_id, j.status, j.progress, j.stage, j.error, j.wait_reason, j.resume_at, j.api_calls,
-                   c.total, c.done, c.failed
+                   c.total, c.done, c.failed, c.skipped
             from job j
-            cross join lateral (select count(*) total,
+            cross join lateral (select count(*) filter (where embed_status <> 'SKIPPED') total,
                                        count(*) filter (where embed_status = 'DONE') done,
-                                       count(*) filter (where embed_status = 'FAILED') failed
+                                       count(*) filter (where embed_status = 'FAILED') failed,
+                                       count(*) filter (where embed_status = 'SKIPPED') skipped
                                 from chunk where document_id = j.document_id) c
             """;
 
@@ -35,7 +36,8 @@ public class JobRepository {
         Timestamp resumeAt = rs.getTimestamp("resume_at");
         return new JobView(rs.getLong("id"), rs.getLong("document_id"), rs.getString("status"), rs.getInt("progress"),
                 rs.getString("stage"), rs.getString("error"), rs.getInt("done"), rs.getInt("total"), rs.getInt("failed"),
-                rs.getString("wait_reason"), resumeAt == null ? null : resumeAt.toInstant(), rs.getInt("api_calls"));
+                rs.getString("wait_reason"), resumeAt == null ? null : resumeAt.toInstant(), rs.getInt("api_calls"),
+                rs.getInt("skipped"));
     };
 
     private final JdbcTemplate jdbc;

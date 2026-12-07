@@ -70,7 +70,9 @@ public class JobService {
         if (!"FAILED".equals(job.status())) throw ApiException.conflict("JOB_NOT_FAILED", Messages.JOB_NOT_FAILED);
         jobs.resetForRetry(jobId);
         String type = jobs.type(jobId);
-        if (JobRepository.isIngest(type)) documents.setStatus(job.documentId(), "PROCESSING");
+        // R-25-1: giáo trình đã có đoạn vẫn dùng được trong lúc chạy lại
+        if (JobRepository.isIngest(type)) documents.setStatus(job.documentId(),
+                JobRepository.INGEST.equals(type) && hasChunks(job.documentId()) ? "PARTIAL" : "PROCESSING");
         var view = get(jobId);
         // S-24-3: INGEST đã có đoạn → chỉ embed phần thiếu, kể cả đoạn FAILED
         submit(jobId, JobRepository.INGEST.equals(type));
@@ -91,10 +93,21 @@ public class JobService {
         jobs.resetForResume(jobId);
         documents.findById(job.documentId())
                 .filter(d -> "FAILED".equals(d.status()))
-                .ifPresent(d -> documents.setStatus(d.id(), "PROCESSING"));
+                .ifPresent(d -> documents.setStatus(d.id(), "PARTIAL"));
         var view = get(jobId);
         submit(jobId, true);
         return view;
+    }
+
+    /**
+     * Có đoạn mới cần embed (bật lại phần bị bỏ, S-25-16b): job INGEST mới nhất của tài liệu chạy tiếp như "Chạy tiếp ngay"
+     * nhưng không cần job PAUSED. Job đang PENDING/RUNNING thì không làm gì — worker nhận đoạn mới ở lô sau.
+     */
+    public void reindex(long documentId) {
+        var job = jobs.latest(documentId, JobRepository.INGEST).orElse(null);
+        if (job == null || "PENDING".equals(job.status()) || "RUNNING".equals(job.status())) return;
+        jobs.resetForResume(job.id());
+        submit(job.id(), false);
     }
 
     /** Lịch chạy tiếp (S-24-17): job PAUSED đã tới giờ. */
@@ -114,8 +127,14 @@ public class JobService {
 
     private boolean hasUnfinishedChunks(long documentId) {
         Boolean any = jdbc.queryForObject(
-                "select exists (select 1 from chunk where document_id = ? and embed_status <> 'DONE')", Boolean.class, documentId);
+                "select exists (select 1 from chunk where document_id = ? and embed_status in ('PENDING', 'FAILED'))",
+                Boolean.class, documentId);
         return Boolean.TRUE.equals(any);
+    }
+
+    private boolean hasChunks(long documentId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select exists (select 1 from chunk where document_id = ?)",
+                Boolean.class, documentId));
     }
 
     static ApiException notFound() {

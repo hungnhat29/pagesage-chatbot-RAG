@@ -4,20 +4,20 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 
 ## 0. Nền
 - [x] Spec `approved` (v2, 2026-12-07, duyệt kèm R-25-9..11) cùng US-24 v4 → commit `spec(US-25): …`
-- [ ] `FixturePdfFactory.frontBackBook(tag)`
+- [x] `FixturePdfFactory.frontBackBook(tag)`
 
 ## 1. Dữ liệu + luật
-- [ ] V7 – contract `V7MigrationTest` (đỏ) → `V7__usable_partial.sql`
-- [ ] S-25-15 (luật) – unit `FrontBackMatterTest` → `FrontBackMatter`
+- [x] V7 – contract `V7MigrationTest` (đỏ) → `V7__usable_partial.sql`
+- [x] S-25-15 (luật) – unit `FrontBackMatterTest` → `FrontBackMatter`
 
 ## 2. Dùng được ngay + bỏ phần đầu/cuối
-- [ ] S-25-1, 2, E, B – contract `UsablePartialContractTest` → `IngestPipeline` (PARTIAL sau lưu đoạn, PARTIAL khi hỏng có đoạn), `CoverageService`/`FeatureRules` (note, skipped), `DocumentRepository.indexPercent`
-- [ ] US-24 v4 – đổi kỳ vọng `authStopsJob`, `uploadReturnsImmediatelyWithHash`, `coveragePartial` (commit `test(US-24): … theo US-25`, ghi lý do)
-- [ ] S-25-15 – contract → `IndexRepository.insertChunks` (SKIPPED), `EmbeddingQueue.counts`
-- [ ] S-25-16 – contract `EmbedSkipContractTest` → `EmbedSkipController`/`Service`, `JobService.reindex`
+- [x] S-25-1, 2, E, B – contract `UsablePartialContractTest` → `IngestPipeline` (PARTIAL sau lưu đoạn, PARTIAL khi hỏng có đoạn), `CoverageService`/`FeatureRules` (note, skipped), `DocumentRepository.indexPercent`
+- [x] US-24 v4 – đổi kỳ vọng `authStopsJob`, `uploadReturnsImmediatelyWithHash`, `coveragePartial` (commit `test(US-24): … theo US-25`, ghi lý do)
+- [x] S-25-15 – contract → `IndexRepository.insertChunks` (SKIPPED), `EmbeddingQueue.counts`
+- [x] S-25-16 – contract `EmbedSkipContractTest` → `EmbedSkipController`/`Service`, `JobService.reindex`
 
 ## 3. Thứ tự embed
-- [ ] S-25-12, 13, 14 – contract `EmbedPriorityContractTest` → `EmbeddingPriority`, `EmbeddingQueue.claim` order, `ReadingListController`, `IndexReuse`
+- [x] S-25-12, 13, 14 – contract `EmbedPriorityContractTest` → `EmbeddingPriority`, `EmbeddingQueue.claim` order, `ReadingListController`, `IndexReuse`
 
 ## 4. Tìm khi thiếu vector
 - [ ] S-25-3..7 – contract `QaPartialIndexContractTest` → `QueryEmbedder`, `QaService` (gate, tầng 1, `indexNote`)

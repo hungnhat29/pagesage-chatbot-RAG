@@ -51,9 +51,11 @@ public class EmbeddingWorker {
     private final EmbeddingProperties props;
     private final JobRepository jobs;
     private final IngestTexts texts;
+    private final IndexSignature signature;
 
     public EmbeddingWorker(EmbeddingQueue queue, EmbeddingCache cache, Embedder embedder, EmbeddingProperties props,
-                           JobRepository jobs, IngestTexts texts) {
+                           JobRepository jobs, IngestTexts texts, IndexSignature signature) {
+        this.signature = signature;
         this.queue = queue;
         this.cache = cache;
         this.embedder = embedder;
@@ -97,7 +99,7 @@ public class EmbeddingWorker {
                 misses.add(c);
             }
         }
-        if (!hitIds.isEmpty()) queue.markDone(hitIds, hitVectors, false);
+        if (!hitIds.isEmpty()) queue.markDone(hitIds, hitVectors, false, signature.model());
         for (List<EmbeddingQueue.Claimed> batch : EmbeddingBatcher.split(misses,
                 c -> EmbeddingRateLimiter.estimateTokens(c.wordCount()), props.batchSize(), props.tokensPerMinute(),
                 props.requestsPerMinute())) {
@@ -146,7 +148,7 @@ public class EmbeddingWorker {
             }
         }
         cache.store(textList, vectors);
-        if (!doneIds.isEmpty()) queue.markDone(doneIds, doneVectors, true);
+        if (!doneIds.isEmpty()) queue.markDone(doneIds, doneVectors, true, signature.model());
         if (!emptyIds.isEmpty()) queue.markFailed(emptyIds, Messages.EMPTY_VECTOR);
     }
 

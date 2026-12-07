@@ -33,17 +33,22 @@ public class IndexRepository {
         return ids;
     }
 
-    /** R-24-1: đoạn được lưu trước khi có vector — {@code embedding NULL}, {@code tsv} có sẵn, {@code PENDING}. */
-    public void insertChunks(long documentId, List<Long> sectionIds, List<ChunkDraft> chunks) {
+    /**
+     * R-24-1: đoạn được lưu trước khi có vector — {@code embedding NULL}, {@code tsv} có sẵn, {@code PENDING}.
+     * R-25-5: đoạn của mục phần đầu/cuối sách ({@code skippedSections}, chỉ số trong danh sách mục) là {@code SKIPPED}.
+     */
+    public void insertChunks(long documentId, List<Long> sectionIds, List<ChunkDraft> chunks,
+                             java.util.Set<Integer> skippedSections) {
         List<Object[]> args = new ArrayList<>(chunks.size());
         for (ChunkDraft c : chunks) {
             String text = clean(c.text());
             args.add(new Object[]{documentId, sectionIds.get(c.sectionIndex()), c.ord(), text, c.printedPage(),
-                    c.pdfPage(), c.wordCount(), text + " " + CamelCaseSplitter.expand(text)});
+                    c.pdfPage(), c.wordCount(), text + " " + CamelCaseSplitter.expand(text),
+                    skippedSections.contains(c.sectionIndex()) ? "SKIPPED" : "PENDING"});
         }
         jdbc.batchUpdate("""
                 insert into chunk(document_id, section_id, ord, text, kind, page, pdf_page, token_count, tsv, embed_status)
-                values (?, ?, ?, ?, 'TEXT', ?, ?, ?, to_tsvector('english', ?), 'PENDING')""", args);
+                values (?, ?, ?, ?, 'TEXT', ?, ?, ?, to_tsvector('english', ?), ?)""", args);
     }
 
     public boolean hasChunks(long documentId) {

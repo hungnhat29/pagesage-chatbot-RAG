@@ -18,9 +18,13 @@ public class ReadingListController {
     private final CourseRepository courses;
     private final ReadingListRepository lists;
 
-    public ReadingListController(CourseRepository courses, ReadingListRepository lists) {
+    private final vn.ontap.ingest.EmbeddingPriority priority;
+
+    public ReadingListController(CourseRepository courses, ReadingListRepository lists,
+                                 vn.ontap.ingest.EmbeddingPriority priority) {
         this.courses = courses;
         this.lists = lists;
+        this.priority = priority;
     }
 
     @GetMapping("/api/courses/{id}/reading-list")
@@ -39,6 +43,8 @@ public class ReadingListController {
             throw ApiException.badRequest("READING_LIST_INVALID", Messages.READING_LIST_INVALID);
         }
         lists.save(id, parsed);
+        // R-25-4: đoạn chưa embed của giáo trình CHÍNH xếp lại thứ tự từ lô kế tiếp (S-25-13)
+        priority.recomputeCourse(id);
         return parsed;
     }
 }

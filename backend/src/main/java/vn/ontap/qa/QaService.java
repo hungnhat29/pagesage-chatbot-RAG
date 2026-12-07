@@ -78,7 +78,8 @@ public class QaService {
         if (question.isEmpty()) throw ApiException.badRequest("EMPTY_QUESTION", Messages.EMPTY_QUESTION);
         if (question.length() > maxChars) throw ApiException.badRequest("QUESTION_TOO_LONG", Messages.QUESTION_TOO_LONG);
         if (!courses.exists(courseId)) throw CourseController.notFound();
-        var main = documents.findMain(courseId).filter(d -> "READY".equals(d.status()))
+        // R-25-1: giáo trình dùng được khi PARTIAL hoặc READY
+        var main = documents.findMain(courseId).filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status()))
                 .orElseThrow(() -> ApiException.conflict("NO_DOCUMENT", Messages.NO_DOCUMENT));
         if (chunks.countByDocument(main.id()) == 0) return notFound();
         List<Long> slideDocs = documents.findSecondarySummaries(courseId).stream()

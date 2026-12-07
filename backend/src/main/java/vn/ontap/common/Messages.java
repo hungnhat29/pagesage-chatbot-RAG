@@ -39,6 +39,15 @@ public final class Messages {
     public static final String EMPTY_VECTOR = "vector rỗng";
     public static final String FEATURE_NEEDS_FULL_INDEX = "Cần chỉ mục đầy đủ — tự mở khi tạo chỉ mục xong.";
     public static final String FEATURE_NO_CHUNKS = "Chưa đọc được nội dung giáo trình.";
+    // US-25
+    public static final String FEATURE_PARTIAL_NOTE = "Kết quả có thể chưa đầy đủ khi chỉ mục chưa xong (%d%%).";
+    public static final String INDEX_NOTE = "Đang hoàn tất chỉ mục (%d%%) — kết quả có thể chưa đầy đủ";
+    public static final String FALLBACK_NOTE = "Một phần chỉ mục đang dùng model dự phòng — kết quả có thể chưa đầy đủ";
+    public static final String NOT_SKIPPABLE = "Mục này không thuộc phần đầu/cuối sách.";
+    public static final String STAGE_DONE_FALLBACK =
+            "Xong — %d đoạn dùng model dự phòng, sẽ làm lại bằng model chính lúc %s (giờ Việt Nam)";
+    public static final String INVALID_HISTORY = "Lịch sử hỏi đáp không hợp lệ.";
+    public static final String SECTION_NOT_IN_COURSE = "Mục này không thuộc giáo trình của môn.";
 
     public static final String EMPTY_QUESTION = "Bạn hãy nhập câu hỏi.";
     public static final String QUESTION_TOO_LONG = "Câu hỏi dài quá 1000 ký tự. Bạn rút gọn giúp mình nhé.";
