@@ -26,9 +26,12 @@ public class EmbeddingCache {
     }
 
     /** @return văn bản → vector, chỉ cho văn bản có trong cache */
-    public Map<String, float[]> lookup(Collection<String> texts) {
+    public Map<String, float[]> lookup(Collection<String> texts) { return lookup(texts, signature.model()); }
+
+    /** US-25: cache theo đúng model đã tạo vector (model dự phòng có khóa riêng). */
+    public Map<String, float[]> lookup(Collection<String> texts, String model) {
         Map<String, String> byKey = new HashMap<>();
-        for (String t : new LinkedHashSet<>(texts)) byKey.put(signature.cacheKey(t), t);
+        for (String t : new LinkedHashSet<>(texts)) byKey.put(key(model, t), t);
         if (byKey.isEmpty()) return Map.of();
         Map<String, float[]> out = new HashMap<>();
         jdbc.query("select key, embedding::text from embedding_cache where key = any(?::char(64)[])",
@@ -37,17 +40,23 @@ public class EmbeddingCache {
         return out;
     }
 
-    public void store(List<String> texts, List<float[]> vectors) {
+    public void store(List<String> texts, List<float[]> vectors) { store(texts, vectors, signature.model()); }
+
+    public void store(List<String> texts, List<float[]> vectors, String model) {
         List<Object[]> args = new ArrayList<>();
         for (int i = 0; i < texts.size(); i++) {
             if (vectors.get(i) == null) continue;
-            args.add(new Object[]{signature.cacheKey(texts.get(i)), signature.model(), signature.dim(),
+            args.add(new Object[]{key(model, texts.get(i)), model, signature.dim(),
                     EmbeddingCacheKey.NO_TASK_TYPE, IndexRepository.vectorLiteral(vectors.get(i))});
         }
         if (args.isEmpty()) return;
         jdbc.batchUpdate("""
                 insert into embedding_cache(key, model, dim, task_type, embedding) values (?, ?, ?, ?, ?::vector)
                 on conflict (key) do nothing""", args);
+    }
+
+    private String key(String model, String text) {
+        return EmbeddingCacheKey.of(model, signature.dim(), EmbeddingCacheKey.NO_TASK_TYPE, text);
     }
 
     static float[] parse(String literal) {

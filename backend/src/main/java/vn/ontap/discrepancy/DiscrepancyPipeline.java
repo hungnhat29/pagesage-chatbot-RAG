@@ -87,7 +87,7 @@ public class DiscrepancyPipeline {
             var deck = documents.findById(job.documentId()).orElseThrow();
             var main = documents.findMain(deck.courseId()).filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status()))
                     .orElseThrow(() -> new IllegalStateException("giáo trình CHÍNH chưa dùng được"));
-            int cov = coverage.indexPercent(main.id());
+            var cov = coverage.indexState(main.id());
             var extract = extractPrompt();
             var judge = judgePrompt();
             Map<String, String[]> decisions = claims.decisions(deck.id());
@@ -106,7 +106,7 @@ public class DiscrepancyPipeline {
     }
 
     private void reviewSlide(long mainId, SlideRow slide, CachedChat.Prompt extract, CachedChat.Prompt judge,
-                             Map<String, String[]> decisions, int cov) {
+                             Map<String, String[]> decisions, vn.ontap.document.CoverageService.IndexState cov) {
         List<Claim> found = parseClaims(chat.call(extract, extractInput(slide)), slide);
         if (found.isEmpty()) return;
 
@@ -115,10 +115,12 @@ public class DiscrepancyPipeline {
         for (int k = 0; k < found.size(); k++) {
             Claim c = found.get(k);
             // US-25 R-25-3: cùng quy tắc với hỏi đáp — chưa đủ chỉ mục thì cổng đóng/lỗi → chỉ từ khóa
-            float[] q = queryEmbedder.embed(c.textEn(), cov).orElse(null);
-            List<Long> vec = q == null ? List.of()
-                    : search.vectorTopK(List.of(mainId), q, 20).stream().map(SearchRepository.ChunkSim::chunkId).toList();
-            List<Long> ids = Rrf.fuse(List.of(vec, search.keywordTopK(List.of(mainId), c.textEn(), 20)), 60, CHUNKS_PER_CLAIM);
+            // R-25-9: mỗi model 1 nhánh vector, chỉ so với đoạn cùng model
+            List<List<Long>> lists = new ArrayList<>();
+            queryEmbedder.embed(c.textEn(), cov.partial(), List.of(mainId)).forEach((model, q) -> lists.add(
+                    search.vectorTopK(List.of(mainId), model, q, 20).stream().map(SearchRepository.ChunkSim::chunkId).toList()));
+            lists.add(search.keywordTopK(List.of(mainId), c.textEn(), 20));
+            List<Long> ids = Rrf.fuse(lists, 60, CHUNKS_PER_CLAIM);
             Map<Long, String> map = new LinkedHashMap<>();
             user.append("Khẳng định ").append(k + 1).append(": ").append(c.textEn()).append('\n');
             user.append("Trên slide: ").append(c.slideQuote() != null ? c.slideQuote() : c.textVi()).append('\n');
@@ -137,9 +139,9 @@ public class DiscrepancyPipeline {
             QuoteCheck.Verdict raw = verdicts.getOrDefault(k + 1, new QuoteCheck.Verdict("NOT_FOUND", null, null, null));
             QuoteCheck.Verdict v = QuoteCheck.apply(raw, sent.get(k));
             String[] d = decisions.get(slide.id() + "\n" + c.textEn());
-            boolean indexPartial = cov < 100 && "NOT_FOUND".equals(v.label());
+            boolean indexPartial = cov.partial() && "NOT_FOUND".equals(v.label());
             claims.insert(slide.id(), k + 1, c, v, judge.version(), d == null ? "PENDING" : d[0], d == null ? null : d[1],
-                    indexPartial, cov);
+                    indexPartial, cov.percent());
         }
     }
 

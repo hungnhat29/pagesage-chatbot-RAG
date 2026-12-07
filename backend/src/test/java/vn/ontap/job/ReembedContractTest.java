@@ -36,6 +36,10 @@ class ReembedContractTest extends IntegrationTest {
     Setup fallbackCourse() throws Exception {
         // tài liệu còn đoạn dự phòng của test khác không được tạo job ở đây
         jdbc.update("update chunk set embed_model = ? where embed_model is not null and embed_model <> ?", PRIMARY, PRIMARY);
+        // job PAUSED của test khác (DB dùng chung) không được chạy tiếp trong tick() của test này
+        jdbc.update("update job set status = 'FAILED' where status in ('PAUSED', 'PENDING')");
+        // đoạn slide của alignmentDeck() có thể đã nằm trong cache theo model chính (test trước) → bỏ để slide phải dùng dự phòng
+        jdbc.update("delete from embedding_cache");
         fakeClock.set(T0);
         String daily = GeminiErrorsTest.fixture("gemini-429-daily.json");
         fakeEmbedding.script(texts -> fakeEmbedding.calls() >= 2 ? new RateLimitException(daily) : null);

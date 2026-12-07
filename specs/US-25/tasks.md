@@ -26,10 +26,10 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 - [x] S-25-10 – contract `DiscrepancyPartialContractTest` → `DiscrepancyPipeline` (`QueryEmbedder`, `index_partial`)
 
 ## 4b. Model dự phòng (R-25-9)
-- [ ] Kiểm id + `outputDimensionality=768` của `gemini-embedding-2` bằng ListModels (khóa dev, 1 lần, không trong test) → `.env.example`
-- [ ] S-25-21, 23 – contract `FallbackEmbeddingContractTest` → `EmbeddingModels`, `QuotaGate` theo model, `EmbeddingWorker` chuyển model, `embed_model`
-- [ ] S-25-22 – contract `ReembedContractTest` → `ResumeScheduler` tạo `REEMBED`, `ReembedPipeline`, slide dùng model dự phòng
-- [ ] S-25-24 – contract `QaFallbackSearchContractTest` → `SearchRepository` theo model, `QueryEmbedder`, đối chiếu/rà soát cùng model
+- [x] Kiểm id + `outputDimensionality=768` của `gemini-embedding-2` bằng ListModels (khóa dev, 1 lần, không trong test) → `.env.example`
+- [x] S-25-21, 23 – contract `FallbackEmbeddingContractTest` → `EmbeddingModels`, `QuotaGate` theo model, `EmbeddingWorker` chuyển model, `embed_model`
+- [x] S-25-22 – contract `ReembedContractTest` → `ResumeScheduler` tạo `REEMBED`, `ReembedPipeline`, slide dùng model dự phòng
+- [x] S-25-24 – contract `QaFallbackSearchContractTest` → `SearchRepository` theo model, `QueryEmbedder`, đối chiếu/rà soát cùng model
 
 ## 4c. Hỏi đáp nối tiếp + theo mục (R-25-10, R-25-11)
 - [ ] S-25-25 – contract `QaChatContractTest` → `QaController.Ask`, `FollowUpRewriter`, `qa-answer-chat.md`, cắt history

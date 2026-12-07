@@ -49,6 +49,8 @@ public class JobRepository {
     public static final String ALIGN = "ALIGN";
     public static final String ALIGN_KEYWORD = "ALIGN_KEYWORD";
     public static final String DISCREPANCY = "DISCREPANCY";
+    /** US-25 R-25-9: làm lại đoạn dự phòng bằng model chính. */
+    public static final String REEMBED = "REEMBED";
 
     public static boolean isIngest(String type) {
         return INGEST.equals(type) || INGEST_SLIDES.equals(type);

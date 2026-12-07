@@ -86,30 +86,41 @@ public class QaService {
         var main = documents.findMain(courseId).filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status()))
                 .orElseThrow(() -> ApiException.conflict("NO_DOCUMENT", Messages.NO_DOCUMENT));
         if (chunks.countByDocument(main.id()) == 0) return notFound();
-        int cov = coverage.indexPercent(main.id());
-        String note = cov < 100 ? String.format(Messages.INDEX_NOTE, cov) : null;
+        var index = coverage.indexState(main.id());
+        String note = index.note();
         List<Long> slideDocs = documents.findSecondarySummaries(courseId).stream()
                 .filter(d -> "READY".equals(d.status())).map(DocumentRepository.DocumentSummary::id).toList();
         long started = System.currentTimeMillis();
         try {
             String query = rewrite(question);
-            // R-25-2: nhánh vector chỉ trên đoạn đã có vector; 0 %, cổng đóng hoặc lỗi khi chưa đủ → chỉ từ khóa
-            float[] q = queryEmbedder.embed(query, cov).orElse(null);
+            // R-25-2: nhánh vector chỉ trên đoạn đã có vector; 0 %, cổng đóng hoặc lỗi khi chưa đủ → chỉ từ khóa.
+            // R-25-9: câu hỏi embed bằng từng model có trong phạm vi tìm, mỗi nhánh vector chỉ so với đoạn cùng model.
+            List<Long> scope = new ArrayList<>(slideDocs);
+            scope.add(0, main.id());
+            Map<String, float[]> q = queryEmbedder.embed(query, index.partial(), scope);
+            String primaryModel = coverage.primaryModel();
 
-            List<ChunkSim> mainVec = q == null ? List.of() : search.vectorTopK(List.of(main.id()), q, CANDIDATES);
+            List<ChunkSim> mainPrimary = vector(List.of(main.id()), primaryModel, q);
             List<Long> mainKw = search.keywordTopK(List.of(main.id()), query, CANDIDATES);
-            double maxSim = mainVec.isEmpty() ? 0 : mainVec.get(0).similarity();
-            boolean keywordRescue = cov < 100 && !mainKw.isEmpty();
+            double maxSim = mainPrimary.isEmpty() ? 0 : mainPrimary.get(0).similarity();
+            boolean keywordRescue = index.partial() && !mainKw.isEmpty();
             if (maxSim < minSimilarity && !keywordRescue) {
-                log.info("qa course={} từ chối tầng 1 maxSim={} cov={} query='{}'", courseId, round(maxSim), cov, query);
+                log.info("qa course={} từ chối tầng 1 maxSim={} cov={} query='{}'", courseId, round(maxSim), index.percent(), query);
                 return notFound().withNote(note);
             }
-            // S-25-4 (v3): qua tầng 1 chỉ nhờ từ khóa → vector dưới ngưỡng là nhiễu, ngữ cảnh lấy từ nhánh từ khóa
-            List<ChunkSim> vecForContext = maxSim < minSimilarity ? List.of() : mainVec;
-            List<Long> ids = new ArrayList<>(Rrf.fuse(List.of(idsOf(vecForContext), mainKw), RRF_K, topK));
+            // S-25-4 (v3): qua tầng 1 chỉ nhờ từ khóa → vector model chính dưới ngưỡng là nhiễu, không đưa vào ngữ cảnh
+            List<List<Long>> mainLists = new ArrayList<>();
+            if (maxSim >= minSimilarity) mainLists.add(idsOf(mainPrimary));
+            for (String model : q.keySet()) {
+                if (!model.equals(primaryModel)) mainLists.add(idsOf(vector(List.of(main.id()), model, q)));
+            }
+            mainLists.add(mainKw);
+            List<Long> ids = new ArrayList<>(Rrf.fuse(mainLists, RRF_K, topK));
             if (!slideDocs.isEmpty() && secondaryK > 0) {
-                List<Long> slideVec = q == null ? List.of() : idsOf(search.vectorTopK(slideDocs, q, CANDIDATES));
-                ids.addAll(Rrf.fuse(List.of(slideVec, search.keywordTopK(slideDocs, query, CANDIDATES)), RRF_K, secondaryK));
+                List<List<Long>> slideLists = new ArrayList<>();
+                for (String model : q.keySet()) slideLists.add(idsOf(vector(slideDocs, model, q)));
+                slideLists.add(search.keywordTopK(slideDocs, query, CANDIDATES));
+                ids.addAll(Rrf.fuse(slideLists, RRF_K, secondaryK));
             }
             List<ChunkMeta> retrieved = chunks.findByIds(ids);
             if (retrieved.isEmpty()) return notFound().withNote(note);
@@ -124,6 +135,11 @@ public class QaService {
             if ("AI_ERROR".equals(mapped.code())) log.warn("qa lỗi mô hình", e);
             throw mapped;
         }
+    }
+
+    private List<ChunkSim> vector(List<Long> docs, String model, Map<String, float[]> queries) {
+        float[] q = queries.get(model);
+        return q == null ? List.of() : search.vectorTopK(docs, model, q, CANDIDATES);
     }
 
     /** S-12-1/2: viết lại Việt → Anh; lỗi hoặc rỗng → dùng câu gốc. */

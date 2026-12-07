@@ -46,6 +46,7 @@ public final class Messages {
     public static final String NOT_SKIPPABLE = "Mục này không thuộc phần đầu/cuối sách.";
     public static final String STAGE_DONE_FALLBACK =
             "Xong — %d đoạn dùng model dự phòng, sẽ làm lại bằng model chính lúc %s (giờ Việt Nam)";
+    public static final String STAGE_REEMBED = "Làm lại chỉ mục bằng model chính";
     public static final String INVALID_HISTORY = "Lịch sử hỏi đáp không hợp lệ.";
     public static final String SECTION_NOT_IN_COURSE = "Mục này không thuộc giáo trình của môn.";
 

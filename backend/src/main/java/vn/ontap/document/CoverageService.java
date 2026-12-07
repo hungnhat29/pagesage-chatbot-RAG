@@ -32,10 +32,12 @@ public class CoverageService {
 
     private final JdbcTemplate jdbc;
     private final DocumentRepository documents;
+    private final String primaryModel;
 
-    public CoverageService(JdbcTemplate jdbc, DocumentRepository documents) {
+    public CoverageService(JdbcTemplate jdbc, DocumentRepository documents, vn.ontap.ai.AiProperties ai) {
         this.jdbc = jdbc;
         this.documents = documents;
+        this.primaryModel = ai.embeddingModel();
     }
 
     public Coverage coverage(long documentId) {
@@ -68,6 +70,30 @@ public class CoverageService {
         return new Coverage(doc.id(), doc.status(), t.done(), t.total(), t.failed(), through, t.lastPage(), complete,
                 chapters.size(), FeatureRules.evaluate(doc.status(), t.total() + t.skipped(),
                         FeatureRules.indexPercent(t.done(), t.total())), t.skipped());
+    }
+
+    /**
+     * Trạng thái chỉ mục dùng khi tìm kiếm (US-25): độ phủ x % và số đoạn dự phòng. {@code partial} khi chưa đủ vector
+     * hoặc còn đoạn dự phòng — kết quả tìm có thể chưa đầy đủ.
+     */
+    public record IndexState(int percent, int fallback) {
+        public boolean partial() { return percent < 100 || fallback > 0; }
+
+        public String note() {
+            if (percent < 100) return String.format(vn.ontap.common.Messages.INDEX_NOTE, percent);
+            return fallback > 0 ? vn.ontap.common.Messages.FALLBACK_NOTE : null;
+        }
+    }
+
+    /** Tên model embedding chính — vector của model khác là vector dự phòng. */
+    public String primaryModel() { return primaryModel; }
+
+    public IndexState indexState(long documentId) {
+        return jdbc.queryForObject("""
+                select count(*) filter (where embed_status = 'DONE') done, count(*) filter (where embed_status <> 'SKIPPED') eligible,
+                       count(*) filter (where embed_status = 'DONE' and embed_model <> ?) fallback
+                from chunk where document_id = ?""", (rs, i) -> new IndexState(
+                FeatureRules.indexPercent(rs.getInt(1), rs.getInt(2)), rs.getInt(3)), primaryModel, documentId);
     }
 
     /** Độ phủ vector x % của tài liệu (định nghĩa US-25: DONE / đủ điều kiện, không tính SKIPPED). */

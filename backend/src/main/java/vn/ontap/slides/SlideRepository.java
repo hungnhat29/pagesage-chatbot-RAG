@@ -38,15 +38,17 @@ public class SlideRepository {
 
     /** Một đoạn cho mỗi slide có chữ; {@code page} = {@code pdf_page} = số slide. */
     /** {@code vector == null} (vector rỗng, S-24-25) → đoạn FAILED, vẫn tìm được theo từ khóa. */
-    public void insertChunk(long documentId, long slideId, SlideText slide, int wordCount, float[] vector) {
+    /** @param model model đã tạo vector (US-25: model chính hoặc dự phòng) */
+    public void insertChunk(long documentId, long slideId, SlideText slide, int wordCount, float[] vector, String model) {
         String text = slide.fullText();
         jdbc.update("""
                 insert into chunk(document_id, slide_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv,
-                                  embed_status, embed_attempts, embed_error)
-                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?), ?, 1, ?)""",
+                                  embed_status, embed_attempts, embed_error, embed_model)
+                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?), ?, 1, ?, ?)""",
                 documentId, slideId, slide.number(), text, slide.number(), slide.number(), wordCount,
                 vector == null ? null : IndexRepository.vectorLiteral(vector), text + " " + CamelCaseSplitter.expand(text),
-                vector == null ? "FAILED" : "DONE", vector == null ? Messages.EMPTY_VECTOR : null);
+                vector == null ? "FAILED" : "DONE", vector == null ? Messages.EMPTY_VECTOR : null,
+                vector == null ? null : model);
     }
 
     public List<SlideRow> list(long documentId) {

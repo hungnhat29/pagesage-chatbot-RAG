@@ -35,12 +35,19 @@ public class IngestPipeline {
     private final IngestTexts texts;
     private final TransactionTemplate tx;
     private final EmbeddingPriority priority;
+    private final EmbeddingModels models;
+    private final QuotaGate gate;
+    private final vn.ontap.common.AppClock clock;
     private final PdfOutlineParser parser = new PdfOutlineParser();
     private final Chunker chunker = new Chunker();
 
     public IngestPipeline(JobRepository jobs, DocumentRepository documents, IndexRepository index, IndexReuse reuse,
                           EmbeddingQueue queue, EmbeddingWorker worker, IngestTexts texts, TransactionTemplate tx,
-                          EmbeddingPriority priority) {
+                          EmbeddingPriority priority, EmbeddingModels models, QuotaGate gate,
+                          vn.ontap.common.AppClock clock) {
+        this.models = models;
+        this.gate = gate;
+        this.clock = clock;
         this.jobs = jobs;
         this.documents = documents;
         this.index = index;
@@ -103,8 +110,16 @@ public class IngestPipeline {
     private void finish(long jobId, long documentId, EmbeddingWorker.Outcome outcome, boolean reused) {
         switch (outcome) {
             case EmbeddingWorker.Outcome.Completed c when c.failed() == 0 -> {
-                documents.setStatus(documentId, "READY");
-                jobs.done(jobId, reused && jobs.apiCalls(jobId) == 0 ? Messages.STAGE_REUSED : Messages.STAGE_DONE);
+                int fallback = queue.fallbackCount(documentId, models.primary().name());
+                if (fallback > 0) {
+                    // R-25-9: còn đoạn dự phòng → chưa READY; job REEMBED làm lại khi cổng model chính mở
+                    documents.setStatus(documentId, "PARTIAL");
+                    java.time.Instant at = gate.blockedUntil(clock.now()).orElse(clock.now());
+                    jobs.done(jobId, String.format(Messages.STAGE_DONE_FALLBACK, fallback, texts.vnTime(at)));
+                } else {
+                    documents.setStatus(documentId, "READY");
+                    jobs.done(jobId, reused && jobs.apiCalls(jobId) == 0 ? Messages.STAGE_REUSED : Messages.STAGE_DONE);
+                }
             }
             case EmbeddingWorker.Outcome.Completed c -> {
                 documents.setStatus(documentId, "PARTIAL");

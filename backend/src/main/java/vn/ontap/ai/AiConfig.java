@@ -47,14 +47,32 @@ public class AiConfig {
     }
 
     @Bean
+    @org.springframework.context.annotation.Primary
     public EmbeddingModel embeddingModel(AiProperties p) {
         if (!p.hasKey()) {
             log.warn("GEMINI_API_KEY trống: xử lý giáo trình sẽ lỗi ở bước tạo chỉ mục");
             return new UnconfiguredEmbeddingModel(p.embeddingDim());
         }
+        return geminiEmbedding(p, p.embeddingModel());
+    }
+
+    /**
+     * US-25 R-25-9: model embedding dự phòng (mặc định {@code gemini-embedding-2}, free tier, 768 chiều — đã kiểm bằng
+     * ListModels + embedContent ngày 2026-12-07). Chỉ dùng khi model chính hết hạn mức ngày; đặt
+     * GEMINI_EMBEDDING_FALLBACK_MODEL rỗng để tắt.
+     */
+    @Bean("fallbackEmbeddingModel")
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnExpression("!'${app.ai.embedding-fallback-model:}'.isBlank()")
+    public EmbeddingModel fallbackEmbeddingModel(AiProperties p,
+            @org.springframework.beans.factory.annotation.Value("${app.ai.embedding-fallback-model}") String name) {
+        if (!p.hasKey()) return new UnconfiguredEmbeddingModel(p.embeddingDim());
+        return geminiEmbedding(p, name.strip());
+    }
+
+    private static EmbeddingModel geminiEmbedding(AiProperties p, String modelName) {
         return GoogleAiEmbeddingModel.builder()
                 .apiKey(p.apiKey())
-                .modelName(p.embeddingModel())
+                .modelName(modelName)
                 .outputDimensionality(p.embeddingDim())
                 .timeout(Duration.ofSeconds(p.timeoutSeconds()))
                 // US-24: Embedder tự thử lại (backoff + RetryInfo + PAUSED). LangChain4j thử lại thêm thì một lô

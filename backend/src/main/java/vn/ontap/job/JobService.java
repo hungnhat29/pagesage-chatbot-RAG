@@ -16,6 +16,7 @@ import vn.ontap.discrepancy.DiscrepancyPipeline;
 import vn.ontap.slides.SlideIngestPipeline;
 
 import java.time.Instant;
+import java.util.List;
 
 /** Chạy job nền xử lý giáo trình, chạy lại job lỗi (S-01-4, S-01-5), chạy tiếp job nạp dở (S-24-4, S-24-18). */
 @Service
@@ -29,13 +30,18 @@ public class JobService {
     private final DiscrepancyPipeline discrepancyPipeline;
     private final TaskExecutor executor;
     private final TaskExecutor featureExecutor;
+    private final vn.ontap.ingest.ReembedPipeline reembedPipeline;
+    private final vn.ontap.ingest.EmbeddingModels models;
     private final QuotaGate gate;
     private final JdbcTemplate jdbc;
 
     public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline, AlignmentPipeline alignmentPipeline, DiscrepancyPipeline discrepancyPipeline,
                       @Qualifier("ingestExecutor") TaskExecutor executor,
                       @Qualifier("featureExecutor") TaskExecutor featureExecutor, QuotaGate gate,
-                      JdbcTemplate jdbc) {
+                      JdbcTemplate jdbc, vn.ontap.ingest.ReembedPipeline reembedPipeline,
+                      vn.ontap.ingest.EmbeddingModels models) {
+        this.reembedPipeline = reembedPipeline;
+        this.models = models;
         this.featureExecutor = featureExecutor;
         this.jobs = jobs;
         this.documents = documents;
@@ -58,6 +64,8 @@ public class JobService {
         if (JobRepository.INGEST_SLIDES.equals(type)) executor.execute(() -> slidePipeline.run(jobId));
         else if (JobRepository.ALIGN.equals(type) || JobRepository.ALIGN_KEYWORD.equals(type)) {
             featureExecutor.execute(() -> alignmentPipeline.run(jobId));
+        } else if (JobRepository.REEMBED.equals(type)) {
+            executor.execute(() -> reembedPipeline.run(jobId));
         } else if (JobRepository.DISCREPANCY.equals(type)) {
             featureExecutor.execute(() -> discrepancyPipeline.run(jobId));
         }
@@ -111,6 +119,21 @@ public class JobService {
         if (job == null || "PENDING".equals(job.status()) || "RUNNING".equals(job.status())) return;
         jobs.resetForResume(job.id());
         submit(job.id(), false);
+    }
+
+    /**
+     * US-25 R-25-9 (S-25-22): cổng hạn mức của model chính mở → mỗi tài liệu còn đoạn dự phòng mà không có job
+     * PENDING/RUNNING/PAUSED được tạo một job REEMBED.
+     */
+    public void createReembedJobs(Instant now) {
+        if (gate.blockedUntil(now).isPresent()) return;
+        List<Long> docs = jdbc.queryForList("""
+                select distinct c.document_id from chunk c
+                where c.embed_status = 'DONE' and c.embed_model is not null and c.embed_model <> ? and c.embed_error is null
+                  and not exists (select 1 from job j where j.document_id = c.document_id
+                                  and j.status in ('PENDING', 'RUNNING', 'PAUSED'))
+                order by c.document_id""", Long.class, models.primary().name());
+        for (long doc : docs) submit(jobs.insert(doc, JobRepository.REEMBED));
     }
 
     /** Lịch chạy tiếp (S-24-17): job PAUSED đã tới giờ. */
