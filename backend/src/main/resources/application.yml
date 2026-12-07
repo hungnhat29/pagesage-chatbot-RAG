@@ -7,6 +7,11 @@ spring:
     password: ${DB_PASSWORD:app}
   flyway:
     enabled: true
+    # US-24 V6: khóa cache + chữ ký chỉ mục của dữ liệu cũ (phải khớp vn.ontap.ingest.IndexSignature)
+    placeholders:
+      embedding_model: ${app.ai.embedding-model}
+      embedding_dim: ${app.ai.embedding-dim}
+      index_signature: pdf-1|chunk-1|${app.ai.embedding-model}|${app.ai.embedding-dim}|l2
   servlet:
     multipart:
       # R-01-1: giới hạn 100 MB; kiểm chính xác (byte) ở DocumentService, đây là hàng rào của Tomcat.

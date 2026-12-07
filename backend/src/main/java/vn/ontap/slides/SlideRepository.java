@@ -39,8 +39,9 @@ public class SlideRepository {
     public void insertChunk(long documentId, long slideId, SlideText slide, int wordCount, float[] vector) {
         String text = slide.fullText();
         jdbc.update("""
-                insert into chunk(document_id, slide_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv)
-                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?))""",
+                insert into chunk(document_id, slide_id, ord, text, kind, page, pdf_page, token_count, embedding, tsv,
+                                  embed_status, embed_attempts)
+                values (?, ?, ?, ?, 'SLIDE', ?, ?, ?, ?::vector, to_tsvector('english', ?), 'DONE', 1)""",
                 documentId, slideId, slide.number(), text, slide.number(), slide.number(), wordCount,
                 IndexRepository.vectorLiteral(vector), text + " " + CamelCaseSplitter.expand(text));
     }
