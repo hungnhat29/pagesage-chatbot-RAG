@@ -25,10 +25,11 @@ public class AlignmentController {
     public record SuggestionView(int rank, long sectionId, String number, String title, int printedPage, double score) {}
 
     public record SlideView(long slideId, int number, String title, boolean content, String label,
-                            List<SuggestionView> suggestions) {}
+                            List<SuggestionView> suggestions, boolean indexPending) {}
 
+    /** {@code indexCoverage}: độ phủ chỉ mục khi chạy (US-25), null = chạy trước US-25 (coi như 100). */
     public record AlignmentView(long documentId, String filename, String mode, String status, Long jobId, int progress,
-                                String error, String readingList, List<SlideView> slides) {}
+                                String error, String readingList, List<SlideView> slides, Integer indexCoverage) {}
 
     private final DocumentRepository documents;
     private final JobRepository jobs;
@@ -51,7 +52,8 @@ public class AlignmentController {
         String jobType = jobType(mode);
         var doc = secondary(id);
         if (!"READY".equals(doc.status())) throw ApiException.conflict("SLIDES_NOT_READY", Messages.SLIDES_NOT_READY);
-        boolean mainReady = documents.findMain(doc.courseId()).map(d -> "READY".equals(d.status())).orElse(false);
+        boolean mainReady = documents.findMain(doc.courseId())
+                .map(d -> vn.ontap.document.FeatureRules.isUsable(d.status())).orElse(false);
         if (!mainReady) throw ApiException.conflict("NO_DOCUMENT", Messages.ALIGN_NO_DOCUMENT);
         jobs.latest(id, jobType).filter(j -> "PENDING".equals(j.status()) || "RUNNING".equals(j.status()))
                 .ifPresent(j -> { throw ApiException.conflict("ALIGN_RUNNING", Messages.ALIGN_RUNNING); });
@@ -78,16 +80,20 @@ public class AlignmentController {
                 .filter(v -> filter == null || filter.name().equals(v.label()))
                 .toList();
         return new AlignmentView(doc.id(), doc.filename(), mode, status, job == null ? null : job.id(),
-                job == null ? 0 : job.progress(), job == null ? null : job.error(), list.text(), slides);
+                job == null ? 0 : job.progress(), job == null ? null : job.error(), list.text(), slides,
+                "DONE".equals(status) ? results.indexCoverage(id, mode) : null);
     }
 
     private static SlideView toView(AlignmentRepository.SlideResult r, ReadingList list) {
         String top1 = r.suggestions().isEmpty() ? null : r.suggestions().get(0).number();
-        ScopeLabel label = ScopeLabel.of(r.content(), r.notInBook(), top1, list::contains, list.isEmpty());
+        // slide chờ chỉ mục: chưa kết luận được phạm vi
+        ScopeLabel label = r.indexPending() ? null
+                : ScopeLabel.of(r.content(), r.notInBook(), top1, list::contains, list.isEmpty());
         List<SuggestionView> s = r.suggestions().stream()
                 .map(x -> new SuggestionView(x.rank(), x.sectionId(), x.number(), x.title(), x.printedPage(), x.score()))
                 .toList();
-        return new SlideView(r.slideId(), r.number(), r.title(), r.content(), label == null ? null : label.name(), s);
+        return new SlideView(r.slideId(), r.number(), r.title(), r.content(), label == null ? null : label.name(), s,
+                r.indexPending());
     }
 
     private DocumentRepository.DocumentRow secondary(long id) {

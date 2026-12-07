@@ -1,6 +1,5 @@
 package vn.ontap.qa;
 
-import dev.langchain4j.model.embedding.EmbeddingModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,13 +38,17 @@ public class QaService {
     private static final int RRF_K = 60;
 
     public record Citation(long chunkId, String section, int page, String role, String label) {}
-    public record QaResult(String answer, List<Citation> citations) {}
+    /** {@code indexNote}: ghi chú khi giáo trình chưa đủ chỉ mục vector (US-25), null khi đủ. */
+    public record QaResult(String answer, List<Citation> citations, String indexNote) {
+        QaResult withNote(String note) { return new QaResult(answer, citations, note); }
+    }
 
     private final CourseRepository courses;
     private final DocumentRepository documents;
     private final ChunkRepository chunks;
     private final SearchRepository search;
-    private final EmbeddingModel embeddingModel;
+    private final QueryEmbedder queryEmbedder;
+    private final vn.ontap.document.CoverageService coverage;
     private final QaConfig.QaAssistants assistants;
     private final QueryRewriter rewriter;
     private final int topK;
@@ -54,8 +57,8 @@ public class QaService {
     private final double minSimilarity;
 
     public QaService(CourseRepository courses, DocumentRepository documents, ChunkRepository chunks,
-                     SearchRepository search, EmbeddingModel embeddingModel, QaConfig.QaAssistants assistants,
-                     QueryRewriter rewriter,
+                     SearchRepository search, QueryEmbedder queryEmbedder, vn.ontap.document.CoverageService coverage,
+                     QaConfig.QaAssistants assistants, QueryRewriter rewriter,
                      @Value("${app.qa.top-k}") int topK,
                      @Value("${app.qa.secondary-k:2}") int secondaryK,
                      @Value("${app.qa.max-question-chars}") int maxChars,
@@ -64,7 +67,8 @@ public class QaService {
         this.documents = documents;
         this.chunks = chunks;
         this.search = search;
-        this.embeddingModel = embeddingModel;
+        this.queryEmbedder = queryEmbedder;
+        this.coverage = coverage;
         this.assistants = assistants;
         this.rewriter = rewriter;
         this.topK = topK;
@@ -82,29 +86,35 @@ public class QaService {
         var main = documents.findMain(courseId).filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status()))
                 .orElseThrow(() -> ApiException.conflict("NO_DOCUMENT", Messages.NO_DOCUMENT));
         if (chunks.countByDocument(main.id()) == 0) return notFound();
+        int cov = coverage.indexPercent(main.id());
+        String note = cov < 100 ? String.format(Messages.INDEX_NOTE, cov) : null;
         List<Long> slideDocs = documents.findSecondarySummaries(courseId).stream()
                 .filter(d -> "READY".equals(d.status())).map(DocumentRepository.DocumentSummary::id).toList();
         long started = System.currentTimeMillis();
         try {
             String query = rewrite(question);
-            float[] q = embeddingModel.embed(query).content().vector();
+            // R-25-2: nhánh vector chỉ trên đoạn đã có vector; 0 %, cổng đóng hoặc lỗi khi chưa đủ → chỉ từ khóa
+            float[] q = queryEmbedder.embed(query, cov).orElse(null);
 
-            List<ChunkSim> mainVec = search.vectorTopK(List.of(main.id()), q, CANDIDATES);
+            List<ChunkSim> mainVec = q == null ? List.of() : search.vectorTopK(List.of(main.id()), q, CANDIDATES);
             List<Long> mainKw = search.keywordTopK(List.of(main.id()), query, CANDIDATES);
             double maxSim = mainVec.isEmpty() ? 0 : mainVec.get(0).similarity();
-            if (maxSim < minSimilarity) {
-                log.info("qa course={} từ chối tầng 1 maxSim={} query='{}'", courseId, round(maxSim), query);
-                return notFound();
+            boolean keywordRescue = cov < 100 && !mainKw.isEmpty();
+            if (maxSim < minSimilarity && !keywordRescue) {
+                log.info("qa course={} từ chối tầng 1 maxSim={} cov={} query='{}'", courseId, round(maxSim), cov, query);
+                return notFound().withNote(note);
             }
-            List<Long> ids = new ArrayList<>(Rrf.fuse(List.of(idsOf(mainVec), mainKw), RRF_K, topK));
+            // S-25-4 (v3): qua tầng 1 chỉ nhờ từ khóa → vector dưới ngưỡng là nhiễu, ngữ cảnh lấy từ nhánh từ khóa
+            List<ChunkSim> vecForContext = maxSim < minSimilarity ? List.of() : mainVec;
+            List<Long> ids = new ArrayList<>(Rrf.fuse(List.of(idsOf(vecForContext), mainKw), RRF_K, topK));
             if (!slideDocs.isEmpty() && secondaryK > 0) {
-                ids.addAll(Rrf.fuse(List.of(idsOf(search.vectorTopK(slideDocs, q, CANDIDATES)),
-                        search.keywordTopK(slideDocs, query, CANDIDATES)), RRF_K, secondaryK));
+                List<Long> slideVec = q == null ? List.of() : idsOf(search.vectorTopK(slideDocs, q, CANDIDATES));
+                ids.addAll(Rrf.fuse(List.of(slideVec, search.keywordTopK(slideDocs, query, CANDIDATES)), RRF_K, secondaryK));
             }
             List<ChunkMeta> retrieved = chunks.findByIds(ids);
-            if (retrieved.isEmpty()) return notFound();
+            if (retrieved.isEmpty()) return notFound().withNote(note);
             AnswerWithCitations raw = answer(question, context(retrieved));
-            QaResult result = resolve(raw, retrieved);
+            QaResult result = resolve(raw, retrieved).withNote(note);
             log.info("qa course={} maxSim={} retrieved={} citations={} ms={} query='{}' sections={}", courseId, round(maxSim),
                     retrieved.size(), result.citations().size(), System.currentTimeMillis() - started, query,
                     retrieved.stream().map(ChunkMeta::where).toList());
@@ -180,7 +190,7 @@ public class QaService {
         String cleaned = String.join("\n", keptLines).replaceAll("[ \\t]{2,}", " ")
                 .replaceAll("[ \\t]+([.,;:!?])", "$1").replaceAll("\\n{3,}", "\n\n").strip();
         if (cleaned.isEmpty()) return notFound();
-        return new QaResult(cleaned, citations);
+        return new QaResult(cleaned, citations, null);
     }
 
     /** @return câu sau khi thay dấu, hoặc null nếu câu có dấu mà không dấu nào hợp lệ. */
@@ -210,7 +220,7 @@ public class QaService {
     }
 
     private static QaResult notFound() {
-        return new QaResult(Messages.NOT_FOUND_IN_DOCS, List.of());
+        return new QaResult(Messages.NOT_FOUND_IN_DOCS, List.of(), null);
     }
 
     private static double round(double x) {

@@ -30,6 +30,7 @@ public class AlignmentPipeline {
     private final SearchRepository search;
     private final AlignmentRepository results;
     private final ReadingListRepository readingLists;
+    private final vn.ontap.document.CoverageService coverage;
     private final int vectorK;
     private final int keywordK;
     private final int rrfK;
@@ -39,6 +40,7 @@ public class AlignmentPipeline {
 
     public AlignmentPipeline(JobRepository jobs, DocumentRepository documents, SlideRepository slides,
                              SearchRepository search, AlignmentRepository results, ReadingListRepository readingLists,
+                             vn.ontap.document.CoverageService coverage,
                              @Value("${app.align.vector-k:20}") int vectorK,
                              @Value("${app.align.keyword-k:20}") int keywordK,
                              @Value("${app.align.rrf-k:60}") int rrfK,
@@ -51,6 +53,7 @@ public class AlignmentPipeline {
         this.search = search;
         this.results = results;
         this.readingLists = readingLists;
+        this.coverage = coverage;
         this.vectorK = vectorK;
         this.keywordK = keywordK;
         this.rrfK = rrfK;
@@ -68,13 +71,15 @@ public class AlignmentPipeline {
         jobs.progress(jobId, 1, "Đối chiếu");
         try {
             var deck = documents.findById(job.documentId()).orElseThrow();
-            var main = documents.findMain(deck.courseId()).filter(d -> "READY".equals(d.status())).orElseThrow(
-                    () -> new IllegalStateException("giáo trình CHÍNH chưa READY"));
+            var main = documents.findMain(deck.courseId())
+                    .filter(d -> vn.ontap.document.FeatureRules.isUsable(d.status())).orElseThrow(
+                    () -> new IllegalStateException("giáo trình CHÍNH chưa dùng được"));
+            int cov = coverage.indexPercent(main.id());
             ReadingList list = readingLists.find(deck.courseId());
             List<SlideRow> rows = slides.list(deck.id());
             results.clear(deck.id(), mode);
             for (int i = 0; i < rows.size(); i++) {
-                alignSlide(main.id(), rows.get(i), mode, list);
+                alignSlide(main.id(), rows.get(i), mode, list, cov);
                 jobs.progress(jobId, 100 * (i + 1) / rows.size(), "Đối chiếu");
             }
             jobs.done(jobId);
@@ -85,25 +90,32 @@ public class AlignmentPipeline {
         }
     }
 
-    private void alignSlide(long mainDocId, SlideRow slide, String mode, ReadingList list) {
+    /**
+     * US-25 R-25-3 (S-25-9): khi độ phủ &lt; 100 %, cosine thấp chưa đủ để kết luận "không có trong sách" — có kết quả từ
+     * khóa thì vẫn xếp hạng, không có thì đánh {@code indexPending}.
+     */
+    private void alignSlide(long mainDocId, SlideRow slide, String mode, ReadingList list, int cov) {
         String text = (slide.title() + "\n" + slide.text()).strip();
         boolean content = isContent(slide.title(), slide.text(), minContentWords);
         if (!content) {
-            results.saveSlide(slide.id(), mode, false, null, false);
+            results.saveSlide(slide.id(), mode, false, null, false, false, cov);
             return;
         }
         List<Hit> keyword = search.keywordTopK(mainDocId, text, keywordK);
         if (AlignmentRepository.KEYWORD.equals(mode)) {
             List<SectionScore> top = HybridRanker.rank(List.of(), keyword, list::contains, boost, rrfK, 3);
-            results.saveSlide(slide.id(), mode, true, null, top.isEmpty());
+            results.saveSlide(slide.id(), mode, true, null, top.isEmpty(), false, cov);
             results.saveSuggestions(slide.id(), mode, top);
             return;
         }
         List<SearchRepository.VectorHit> vector = search.vectorTopKForSlide(mainDocId, slide.id(), vectorK);
         double maxSim = vector.isEmpty() ? 0 : vector.get(0).similarity();
-        boolean notInBook = maxSim < notInBookSimilarity;
-        results.saveSlide(slide.id(), mode, true, maxSim, notInBook);
-        if (notInBook) return;
+        boolean lowSim = maxSim < notInBookSimilarity;
+        boolean partial = cov < 100;
+        boolean indexPending = partial && lowSim && keyword.isEmpty();
+        boolean notInBook = lowSim && !partial;
+        results.saveSlide(slide.id(), mode, true, maxSim, notInBook, indexPending, cov);
+        if (notInBook || indexPending) return;
         List<SectionScore> top = HybridRanker.rank(vector.stream().map(SearchRepository.VectorHit::hit).toList(),
                 keyword, list::contains, boost, rrfK, 3);
         results.saveSuggestions(slide.id(), mode, top);

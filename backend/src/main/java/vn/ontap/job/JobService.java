@@ -28,12 +28,15 @@ public class JobService {
     private final AlignmentPipeline alignmentPipeline;
     private final DiscrepancyPipeline discrepancyPipeline;
     private final TaskExecutor executor;
+    private final TaskExecutor featureExecutor;
     private final QuotaGate gate;
     private final JdbcTemplate jdbc;
 
     public JobService(JobRepository jobs, DocumentRepository documents, IngestPipeline pipeline, SlideIngestPipeline slidePipeline, AlignmentPipeline alignmentPipeline, DiscrepancyPipeline discrepancyPipeline,
-                      @Qualifier("ingestExecutor") TaskExecutor executor, QuotaGate gate,
+                      @Qualifier("ingestExecutor") TaskExecutor executor,
+                      @Qualifier("featureExecutor") TaskExecutor featureExecutor, QuotaGate gate,
                       JdbcTemplate jdbc) {
+        this.featureExecutor = featureExecutor;
         this.jobs = jobs;
         this.documents = documents;
         this.pipeline = pipeline;
@@ -54,9 +57,9 @@ public class JobService {
         String type = jobs.type(jobId);
         if (JobRepository.INGEST_SLIDES.equals(type)) executor.execute(() -> slidePipeline.run(jobId));
         else if (JobRepository.ALIGN.equals(type) || JobRepository.ALIGN_KEYWORD.equals(type)) {
-            executor.execute(() -> alignmentPipeline.run(jobId));
+            featureExecutor.execute(() -> alignmentPipeline.run(jobId));
         } else if (JobRepository.DISCREPANCY.equals(type)) {
-            executor.execute(() -> discrepancyPipeline.run(jobId));
+            featureExecutor.execute(() -> discrepancyPipeline.run(jobId));
         }
         else executor.execute(() -> pipeline.run(jobId, includeFailed));
     }

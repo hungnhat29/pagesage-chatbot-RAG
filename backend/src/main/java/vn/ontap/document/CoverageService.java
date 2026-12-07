@@ -70,6 +70,13 @@ public class CoverageService {
                         FeatureRules.indexPercent(t.done(), t.total())), t.skipped());
     }
 
+    /** Độ phủ vector x % của tài liệu (định nghĩa US-25: DONE / đủ điều kiện, không tính SKIPPED). */
+    public int indexPercent(long documentId) {
+        return jdbc.queryForObject("""
+                select count(*) filter (where embed_status = 'DONE') done, count(*) filter (where embed_status <> 'SKIPPED') eligible
+                from chunk where document_id = ?""", (rs, i) -> FeatureRules.indexPercent(rs.getInt(1), rs.getInt(2)), documentId);
+    }
+
     /** Số đoạn DONE/tổng của từng mục, đã cộng dồn từ các mục con (S-24-31). */
     public Map<Long, SectionCount> sectionCounts(long documentId) {
         Map<Long, Long> parent = new HashMap<>();

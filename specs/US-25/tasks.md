@@ -20,10 +20,10 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 - [x] S-25-12, 13, 14 – contract `EmbedPriorityContractTest` → `EmbeddingPriority`, `EmbeddingQueue.claim` order, `ReadingListController`, `IndexReuse`
 
 ## 4. Tìm khi thiếu vector
-- [ ] S-25-3..7 – contract `QaPartialIndexContractTest` → `QueryEmbedder`, `QaService` (gate, tầng 1, `indexNote`)
-- [ ] S-25-8 – contract → `featureExecutor`, gate `isUsable` ở 2 controller + 2 pipeline
-- [ ] S-25-9 – contract `AlignmentPartialContractTest` → `AlignmentPipeline` (`indexPending`, `index_coverage`)
-- [ ] S-25-10 – contract `DiscrepancyPartialContractTest` → `DiscrepancyPipeline` (`QueryEmbedder`, `index_partial`)
+- [x] S-25-3..7 – contract `QaPartialIndexContractTest` → `QueryEmbedder`, `QaService` (gate, tầng 1, `indexNote`)
+- [x] S-25-8 – contract → `featureExecutor`, gate `isUsable` ở 2 controller + 2 pipeline
+- [x] S-25-9 – contract `AlignmentPartialContractTest` → `AlignmentPipeline` (`indexPending`, `index_coverage`)
+- [x] S-25-10 – contract `DiscrepancyPartialContractTest` → `DiscrepancyPipeline` (`QueryEmbedder`, `index_partial`)
 
 ## 4b. Model dự phòng (R-25-9)
 - [ ] Kiểm id + `outputDimensionality=768` của `gemini-embedding-2` bằng ListModels (khóa dev, 1 lần, không trong test) → `.env.example`

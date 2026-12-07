@@ -74,7 +74,8 @@ public class ChunkRepository {
     }
 
     public int countByDocument(long documentId) {
-        Integer n = jdbc.queryForObject("select count(*) from chunk where document_id = ? and embedding is not null",
+        // US-25: đoạn chưa có vector vẫn tìm được theo từ khóa
+        Integer n = jdbc.queryForObject("select count(*) from chunk where document_id = ?",
                 Integer.class, documentId);
         return n == null ? 0 : n;
     }
