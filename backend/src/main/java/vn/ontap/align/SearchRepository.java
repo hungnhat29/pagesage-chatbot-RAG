@@ -70,6 +70,11 @@ public class SearchRepository {
      * đúng {@code model} đã tạo {@code query} (US-25 R-25-9).
      */
     public List<ChunkSim> vectorTopK(List<Long> documentIds, String model, float[] query, int k) {
+        return vectorTopK(documentIds, null, model, query, k);
+    }
+
+    /** Như trên, chỉ trên đoạn thuộc {@code sectionIds} (null = mọi mục) — US-25 R-25-11. */
+    public List<ChunkSim> vectorTopK(List<Long> documentIds, List<Long> sectionIds, String model, float[] query, int k) {
         if (documentIds.isEmpty()) return List.of();
         Long[] ids = documentIds.toArray(Long[]::new);
         return tx.execute(status -> {
@@ -78,13 +83,17 @@ public class SearchRepository {
                 var ps = con.prepareStatement("""
                         select c.id, 1 - (c.embedding <=> ?::vector) as sim from chunk c
                         where c.document_id = any(?) and c.embedding is not null and c.embed_model = ?
+                          and (?::bigint[] is null or c.section_id = any(?::bigint[]))
                         order by c.embedding <=> ?::vector limit ?""");
                 String v = vn.ontap.ingest.IndexRepository.vectorLiteral(query);
+                var sections = sectionIds == null ? null : con.createArrayOf("bigint", sectionIds.toArray(Long[]::new));
                 ps.setString(1, v);
                 ps.setArray(2, con.createArrayOf("bigint", ids));
                 ps.setString(3, model);
-                ps.setString(4, v);
-                ps.setInt(5, k);
+                ps.setArray(4, sections);
+                ps.setArray(5, sections);
+                ps.setString(6, v);
+                ps.setInt(7, k);
                 return ps;
             }, (rs, i) -> new ChunkSim(rs.getLong("id"), rs.getDouble("sim")));
         });
@@ -110,6 +119,11 @@ public class SearchRepository {
 
     /** Top-k đoạn của các tài liệu theo từ khóa (OR từ gốc tiếng Anh, chuẩn hóa độ dài) — US-12. */
     public List<Long> keywordTopK(List<Long> documentIds, String text, int k) {
+        return keywordTopK(documentIds, null, text, k);
+    }
+
+    /** Như trên, chỉ trên đoạn thuộc {@code sectionIds} (null = mọi mục) — US-25 R-25-11. */
+    public List<Long> keywordTopK(List<Long> documentIds, List<Long> sectionIds, String text, int k) {
         if (documentIds.isEmpty() || text == null || text.isBlank()) return List.of();
         Long[] ids = documentIds.toArray(Long[]::new);
         return jdbc.query(con -> {
@@ -119,10 +133,14 @@ public class SearchRepository {
                       from unnest(tsvector_to_array(to_tsvector('english', ?))) l)
                     select c.id from chunk c, q
                     where q.query is not null and c.document_id = any(?) and c.tsv @@ q.query
+                      and (?::bigint[] is null or c.section_id = any(?::bigint[]))
                     order by ts_rank_cd(c.tsv, q.query, 2) desc, c.id limit ?""");
+            var sections = sectionIds == null ? null : con.createArrayOf("bigint", sectionIds.toArray(Long[]::new));
             ps.setString(1, text);
             ps.setArray(2, con.createArrayOf("bigint", ids));
-            ps.setInt(3, k);
+            ps.setArray(3, sections);
+            ps.setArray(4, sections);
+            ps.setInt(5, k);
             return ps;
         }, (rs, i) -> rs.getLong(1));
     }

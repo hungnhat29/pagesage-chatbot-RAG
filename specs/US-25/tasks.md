@@ -32,8 +32,8 @@ Nhánh `feat/US-25-dung-duoc-ngay`. Commit `test(US-25): S-25-n …` (đỏ) đi
 - [x] S-25-24 – contract `QaFallbackSearchContractTest` → `SearchRepository` theo model, `QueryEmbedder`, đối chiếu/rà soát cùng model
 
 ## 4c. Hỏi đáp nối tiếp + theo mục (R-25-10, R-25-11)
-- [ ] S-25-25 – contract `QaChatContractTest` → `QaController.Ask`, `FollowUpRewriter`, `qa-answer-chat.md`, cắt history
-- [ ] S-25-27 – contract (tiếp) → phạm vi mục, bù đoạn, `SECTION_NOT_IN_COURSE`
+- [x] S-25-25 – contract `QaChatContractTest` → `QaController.Ask`, `FollowUpRewriter`, `qa-answer-chat.md`, cắt history
+- [x] S-25-27 – contract (tiếp) → phạm vi mục, bù đoạn, `SECTION_NOT_IN_COURSE`
 
 ## 5. Giao diện
 - [ ] S-25-11, 17, 18, 26, 28 – `/e2e-from-spec US-25` → `frontend/e2e/US-25.spec.ts` (đỏ)
