@@ -7,8 +7,7 @@ import { ApiError, api, loadErrorMessage } from "@/lib/api";
 import type { ChunkView, Course, QaResult, TocSection } from "@/lib/types";
 import { CitationChip } from "@/components/CitationChip";
 import { CitationDrawer } from "@/components/CitationDrawer";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { Loader } from "@/components/Loader";
 
 const NO_DOCUMENT = "Môn này chưa có giáo trình đã xử lý xong. Hãy tải giáo trình trước khi hỏi.";
@@ -181,8 +180,7 @@ export default function QaPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="qa" />
+      <CourseHero course={course} courseId={courseId} current="qa" variant="tint" />
 
       {!usable ? (
         <div data-testid="qa-empty" className="empty-state items-center">
@@ -192,37 +190,40 @@ export default function QaPage() {
       ) : (
         <div className="flex flex-col items-start gap-lg lg:flex-row">
           <section aria-label="Cuộc hỏi đáp" className="flex w-full min-w-0 flex-col gap-md lg:flex-1">
-            {(section || turns.length > 0) && (
-              <div className="flex flex-wrap items-center justify-between gap-sm">
-                {section ? (
-                  <span className="flex flex-wrap items-center gap-sm">
-                    <span data-testid="qa-section-chip" className="pill-tag tag-info">
-                      Đang hỏi về: {label} · tr. {section.printedPage}
+            {/* US-26: bản ghi hỏi đáp trên mặt nội dung gần đặc (surface-solid); ô nhập là kính nổi. */}
+            <div data-testid="qa-transcript" className="surface-solid flex flex-col gap-md p-4 sm:p-lg">
+              {(section || turns.length > 0) && (
+                <div className="flex flex-wrap items-center justify-between gap-sm">
+                  {section ? (
+                    <span className="flex flex-wrap items-center gap-sm">
+                      <span data-testid="qa-section-chip" className="pill-tag tag-info">
+                        Đang hỏi về: {label} · tr. {section.printedPage}
+                      </span>
+                      <button type="button" className="btn btn-link btn-sm px-0" onClick={clearSection}>Bỏ chọn mục</button>
                     </span>
-                    <button type="button" className="btn btn-link btn-sm px-0" onClick={clearSection}>Bỏ chọn mục</button>
-                  </span>
-                ) : <span />}
-                {turns.length > 0 && (
-                  <button type="button" data-testid="qa-new-chat" className="btn btn-secondary btn-sm" onClick={newChat}
-                          disabled={asking}>
-                    Cuộc trò chuyện mới
-                  </button>
-                )}
-              </div>
-            )}
+                  ) : <span />}
+                  {turns.length > 0 && (
+                    <button type="button" data-testid="qa-new-chat" className="btn btn-secondary btn-sm" onClick={newChat}
+                            disabled={asking}>
+                      Cuộc trò chuyện mới
+                    </button>
+                  )}
+                </div>
+              )}
 
-            {turns.length === 0 && (
-              <div className="panel-soft flex flex-col gap-sm">
-                <h2 className="t-h3">{label ? `Hỏi về mục ${label} bằng tiếng Việt` : "Hỏi về giáo trình bằng tiếng Việt"}</h2>
-                <p className="t-body-sm">Câu trả lời chỉ dựa trên giáo trình của môn và luôn kèm trích dẫn [mục, tr. trang] bấm mở được đoạn gốc.</p>
-              </div>
-            )}
+              {turns.length === 0 && (
+                <div className="panel-soft flex flex-col gap-sm">
+                  <h2 className="t-h3">{label ? `Hỏi về mục ${label} bằng tiếng Việt` : "Hỏi về giáo trình bằng tiếng Việt"}</h2>
+                  <p className="t-body-sm">Câu trả lời chỉ dựa trên giáo trình của môn và luôn kèm trích dẫn [mục, tr. trang] bấm mở được đoạn gốc.</p>
+                </div>
+              )}
 
-            {turns.map((t, i) => (
-              <QaTurn key={i} turn={t} pending={asking && i === turns.length - 1} onOpen={openChunk} />
-            ))}
+              {turns.map((t, i) => (
+                <QaTurn key={i} turn={t} pending={asking && i === turns.length - 1} onOpen={openChunk} />
+              ))}
+            </div>
 
-            <form onSubmit={ask} className="card composer flex flex-col gap-sm p-3">
+            <form onSubmit={ask} data-testid="qa-composer" className="glass composer flex flex-col gap-sm p-3">
               <label htmlFor="qa-question" className="sr-only">Câu hỏi của bạn</label>
               <div className="flex flex-wrap items-end gap-sm">
                 <textarea
@@ -239,11 +240,11 @@ export default function QaPage() {
                   {asking ? <><Loader /> Đang xử lý…</> : "Hỏi"}
                 </button>
               </div>
-              <span className="t-label px-1 font-normal text-muted">{question.length}/1000 ký tự</span>
+              <span className="t-label px-1 font-normal text-text">{question.length}/1000 ký tự</span>
             </form>
           </section>
 
-          <aside aria-label="Nguồn đã dùng" className="card flex w-full flex-col gap-3.5 p-5 lg:w-80 lg:shrink-0">
+          <aside aria-label="Nguồn đã dùng" className="tint flex w-full flex-col gap-3.5 p-5 lg:w-80 lg:shrink-0">
             <h2 className="t-h3">Nguồn của câu trả lời</h2>
             {latest && latest.citations.length > 0 ? (
               latest.citations.map((c) => (

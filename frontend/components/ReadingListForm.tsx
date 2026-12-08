@@ -31,7 +31,7 @@ export function ReadingListForm({ courseId }: { courseId: number }) {
   }
 
   return (
-    <form onSubmit={save} data-testid="reading-list" className="card flex flex-col gap-2.5 p-5">
+    <form onSubmit={save} data-testid="reading-list" className="tint flex flex-col gap-2.5 p-5">
       <label htmlFor="reading-list-input" className="t-h3">Danh sách đọc</label>
       <span className="t-body-sm text-muted">Các mục giảng viên giao đọc. Dùng để gắn nhãn slide trong hay ngoài phần đọc.</span>
       <div className="flex flex-wrap items-center gap-sm">

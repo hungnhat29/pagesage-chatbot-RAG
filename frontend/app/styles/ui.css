@@ -12,7 +12,7 @@
 @media (min-width: 768px) { .t-display { font-size: var(--text-display); line-height: var(--leading-display); } }
 .t-h2 { font-family: var(--font-h2); font-size: var(--text-h2); font-weight: 800; line-height: var(--leading-h2); letter-spacing: var(--tracking-h2); color: var(--color-ink); }
 .t-h3 { font-family: var(--font-h3); font-size: var(--text-h3); font-weight: 700; line-height: var(--leading-h3); color: var(--color-ink); }
-.t-eyebrow { font-family: var(--font-eyebrow); font-size: var(--text-eyebrow); font-weight: 700; line-height: var(--leading-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-accent); }
+.t-eyebrow { font-family: var(--font-eyebrow); font-size: var(--text-eyebrow); font-weight: 700; line-height: var(--leading-eyebrow); letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--color-accent-hover); }
 .t-body-lg { font-family: var(--font-body-lg); font-size: var(--text-body-lg); font-weight: 400; line-height: var(--leading-body-lg); }
 .t-body { font-family: var(--font-body); font-size: var(--text-body); font-weight: 400; line-height: var(--leading-body); }
 .t-body-sm { font-family: var(--font-body-sm); font-size: var(--text-body-sm); font-weight: 400; line-height: var(--leading-body-sm); }
@@ -26,15 +26,21 @@ label.btn:has(+ input:focus-visible) { outline: 2px solid var(--color-focus); ou
 
 /* ---------- Khung trang ---------- */
 .page-bg { background: linear-gradient(180deg, var(--color-sky) 0, var(--color-bg) 520px, var(--color-bg) 100%); }
-.nav-bar { background: color-mix(in srgb, var(--color-surface) 92%, transparent); border-bottom: 1px solid var(--color-line); }
 .logo-tile { position: relative; display: inline-block; width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--color-secondary); }
 .logo-tile::before { content: ""; position: absolute; left: 8px; top: 7px; width: 14px; height: 16px; border-radius: 3px; background: var(--color-surface); }
 .logo-tile::after { content: ""; position: absolute; left: 11px; top: 12px; width: 8px; height: 2px; border-radius: var(--radius-full); background: var(--color-secondary); box-shadow: 0 4px 0 var(--color-secondary); }
-.nav-link { color: var(--color-text); text-decoration: none; font-size: 15px; font-weight: 500; transition: color var(--duration-fast) var(--ease-fast); }
-.nav-link:hover { color: var(--color-accent); }
-.nav-link[aria-current="page"] { color: var(--color-ink); font-weight: 700; }
-.back-link { color: var(--color-accent); font-size: 14px; font-weight: 600; text-decoration: none; }
-.back-link:hover { color: var(--color-accent-hover); }
+.nav-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-full); color: var(--color-text); text-decoration: none; font-size: 14px; font-weight: 600; line-height: 1; transition: background-color var(--duration-fast) var(--ease-fast), color var(--duration-fast) var(--ease-fast); }
+.nav-link:hover { color: var(--color-ink); }
+.nav-link[aria-current="page"] { background: var(--color-ink); color: var(--color-surface); font-weight: 700; }
+/* DESIGN.md v2.1: chữ nhấn dùng accent-hover #8E3B1F (accent #B5532F chỉ làm nền nút). Trên kính: chỉ ink/text (US-26 R-26-11). */
+.back-link { color: var(--color-accent-hover); font-size: 14px; font-weight: 600; text-decoration: none; }
+.back-link:hover { color: var(--color-ink); }
+.glass .back-link { color: var(--color-text); }
+
+/* ---------- Kính (US-26, DESIGN.md v2.1) ---------- */
+.amb-toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.amb-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 13px; font-weight: 500; color: var(--color-text); cursor: pointer; }
+.amb-toggle input { width: 16px; height: 16px; accent-color: var(--color-secondary); cursor: pointer; }
 
 /* ---------- Nút ---------- */
 .btn {
@@ -51,7 +57,7 @@ label.btn:has(+ input:focus-visible) { outline: 2px solid var(--color-focus); ou
 .btn-secondary { background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-line-strong); padding: 0 18px; }
 .btn-secondary:hover:not(:disabled) { background: var(--color-bg); }
 .btn-secondary:disabled { color: var(--color-muted); cursor: not-allowed; }
-.btn-link { background: transparent; color: var(--color-accent); padding: 0 8px; }
+.btn-link { background: transparent; color: var(--color-accent-hover); padding: 0 8px; }
 .btn-link:hover:not(:disabled) { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Thẻ và panel ---------- */
@@ -59,7 +65,7 @@ label.btn:has(+ input:focus-visible) { outline: 2px solid var(--color-focus); ou
 .card-link { transition: box-shadow var(--duration-base) var(--ease-base), border-color var(--duration-base) var(--ease-base); text-decoration: none; }
 .card-link:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-float), var(--shadow-raise); }
 .panel-soft { background: var(--color-sky); color: var(--color-text); border-radius: var(--radius-xl); padding: 28px 32px; }
-.icon-tile { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-status-conflict-bg); color: var(--color-accent); }
+.icon-tile { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--color-status-conflict-bg); color: var(--color-accent-hover); }
 
 /* Minh họa bìa sách trong thẻ môn học (khối phẳng, không 3D) */
 .cover-art { position: relative; height: 92px; border-radius: var(--radius-md); background: var(--color-sky); overflow: hidden; }
@@ -176,3 +182,7 @@ textarea.input { padding: 12px 14px; line-height: 1.5; resize: vertical; }
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 }
+
+/* Ngoài @layer: tiện ích .glass (lớp utilities) đặt bo 24px; thanh điều hướng là viên kính (US-26 S-26-12). */
+.g-nav { position: sticky; top: 16px; z-index: 10; padding: 10px 12px 10px 18px; border-radius: var(--radius-xl); }
+@media (min-width: 768px) { .g-nav { border-radius: var(--radius-full); } }

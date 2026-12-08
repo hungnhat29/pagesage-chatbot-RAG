@@ -3,7 +3,7 @@ id: US-26
 title: Giao diện kính (liquid glass) trên nền 3D quả cầu mờ cho mọi trang trừ trang giới thiệu
 sprint: Sau S3 (v1.2)
 status: approved     # draft → review → approved
-version: 4
+version: 5
 owner: Claude
 reviewer: Chủ dự án (duyệt 2026-12-08 qua trả lời 5 câu hỏi của v1)
 priority: Should
@@ -59,8 +59,11 @@ Tải lại trang → lựa chọn còn nguyên. Mở `/` → trang giới thi�
   9 trang (gồm `/`) không đổi.
 - **R-26-3 (mã nền chép nguyên):** `components/ambient/AmbientBackground.tsx` PHẢI giống `src/AmbientBackground.tsx`
   của bàn giao (shader, `ORBS`, `flat`, `dpr [0.75, 1]`, `antialias: false`, `powerPreference: 'low-power'`,
-  `frameloop="demand"` + nhịp 30 khung/giây, dừng khi tab ẩn, `PerformanceMonitor flipflops={3}`), chỉ khác dòng
-  `'use client'` đã có sẵn. Không dùng `MeshTransmissionMaterial`, hậu kỳ DOF, khúc xạ SVG.
+  `frameloop="demand"` + nhịp 30 khung/giây, dừng khi tab ẩn, `PerformanceMonitor flipflops={3}`), **chỉ khác 1 dòng**:
+  `PerformanceMonitor` thêm `bounds={() => [20, Infinity]}` (v5). Lý do: drei tăng `flipped` ở mọi lần đánh giá
+  giảm/tăng, ngưỡng mặc định [40, 60] (màn 60 Hz) hoặc [60, 100] (≥ 100 Hz) luôn cao hơn nhịp 30 khung/giây của bàn giao →
+  4 lần "giảm" ≈ 10 s → `onFallback` trên **mọi** máy (đo trên swiftshader: canvas mất sau 8–10 s). Với [20, ∞): chỉ máy
+  không giữ nổi 20 khung/giây mới về nền CSS. Không dùng `MeshTransmissionMaterial`, hậu kỳ DOF, khúc xạ SVG.
 - **R-26-4 (3 tầng bề mặt theo trang):** Mỗi trang PHẢI dùng lớp `glass` / `tint` / `surface` / `surface-solid`
   đúng bảng "Áp dụng" bên dưới. Bảng dữ liệu, khung đọc tiểu mục, bản ghi hỏi đáp PHẢI nằm trong phần tử
   `surface-solid`.
@@ -134,7 +137,9 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 ### S-26-3 (R-26-3) — Mã nền giống bàn giao
 - **Given** `design/handoff/glass-ui/src/AmbientBackground.tsx`
 - **When** chạy unit test so nội dung với `frontend/components/ambient/AmbientBackground.tsx` (bỏ khác biệt xuống dòng CRLF/LF)
-- **Then** hai tệp giống nhau từng dòng.
+- **Then** hai tệp giống nhau từng dòng, trừ đúng dòng `<PerformanceMonitor …>` (thêm `bounds={() => [20, Infinity]}`).
+- **And** (unit, `PerformanceMonitor` giả lập) `bounds(60)` và `bounds(120)` có cận dưới ≤ 24 (80 % của 30) và cận trên > 30
+  (nhịp 30 khung/giây đều đặn không bị tính là giảm hay tăng).
 
 ### S-26-4 (R-26-4) — Bảng, khung đọc, hội thoại nằm trên `surface-solid`
 - **Given** 1440×900, môn 1 có dữ liệu fixture
@@ -161,6 +166,7 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - **When** tải lại trang **Then** checkbox vẫn bỏ tick, `localStorage["ambient"]` = `{"motion":false,"solid":false}`,
   và 2 ảnh cách 1 000 ms giống nhau.
 - **When** tick lại **Then** trong ≤ 2 s, 2 ảnh cách 1 000 ms khác nhau.
+- **And** (v5) để nền chạy 15 s liền (không chụp ảnh) → vẫn còn 1 canvas trong `.amb-root` (không tự rơi về nền CSS).
 - Bàn phím: Tab tới checkbox, nhấn Space đổi trạng thái (công tắc dùng được bằng bàn phím).
 
 ### S-26-7 (R-26-7) — "Mặt nền đặc"
@@ -259,3 +265,4 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 | 2 | 2026-12-08 | Theo 5 quyết định: kính 44→20 %, bỏ R-26-9/S-26-9, R-26-6/8 công tắc 3 trạng thái (null = theo hệ thống), số tương phản mới | Chủ dự án |
 | 3 | 2026-12-08 | Dữ liệu test: môn 1 (`course-with-slides`) thay môn 5; S-26-B hỏi 21 lượt / hiện 20 (US-25 `MAX_TURNS` = 20); S-26-1 gắn `data-amb-id` bằng test, không cần mã; S-26-E hỏi đáp chưa có lượt = lời mời (không phải `qa-empty`); R-26-11/S-26-11 thêm chữ nằm thẳng trên nền chỉ ink/text (phát hiện khi viết test: `muted` 2,14:1) | Claude (sửa dữ liệu, không đổi hành vi) |
 | 4 | 2026-12-08 | Ngưỡng ảnh canvas: đứng yên ≤ 0,01 %, đang trôi > 0,1 % (đo: trôi 0,30 %/1 s, tĩnh 0); S-26-6 thêm: tắt rồi bật lại nền phải trôi tiếp (lỗi tìm ra: PerformanceMonitor gỡ canvas khi nhịp vẽ nhảy từ ~0 lên 30) | Claude (cách đo, không đổi hành vi yêu cầu) |
+| 5 | 2026-12-08 | R-26-3: mã nền khác bàn giao 1 dòng — `PerformanceMonitor bounds={() => [20, Infinity]}` (lỗi bàn giao: nền tự tắt sau ~10 s trên mọi máy vì 30 khung/giây < cận dưới 40 của drei); S-26-3 cho phép đúng dòng đó + test bounds; S-26-6 nền còn sau 15 s | Claude (sửa lỗi bàn giao, cần chủ dự án xác nhận) |

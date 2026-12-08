@@ -36,7 +36,7 @@ export default function LibraryPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <section className="flex flex-wrap items-end justify-between gap-lg">
+      <section className="tint flex flex-wrap items-end justify-between gap-lg px-6 py-7 sm:px-9 sm:py-8">
         <div className="flex max-w-160 flex-col gap-2.5">
           <span className="t-eyebrow">Thư viện</span>
           <h1 className="t-display">Thư viện môn học</h1>
@@ -46,7 +46,7 @@ export default function LibraryPage() {
         </div>
         <form
           onSubmit={create}
-          className="card flex w-full flex-wrap items-end gap-2.5 p-3.5 sm:w-auto"
+          className="flex w-full flex-wrap items-end gap-2.5 sm:w-auto"
           data-testid="course-create-form"
         >
           <span className="flex flex-1 flex-col gap-1.5 sm:w-70 sm:flex-none">
@@ -86,7 +86,7 @@ export default function LibraryPage() {
         <ul aria-label="Danh sách môn học" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c) => (
             <li key={c.id} className="flex">
-              <Link href={`/courses/${c.id}`} data-testid="course-card" className="card card-link flex w-full flex-col gap-3.5 p-5.5">
+              <Link href={`/courses/${c.id}`} data-testid="course-card" className="tint card-link flex w-full flex-col gap-3.5 p-5.5">
                 <span aria-hidden="true" className="cover-art" data-empty={c.mainDocument ? undefined : "true"}>
                   <span className="book" />
                   <span className="page" />
@@ -113,12 +113,12 @@ export default function LibraryPage() {
         </ul>
       )}
 
-      <section className="panel-soft flex flex-col gap-4.5" aria-labelledby="steps-title">
+      <section className="tint flex flex-col gap-4.5 px-6 py-7 sm:px-8" aria-labelledby="steps-title">
         <h2 id="steps-title" className="t-h2">Ba bước ôn một môn</h2>
         <ol className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="flex items-start gap-3.5">
-              <span aria-hidden="true" className="icon-tile t-h3 text-accent">{i + 1}</span>
+              <span aria-hidden="true" className="icon-tile t-h3 text-accent-hover">{i + 1}</span>
               <span className="flex flex-col gap-0.5">
                 <strong className="text-ink">{s.title}</strong>
                 <span className="t-body-sm">{s.body}</span>
@@ -127,7 +127,7 @@ export default function LibraryPage() {
           ))}
         </ol>
       </section>
-      <p className="t-label font-normal text-muted">Giáo trình và câu hỏi được gửi tới Gemini để xử lý.</p>
+      <p className="t-label px-1 font-normal text-text">Giáo trình và câu hỏi được gửi tới Gemini để xử lý.</p>
     </div>
   );
 }

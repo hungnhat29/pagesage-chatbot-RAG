@@ -4,8 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api, loadErrorMessage } from "@/lib/api";
 import type { ClaimLabel, Course, DiscrepancyEstimate, DiscrepancyItem, DiscrepancyView } from "@/lib/types";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 
@@ -129,8 +128,7 @@ export default function DiscrepancyPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="discrepancy" badges={{ discrepancy: view?.counts.pending ?? 0 }} />
+      <CourseHero course={course} courseId={courseId} current="discrepancy" badges={{ discrepancy: view?.counts.pending ?? 0 }} />
 
       {decks.length === 0 ? (
         <div data-testid="discrepancy-no-slides" className="empty-state">
@@ -195,7 +193,7 @@ export default function DiscrepancyPage() {
           )}
 
           {running && (
-            <div className="card flex flex-col gap-sm">
+            <div className="tint flex flex-col gap-sm p-lg">
               <ProgressBar value={view.progress} label="Tiến độ rà soát" testId="discrepancy-progress" />
               <p data-testid="discrepancy-status" className="t-body-sm" aria-live="polite">Đang rà soát… {view.progress}%</p>
             </div>
@@ -245,7 +243,7 @@ function ClaimCard({ item, courseId, onDecide }: {
   const warning = item.label !== "CONSISTENT";
   const title = `Slide ${item.slideNumber} · ${item.slideTitle || "(Không có tiêu đề)"}`;
   return (
-    <article data-testid="discrepancy-card" data-label={item.label} data-slide={item.slideNumber} className="card flex flex-col gap-md">
+    <article data-testid="discrepancy-card" data-label={item.label} data-slide={item.slideNumber} className="tint flex flex-col gap-md p-lg">
       <header className="flex flex-wrap items-center justify-between gap-x-md gap-y-sm">
         <div className="flex flex-col gap-0.5">
           {warning && (
@@ -259,14 +257,14 @@ function ClaimCard({ item, courseId, onDecide }: {
       </header>
 
       <div className="grid grid-cols-1 gap-md md:grid-cols-2">
-        <div data-testid="slide-quote" className="quote-box flex flex-col gap-sm">
+        <div data-testid="slide-quote" className="surface-solid flex flex-col gap-sm p-md">
           <span className="flex items-center gap-sm">
             <span className="pill-tag badge-secondary">PHỤ</span>
             <span className="t-label text-muted">Slide {item.slideNumber}</span>
           </span>
           <p className="t-body">{item.slideQuote ?? item.claim}</p>
         </div>
-        <div data-testid="book-quote" className="quote-box flex flex-col gap-sm">
+        <div data-testid="book-quote" className="surface-solid flex flex-col gap-sm p-md">
           {item.bookQuote ? (
             <>
               <span className="flex flex-wrap items-center gap-sm">

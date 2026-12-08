@@ -71,13 +71,15 @@ export function AmbientShell({ children }: { children: ReactNode }) {
     <AmbientCtx.Provider value={ctx}>
       {prefs ? (
         <BackdropBoundary>
-          {/* reduced={false}: lựa chọn rõ của người dùng thắng hệ thống (R-26-8 v2); mặc định đã tính trong `motion`. */}
-          <AmbientBackground mode={motion ? "on" : "still"} reduced={false} />
+          {/* reduced={false}: lựa chọn rõ của người dùng thắng hệ thống (R-26-8 v2); mặc định đã tính trong `motion`.
+              key={mode}: tạo lại nền khi đổi chế độ. Nếu không, PerformanceMonitor của bản bàn giao thấy nhịp vẽ nhảy từ ~0
+              (khung tĩnh, frameloop demand) lên 30 khung/giây, gọi onFallback và gỡ canvas — quả cầu biến mất khi bật lại. */}
+          <AmbientBackground key={motion ? "on" : "still"} mode={motion ? "on" : "still"} reduced={false} />
         </BackdropBoundary>
       ) : (
         <CssBackdrop />
       )}
-      <div className="app-content relative z-[1]">{children}</div>
+      <div className="app-content relative z-1">{children}</div>
     </AmbientCtx.Provider>
   );
 }

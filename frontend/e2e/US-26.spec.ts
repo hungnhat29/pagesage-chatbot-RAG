@@ -174,6 +174,14 @@ test.describe("US-26 — công tắc nền (chuyển động bật ở hệ th�
     await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(MOVING);
   });
 
+  test("S-26-6: nền chạy 15 s liền vẫn còn canvas (PerformanceMonitor không coi nhịp 30 khung/giây là máy yếu)", async ({ page }) => {
+    await mockApp(page);
+    await openRoute(page, route("thu-vien"));
+    await waitCanvas(page);
+    await page.waitForTimeout(15_000); // spec v5: quá 4 chu kỳ đo 2,5 s của PerformanceMonitor
+    await expect(page.locator(".amb-root canvas")).toHaveCount(1);
+  });
+
   test("S-26-8: hệ thống chuyển sang reduce khi đang mở, chưa chọn → khung tĩnh, công tắc bỏ tick", async ({ page }) => {
     await mockApp(page);
     await page.addInitScript(() => localStorage.setItem("ambient", JSON.stringify({ motion: null, solid: false })));
