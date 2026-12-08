@@ -16,6 +16,8 @@ const config = [
       "react-hooks/set-state-in-effect": "off",
     },
   },
+  // US-26 R-26-3: nền cầu mờ chép nguyên design/handoff/glass-ui (Parallax đổi camera trong useFrame theo thiết kế).
+  { files: ["components/ambient/AmbientBackground.tsx"], rules: { "react-hooks/immutability": "off" } },
   { ignores: [".next/**", "node_modules/**", "playwright-report/**", "test-results/**", "next-env.d.ts"] },
 ];
 
