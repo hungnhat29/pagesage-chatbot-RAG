@@ -76,7 +76,7 @@ Là sinh viên, tôi muốn tạo môn học, tự tải giáo trình PDF làm n
 ### S-01-10 (R-01-2, R-11-1) — Chia đoạn và lưu chỉ mục
 - **Given** tài liệu đã đọc mục lục
 - **When** job chạy xong
-- **Then** mỗi chunk thuộc đúng 1 section, có `page` (trang in nơi đoạn bắt đầu), ≤ 400 từ (từ ≈ token); đoạn < 200 từ chỉ khi là phần cuối của section; `embedding` có 768 chiều (FakeEmbeddingModel); `tsv` chứa cả từ tách camelCase (ví dụ `ArrayStack` → có `array`, `stack`).
+- **Then** mỗi chunk thuộc đúng 1 section, có `page` (trang in nơi đoạn bắt đầu), ≤ 750 từ; đoạn < 200 từ chỉ khi là phần cuối của section; `embedding` có 768 chiều; `tsv` chứa cả từ tách camelCase (ví dụ `ArrayStack` → có `array`, `stack`). Chunker không cắt qua ranh giới section; khi PDF có code block được nhận diện, ranh giới chunk phải nằm ngoài block.
 
 ### S-01-11 (R-01-7) — Mục lục 3 cấp + nhãn CHÍNH trên giao diện
 - **Given** API mục lục trả cây chương 6 → 6.1 → 6.1.1

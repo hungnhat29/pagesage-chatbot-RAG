@@ -171,17 +171,14 @@ public class JobRepository {
 
     /** Job INGEST còn dở lúc khởi động (S-24-4). */
     public List<Long> interruptedIngest() {
-        return jdbc.queryForList("select id from job where type = ? and status in ('PENDING','RUNNING') order by id",
-                Long.class, INGEST);
+        return jdbc.queryForList("select id from job where type in (?, ?) and status in ('PENDING','RUNNING') order by id",
+                Long.class, INGEST, INGEST_SLIDES);
     }
 
     /** Job khác INGEST còn dở khi máy chủ khởi động lại → FAILED để người dùng bấm Chạy lại; INGEST chạy tiếp (S-24-4). */
     public int failInterrupted(String error) {
-        jdbc.update("""
-                update document set status='FAILED' where id in
-                (select document_id from job where status in ('PENDING','RUNNING') and type = 'INGEST_SLIDES')""");
         return jdbc.update("""
                 update job set status='FAILED', stage='Lỗi', error=?, updated_at=now()
-                where status in ('PENDING','RUNNING') and type <> 'INGEST'""", error);
+                where status in ('PENDING','RUNNING') and type not in ('INGEST','INGEST_SLIDES')""", error);
     }
 }

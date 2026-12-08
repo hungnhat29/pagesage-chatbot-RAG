@@ -6,6 +6,7 @@ import dev.langchain4j.model.embedding.EmbeddingModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import vn.ontap.common.AppClock;
 import vn.ontap.ingest.GeminiErrors.Classified;
@@ -47,6 +48,8 @@ public class Embedder {
     private final QuotaGate gate;
     private final EmbeddingRateLimiter limiter;
     private final BackoffPolicy backoff;
+    @Value("${app.ai.embedding-model:gemini-embedding-001}")
+    private String modelName = "gemini-embedding-001";
 
     @Autowired
     public Embedder(EmbeddingModel model, EmbeddingProperties props, AppClock clock, QuotaGate gate) {
@@ -68,6 +71,14 @@ public class Embedder {
 
     /** @return vector đã chuẩn hóa L2, cùng thứ tự với {@code texts}; phần tử {@code null} nếu Gemini trả vector toàn 0 */
     public List<float[]> embedAll(List<String> texts, List<Integer> wordCounts, Listener listener) throws InterruptedException {
+        // Embedding 2 aggregates multiple input contents into one vector. Keep the chunk→vector mapping 1:1.
+        if ("gemini-embedding-2".equals(modelName) && texts.size() > 1) {
+            List<float[]> vectors = new ArrayList<>(texts.size());
+            for (int i = 0; i < texts.size(); i++) {
+                vectors.addAll(embedAll(List.of(texts.get(i)), List.of(wordCounts.get(i)), listener));
+            }
+            return vectors;
+        }
         List<TextSegment> segments = texts.stream().map(TextSegment::from).toList();
         int tokens = wordCounts.stream().mapToInt(EmbeddingRateLimiter::estimateTokens).sum();
         int failures = 0;

@@ -111,7 +111,7 @@ public class DiscrepancyPipeline {
         List<Map<Long, String>> sent = new ArrayList<>();
         for (int k = 0; k < found.size(); k++) {
             Claim c = found.get(k);
-            float[] q = embeddingModel.embed(c.textEn()).content().vector();
+            float[] q = embeddingModel.embed("task: fact checking | query: " + c.textEn()).content().vector();
             List<Long> ids = Rrf.fuse(List.of(search.vectorTopK(List.of(mainId), q, 20).stream().map(SearchRepository.ChunkSim::chunkId).toList(),
                     search.keywordTopK(List.of(mainId), c.textEn(), 20)), 60, CHUNKS_PER_CLAIM);
             Map<Long, String> map = new LinkedHashMap<>();

@@ -36,6 +36,20 @@ public class SlideRepository {
         return ids;
     }
 
+    public List<Long> slideIds(long documentId) {
+        return jdbc.queryForList("select id from slide_unit where document_id=? order by number", Long.class, documentId);
+    }
+
+    public boolean hasChunk(long documentId, long slideId) {
+        Boolean exists = jdbc.queryForObject("select exists(select 1 from chunk where document_id=? and slide_id=? and embed_status='DONE')",
+                Boolean.class, documentId, slideId);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    public void deleteFailedChunk(long documentId, long slideId) {
+        jdbc.update("delete from chunk where document_id=? and slide_id=? and embed_status='FAILED'", documentId, slideId);
+    }
+
     /** Một đoạn cho mỗi slide có chữ; {@code page} = {@code pdf_page} = số slide. */
     /** {@code vector == null} (vector rỗng, S-24-25) → đoạn FAILED, vẫn tìm được theo từ khóa. */
     public void insertChunk(long documentId, long slideId, SlideText slide, int wordCount, float[] vector) {

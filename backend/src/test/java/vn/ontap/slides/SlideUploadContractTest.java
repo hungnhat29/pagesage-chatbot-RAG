@@ -158,15 +158,16 @@ class SlideUploadContractTest extends IntegrationTest {
 
     @Test
     @DisplayName("US-24 (US-02 ghi chú): slide gặp hạn mức ngày → FAILED với giờ chạy lại theo giờ Việt Nam, không PAUSED")
-    void slidesDailyQuotaFails() throws Exception {
+    void slidesDailyQuotaPauses() throws Exception {
         fakeClock.set(java.time.Instant.parse("2026-12-07T03:03:03Z"));
         quotaGate.close(java.time.Instant.parse("2026-12-07T08:01:00Z"));
         jdbc.update("delete from embedding_cache");
         long courseId = createCourse("Môn slide hết hạn mức");
         JsonNode up = body(uploadSlides(courseId, "stacks.pptx", FixtureSlideFactory.pptx()));
         JsonNode j = awaitJobEnd(up.get("jobId").asLong());
-        assertThat(j.get("status").asText()).isEqualTo("FAILED");
-        assertThat(j.get("error").asText())
-                .isEqualTo("Hết hạn mức ngày của Gemini. Bạn bấm Chạy lại sau 15:01 07/12 (giờ Việt Nam).");
+        assertThat(j.get("status").asText()).isEqualTo("PAUSED");
+        assertThat(j.get("waitReason").asText()).isEqualTo("DAILY_QUOTA");
+        assertThat(j.get("resumeAt").asText()).isEqualTo("2026-12-07T08:01:00Z");
+        assertThat(course(courseId).get("secondaryDocuments").get(0).get("status").asText()).isEqualTo("PARTIAL");
     }
 }

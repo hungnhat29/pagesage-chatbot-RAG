@@ -28,7 +28,7 @@ Nguyên nhân và các kỹ thuật được phân tích trong `docs/research/T�
 2. Khởi động lại backend giữa lúc đang tạo chỉ mục. Job tự chạy tiếp từ đoạn đang dở, không đọc lại PDF.
 3. Tải lại đúng file đó vào một môn khác. Sách sẵn sàng sau vài giây, với 0 lời gọi Gemini.
 
-**Ràng buộc:** chỉ dùng Gemini free tier; giữ `gemini-embedding-001`, 768 chiều; không đề xuất trả phí; không gọi Gemini thật trong test; không sửa ngưỡng trong `eval/thresholds.yaml`; migration phải chạy được trên dump demo đang có (`backups/S3.sql.gz`).
+**Ràng buộc:** model embedding lấy từ cấu hình; `gemini-embedding-2` dùng 768 chiều để khớp schema hiện tại; không gọi Gemini thật trong test; không sửa ngưỡng trong `eval/thresholds.yaml`; migration phải chạy được trên dump demo đang có (`backups/S3.sql.gz`).
 
 ## Requirement
 - **R-24-1 (trạng thái từng đoạn):** Mỗi đoạn PHẢI có `embed_status ∈ {PENDING, DONE, FAILED}`, `embed_attempts` và `embed_error`. Đoạn được lưu (kèm `tsv`, `embedding = NULL`, `PENDING`) ngay sau bước chia đoạn, **trước khi** gọi embedding. Vector được ghi sau, cùng lúc với việc chuyển sang `DONE`.

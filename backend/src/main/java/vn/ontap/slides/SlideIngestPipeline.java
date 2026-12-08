@@ -60,16 +60,22 @@ public class SlideIngestPipeline {
                 fail(jobId, doc.id(), Messages.SLIDE_EMPTY, null);
                 return;
             }
-            slides.clear(doc.id());
-            List<Long> ids = slides.insertSlides(doc.id(), parsed);
+            List<Long> ids = slides.slideIds(doc.id());
+            if (ids.size() != parsed.size()) {
+                slides.clear(doc.id());
+                ids = slides.insertSlides(doc.id(), parsed);
+            }
             jobs.progress(jobId, 40, "Tạo chỉ mục");
 
             List<Integer> withText = new ArrayList<>();
-            for (int i = 0; i < parsed.size(); i++) if (!parsed.get(i).fullText().isBlank()) withText.add(i);
+            for (int i = 0; i < parsed.size(); i++) {
+                if (!parsed.get(i).fullText().isBlank() && !slides.hasChunk(doc.id(), ids.get(i))) withText.add(i);
+            }
             for (int from = 0; from < withText.size(); from += BATCH) {
                 List<Integer> batch = withText.subList(from, Math.min(withText.size(), from + BATCH));
                 List<String> batchTexts = batch.stream().map(i -> parsed.get(i).fullText()).toList();
                 List<Integer> words = batchTexts.stream().map(SlideIngestPipeline::words).toList();
+                for (int i : batch) slides.deleteFailedChunk(doc.id(), ids.get(i));
                 List<float[]> vectors = embed(jobId, batchTexts, words);
                 for (int k = 0; k < batch.size(); k++) {
                     int i = batch.get(k);
@@ -82,8 +88,8 @@ public class SlideIngestPipeline {
             log.info("slides document={} slides={} chunks={} ms={}", doc.id(), parsed.size(), withText.size(),
                     System.currentTimeMillis() - started);
         } catch (EmbeddingPausedException e) {
-            fail(jobId, doc.id(), e.reason() == WaitReason.DAILY_QUOTA ? texts.slideQuota(e.resumeAt())
-                    : Messages.INGEST_FAILED, e);
+            documents.setStatus(doc.id(), "PARTIAL");
+            jobs.pause(jobId, e.reason().name(), e.resumeAt(), texts.paused(e.reason(), e.resumeAt()));
         } catch (SlideEncryptedException e) {
             fail(jobId, doc.id(), Messages.SLIDE_ENCRYPTED, e);
         } catch (SlideUnreadableException e) {
@@ -101,13 +107,17 @@ public class SlideIngestPipeline {
         Map<String, float[]> hits = cache.lookup(batchTexts);
         List<String> missTexts = new ArrayList<>();
         List<Integer> missWords = new ArrayList<>();
+        Map<String, Integer> uniqueMiss = new java.util.LinkedHashMap<>();
         for (int k = 0; k < batchTexts.size(); k++) {
-            if (!hits.containsKey(batchTexts.get(k))) {
-                missTexts.add(batchTexts.get(k));
+            String text = batchTexts.get(k);
+            if (!hits.containsKey(text) && !uniqueMiss.containsKey(text)) {
+                uniqueMiss.put(text, missTexts.size());
+                missTexts.add(text);
                 missWords.add(words.get(k));
             }
         }
-        List<float[]> fresh = missTexts.isEmpty() ? List.of() : embedder.embedAll(missTexts, missWords, new Embedder.Listener() {
+        List<float[]> fresh = missTexts.isEmpty() ? List.of() : embedder.embedAll(
+                missTexts.stream().map(t -> "title: none | text: " + t).toList(), missWords, new Embedder.Listener() {
             @Override public void apiCall() { jobs.countApiCall(jobId); }
 
             @Override public void waiting(WaitReason reason, long seconds) {
@@ -116,8 +126,7 @@ public class SlideIngestPipeline {
         });
         cache.store(missTexts, fresh);
         List<float[]> out = new ArrayList<>(batchTexts.size());
-        int m = 0;
-        for (String t : batchTexts) out.add(hits.containsKey(t) ? hits.get(t) : fresh.get(m++));
+        for (String t : batchTexts) out.add(hits.containsKey(t) ? hits.get(t) : fresh.get(uniqueMiss.get(t)));
         return out;
     }
 

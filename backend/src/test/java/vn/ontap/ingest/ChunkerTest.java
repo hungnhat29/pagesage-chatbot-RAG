@@ -24,12 +24,12 @@ class ChunkerTest {
     }
 
     @Test
-    @DisplayName("S-01-10: mỗi đoạn ≤ 400 từ; đoạn < 200 từ chỉ là phần cuối của section")
+    @DisplayName("S-01-10: mỗi đoạn ≤ 750 từ; đoạn < 200 từ chỉ là phần cuối của section")
     void chunkSizes() throws Exception {
         ParsedDocument doc = parse(FixturePdfFactory.goodrichLike());
         List<ChunkDraft> chunks = new Chunker().chunk(doc);
         assertThat(chunks).isNotEmpty();
-        assertThat(chunks).allMatch(c -> c.wordCount() <= 400 && c.wordCount() > 0);
+        assertThat(chunks).allMatch(c -> c.wordCount() <= Chunker.MAX_WORDS && c.wordCount() > 0);
         Map<Integer, List<ChunkDraft>> bySection = chunks.stream().collect(Collectors.groupingBy(ChunkDraft::sectionIndex));
         bySection.values().forEach(list -> {
             for (int i = 0; i < list.size() - 1; i++) assertThat(list.get(i).wordCount()).isGreaterThanOrEqualTo(200);

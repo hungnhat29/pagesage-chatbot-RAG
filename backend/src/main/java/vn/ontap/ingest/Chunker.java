@@ -7,13 +7,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chia chữ của từng mục thành đoạn ≤ 400 từ (từ ≈ token, S-01-10). Ranh giới mục = vị trí tiêu đề mục
+ * Chia chữ của từng mục thành đoạn ≤ 750 từ (từ ≈ token, S-01-10). Ranh giới mục = vị trí tiêu đề mục
  * trên trang bắt đầu của nó (không thấy tiêu đề → đầu trang). Mục dài được chia đều nên mọi đoạn trừ đoạn
- * cuối (và cả đoạn cuối khi mục > 400 từ) đều ≥ 200 từ. Chữ trước mục đầu tiên (bìa, lời nói đầu) bị bỏ.
+ * cuối (và cả đoạn cuối khi mục > 750 từ) đều ≥ 200 từ. Chữ trước mục đầu tiên (bìa, lời nói đầu) bị bỏ.
  */
 public class Chunker {
 
-    public static final int MAX_WORDS = 400;
+    public static final int MAX_WORDS = 750;
     private static final Pattern WORD = Pattern.compile("\\S+");
 
     public List<ChunkDraft> chunk(ParsedDocument doc) {

@@ -14,13 +14,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Lấp vector cho các đoạn PENDING của một tài liệu (R-24-1..3): nhận lô từ {@link EmbeddingQueue}, lấy từ
- * {@link EmbeddingCache} nếu có, phần còn lại cắt lô theo ngân sách token ({@link EmbeddingBatcher}) rồi gọi {@link Embedder}.
+ * Láº¥p vector cho cĂ¡c Ä‘oáº¡n PENDING cá»§a má»™t tĂ i liá»‡u (R-24-1..3): nháº­n lĂ´ tá»« {@link EmbeddingQueue}, láº¥y tá»«
+ * {@link EmbeddingCache} náº¿u cĂ³, pháº§n cĂ²n láº¡i cáº¯t lĂ´ theo ngĂ¢n sĂ¡ch token ({@link EmbeddingBatcher}) rá»“i gá»i {@link Embedder}.
  * <ul>
- *   <li>400 → chia lô thành từng đoạn, đúng đoạn lỗi FAILED (S-24-10);</li>
- *   <li>401/403 → đoạn của lô FAILED, dừng job (S-24-11);</li>
- *   <li>hết hạn mức / quá tải kéo dài → trả {@link Outcome.Paused}, đoạn còn lại giữ PENDING (S-24-13, 14);</li>
- *   <li>vector toàn 0 → đoạn FAILED "vector rỗng" (S-24-25).</li>
+ *   <li>400 â†’ chia lĂ´ thĂ nh tá»«ng Ä‘oáº¡n, Ä‘Ăºng Ä‘oáº¡n lá»—i FAILED (S-24-10);</li>
+ *   <li>401/403 â†’ Ä‘oáº¡n cá»§a lĂ´ FAILED, dá»«ng job (S-24-11);</li>
+ *   <li>háº¿t háº¡n má»©c / quĂ¡ táº£i kĂ©o dĂ i â†’ tráº£ {@link Outcome.Paused}, Ä‘oáº¡n cĂ²n láº¡i giá»¯ PENDING (S-24-13, 14);</li>
+ *   <li>vector toĂ n 0 â†’ Ä‘oáº¡n FAILED "vector rá»—ng" (S-24-25).</li>
  * </ul>
  */
 @Component
@@ -35,7 +35,7 @@ public class EmbeddingWorker {
         record Failed(String message) implements Outcome {}
     }
 
-    /** Dừng job ngay (khóa sai, chưa cấu hình, lỗi lạ). */
+    /** Dá»«ng job ngay (khĂ³a sai, chÆ°a cáº¥u hĂ¬nh, lá»—i láº¡). */
     private static final class Stop extends RuntimeException {
         final String userMessage;
 
@@ -73,7 +73,7 @@ public class EmbeddingWorker {
             } catch (EmbeddingPausedException p) {
                 return new Outcome.Paused(p.reason(), p.resumeAt());
             } catch (Stop s) {
-                log.warn("embedding job={} dừng: {}", jobId, s.getCause() == null ? s.userMessage : s.getCause().toString());
+                log.warn("embedding job={} dá»«ng: {}", jobId, s.getCause() == null ? s.userMessage : s.getCause().toString());
                 return new Outcome.Failed(s.userMessage);
             } finally {
                 queue.release(claimed.stream().map(EmbeddingQueue.Claimed::id).toList());
@@ -85,7 +85,7 @@ public class EmbeddingWorker {
 
     private void process(List<EmbeddingQueue.Claimed> claimed, Embedder.Listener listener) throws InterruptedException {
         Map<String, float[]> hits = cache.lookup(claimed.stream().map(EmbeddingQueue.Claimed::text).toList());
-        List<EmbeddingQueue.Claimed> misses = new ArrayList<>();
+        Map<String, List<EmbeddingQueue.Claimed>> missesByText = new java.util.LinkedHashMap<>();
         List<Long> hitIds = new ArrayList<>();
         List<float[]> hitVectors = new ArrayList<>();
         for (EmbeddingQueue.Claimed c : claimed) {
@@ -94,23 +94,28 @@ public class EmbeddingWorker {
                 hitIds.add(c.id());
                 hitVectors.add(v);
             } else {
-                misses.add(c);
+                missesByText.computeIfAbsent(c.text(), ignored -> new ArrayList<>()).add(c);
             }
         }
+        List<EmbeddingQueue.Claimed> misses = missesByText.values().stream().map(items -> items.get(0)).toList();
         if (!hitIds.isEmpty()) queue.markDone(hitIds, hitVectors, false);
         for (List<EmbeddingQueue.Claimed> batch : EmbeddingBatcher.split(misses,
                 c -> EmbeddingRateLimiter.estimateTokens(c.wordCount()), props.batchSize(), props.tokensPerMinute(),
                 props.requestsPerMinute())) {
-            embedBatch(batch, listener);
+            List<EmbeddingQueue.Claimed> expanded = new ArrayList<>();
+            for (EmbeddingQueue.Claimed one : batch) expanded.addAll(missesByText.get(one.text()));
+            embedBatch(batch, expanded, listener);
         }
     }
 
-    private void embedBatch(List<EmbeddingQueue.Claimed> batch, Embedder.Listener listener) throws InterruptedException {
-        List<Long> ids = batch.stream().map(EmbeddingQueue.Claimed::id).toList();
+    private void embedBatch(List<EmbeddingQueue.Claimed> batch, List<EmbeddingQueue.Claimed> expanded,
+                            Embedder.Listener listener) throws InterruptedException {
+        List<Long> ids = expanded.stream().map(EmbeddingQueue.Claimed::id).toList();
         List<String> textList = batch.stream().map(EmbeddingQueue.Claimed::text).toList();
         List<float[]> vectors;
         try {
-            vectors = embedder.embedAll(textList, batch.stream().map(EmbeddingQueue.Claimed::wordCount).toList(), listener);
+            vectors = embedder.embedAll(textList.stream().map(EmbeddingWorker::embeddingInput).toList(),
+                    batch.stream().map(EmbeddingQueue.Claimed::wordCount).toList(), listener);
         } catch (EmbeddingPausedException p) {
             queue.countAttempt(ids);
             throw p;
@@ -122,7 +127,10 @@ public class EmbeddingWorker {
                         queue.markFailed(ids, c.summary());
                     } else {
                         queue.countAttempt(ids);
-                        for (EmbeddingQueue.Claimed one : batch) embedBatch(List.of(one), listener);
+                        for (EmbeddingQueue.Claimed one : batch) {
+                            List<EmbeddingQueue.Claimed> sameText = expanded.stream().filter(duplicate -> duplicate.text().equals(one.text())).toList();
+                            embedBatch(List.of(one), sameText, listener);
+                        }
                     }
                     return;
                 }
@@ -134,19 +142,17 @@ public class EmbeddingWorker {
                 default -> throw new Stop(Messages.INGEST_FAILED, e);
             }
         }
-        List<Long> doneIds = new ArrayList<>();
-        List<float[]> doneVectors = new ArrayList<>();
-        List<Long> emptyIds = new ArrayList<>();
-        for (int i = 0; i < batch.size(); i++) {
-            if (vectors.get(i) == null) {
-                emptyIds.add(ids.get(i));
-            } else {
-                doneIds.add(ids.get(i));
-                doneVectors.add(vectors.get(i));
-            }
-        }
+        List<Long> emptyIds = expanded.stream().filter(c -> vectors.get(indexOf(batch, c.text())) == null)
+                .map(EmbeddingQueue.Claimed::id).toList();
         cache.store(textList, vectors);
-        if (!doneIds.isEmpty()) queue.markDone(doneIds, doneVectors, true);
+        if (emptyIds.size() < expanded.size()) {
+            Map<Long, float[]> vectorById = new java.util.HashMap<>();
+            for (int i = 0; i < batch.size(); i++) if (vectors.get(i) != null) {
+                for (EmbeddingQueue.Claimed c : expanded) if (c.text().equals(batch.get(i).text())) vectorById.put(c.id(), vectors.get(i));
+            }
+            List<Long> expandedDoneIds = new ArrayList<>(vectorById.keySet());
+            queue.markDone(expandedDoneIds, expandedDoneIds.stream().map(vectorById::get).toList(), true);
+        }
         if (!emptyIds.isEmpty()) queue.markFailed(emptyIds, Messages.EMPTY_VECTOR);
     }
 
@@ -163,5 +169,14 @@ public class EmbeddingWorker {
                 jobs.waiting(jobId, reason.name(), texts.waiting(reason, seconds));
             }
         };
+    }
+
+    private static String embeddingInput(String text) {
+        return "title: none | text: " + text;
+    }
+
+    private static int indexOf(List<EmbeddingQueue.Claimed> batch, String text) {
+        for (int i = 0; i < batch.size(); i++) if (batch.get(i).text().equals(text)) return i;
+        throw new IllegalStateException("text not found in unique embedding batch");
     }
 }

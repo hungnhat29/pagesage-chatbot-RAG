@@ -10,7 +10,7 @@ import vn.ontap.ai.AiProperties;
 @Component
 public class IndexSignature {
     public static final String PARSER_VERSION = "pdf-1";
-    public static final String CHUNKER_VERSION = "chunk-1";
+    public static final String CHUNKER_VERSION = "chunk-2";
 
     private final AiProperties ai;
 

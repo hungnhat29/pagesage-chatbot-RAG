@@ -73,7 +73,7 @@ Kết quả hiện có (2026-12-06): Hit@3 0,833 (dưới sàn 0,85); rà soát 
 ## Gemini (gói miễn phí)
 - **Chat:** `gemini-3.8-flash`. Bản Stable, miễn phí ở free tier, hỗ trợ structured output. Kiểm trên https://aistudio.google.com/docs/models/gemini-3.8-flash ngày 2026-12-01.
 - **Chat dự phòng:** `gemini-3.5-flash-lite` (miễn phí). Ngày 2026-12-03 `gemini-3.8-flash` trả 503 "high demand" liên tục ở free tier, nên khi mô hình chính lỗi, timeout (12 s, biến `GEMINI_CHAT_TIMEOUT_SECONDS`) hoặc hết hạn mức, backend hỏi lại đúng một lần bằng mô hình dự phòng (`GEMINI_CHAT_FALLBACK_MODEL`; để trống thì tắt dự phòng).
-- **Embedding:** `gemini-embedding-001`, `outputDimensionality=768` (khớp `vector(768)`; HNSW của pgvector giới hạn 2000 chiều). Miễn phí ở free tier.
+- **Embedding:** `gemini-embedding-2`, `outputDimensionality=768` (khớp `vector(768)`; HNSW của pgvector giới hạn 2000 chiều). Embedding 2 xử lý từng text riêng để mỗi chunk có một vector; cache được phân biệt theo model và chữ ký chỉ mục.
 - Đổi mô hình qua biến môi trường `GEMINI_CHAT_MODEL` và `GEMINI_EMBEDDING_MODEL`, không sửa code. Đổi mô hình embedding thì phải xử lý lại toàn bộ giáo trình.
 - Retry `GEMINI_MAX_RETRIES=3`, timeout `GEMINI_TIMEOUT_SECONDS=60`. Mỗi lời gọi chat ghi số token vào log.
 - **Hạn mức free tier đã đo (2026-12-03, từ lỗi 429 thật của project):** embedding `gemini-embedding-001` = **100 đoạn/phút** và **30 000 token/phút**. Backend tự giới hạn `EMBEDDING_TPM=27000`, `EMBEDDING_RPM=90` (để dư 10%), lô 16 đoạn; gặp 429 thì chờ 60 s rồi thử lại tối đa 5 lần. Sách 738 trang ≈ 864 đoạn ≈ 470k token → **khoảng 18 phút** tạo chỉ mục. Hạn mức chat của `gemini-3.8-flash`: xem https://aistudio.google.com/rate-limit (Google không công bố trên trang tài liệu).

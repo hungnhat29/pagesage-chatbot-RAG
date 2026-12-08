@@ -27,7 +27,7 @@ class IndexSignatureChangeContractTest extends IntegrationTest {
         byte[] bytes = FixturePdfFactory.uniqueBook(tag(), 25);
         long[] first = courseWithDocument("Môn model cũ", bytes);
         assertThat(jdbc.queryForObject("select index_signature from document where id=?", String.class, first[1]))
-                .isEqualTo("pdf-1|chunk-1|test-model-b|768|l2");
+                .isEqualTo("pdf-1|chunk-2|test-model-b|768|l2");
         // biến tài liệu đầu + cache của nó thành "đã nạp bằng gemini-embedding-001"
         jdbc.update("update document set index_signature=? where id=?", OLD_SIGNATURE, first[1]);
         List<String> texts = jdbc.queryForList("select text from chunk where document_id=?", String.class, first[1]);
@@ -42,6 +42,7 @@ class IndexSignatureChangeContractTest extends IntegrationTest {
         JsonNode end = awaitJobEnd(up.get("jobId").asLong());
         assertThat(end.get("status").asText()).isEqualTo("DONE");
         assertThat(end.get("stage").asText()).isNotEqualTo("Dùng lại chỉ mục có sẵn");
-        assertThat(fakeEmbedding.received()).hasSize(5).containsExactlyInAnyOrderElementsOf(texts);
+        assertThat(fakeEmbedding.received()).hasSize(5)
+                .containsExactlyInAnyOrderElementsOf(texts.stream().map(t -> "title: none | text: " + t).toList());
     }
 }

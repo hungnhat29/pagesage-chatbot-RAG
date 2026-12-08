@@ -100,7 +100,7 @@ public abstract class IntegrationTest {
         await().atMost(Duration.ofSeconds(60)).pollInterval(Duration.ofMillis(50)).until(() -> {
             last[0] = job(jobId);
             String s = last[0].path("status").asText();
-            return s.equals("DONE") || s.equals("FAILED");
+            return s.equals("DONE") || s.equals("FAILED") || s.equals("PAUSED");
         });
         return last[0];
     }

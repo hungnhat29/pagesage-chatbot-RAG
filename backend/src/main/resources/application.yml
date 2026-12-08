@@ -11,7 +11,7 @@ spring:
     placeholders:
       embedding_model: ${app.ai.embedding-model}
       embedding_dim: ${app.ai.embedding-dim}
-      index_signature: pdf-1|chunk-1|${app.ai.embedding-model}|${app.ai.embedding-dim}|l2
+      index_signature: pdf-1|chunk-2|${app.ai.embedding-model}|${app.ai.embedding-dim}|l2
   servlet:
     multipart:
       # R-01-1: giới hạn 100 MB; kiểm chính xác (byte) ở DocumentService, đây là hàng rào của Tomcat.
@@ -36,7 +36,7 @@ app:
     chat-model: ${GEMINI_CHAT_MODEL:gemini-3.8-flash}
     chat-fallback-model: ${GEMINI_CHAT_FALLBACK_MODEL:gemini-3.5-flash-lite}
     chat-timeout-seconds: ${GEMINI_CHAT_TIMEOUT_SECONDS:12}
-    embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
+    embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-2}
     embedding-dim: 768        # phải khớp vector(768) trong V1__init.sql
     max-retries: ${GEMINI_MAX_RETRIES:3}
     timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:60}
@@ -45,6 +45,9 @@ app:
   upload:
     max-bytes: 104857600      # 100 MB
   embedding:
+    metadata-experiment-enabled: ${EMBEDDING_METADATA_EXPERIMENT_ENABLED:false}
+    metadata-model: ${GEMINI_METADATA_MODEL:gemini-3.1-flash-lite}
+    metadata-batch-size: ${EMBEDDING_METADATA_BATCH_SIZE:8}
     # US-24: lô tối đa 100 đoạn (giới hạn embedAll), đồng thời ≤ TPM token và ≤ RPM đoạn (EmbeddingBatcher)
     batch-size: ${EMBEDDING_BATCH_SIZE:100}
     batch-delay-ms: ${EMBEDDING_BATCH_DELAY_MS:0}

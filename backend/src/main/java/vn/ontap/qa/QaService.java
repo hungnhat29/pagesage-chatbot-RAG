@@ -86,7 +86,7 @@ public class QaService {
         long started = System.currentTimeMillis();
         try {
             String query = rewrite(question);
-            float[] q = embeddingModel.embed(query).content().vector();
+            float[] q = embeddingModel.embed("task: question answering | query: " + query).content().vector();
 
             List<ChunkSim> mainVec = search.vectorTopK(List.of(main.id()), q, CANDIDATES);
             List<Long> mainKw = search.keywordTopK(List.of(main.id()), query, CANDIDATES);
