@@ -25,6 +25,7 @@ Cần cài: **Docker Desktop** (đang chạy). Muốn chạy test thì thêm Jav
 | `test-all.bat` | Chạy toàn bộ test: backend, lint, typecheck, Vitest, Playwright mock (`test-all.bat -SkipE2E` để bỏ Playwright) |
 | `e2e-live.bat` | Chạy 5 test `@live` của 3 sprint (luồng chính + `@demo`, Gemini thật) trên bản đang chạy. Mặc định dùng PDF nhỏ cho nhanh; `e2e-live.bat -Pdf "docs\demo\...pdf"` để dùng sách thật (~17 phút) |
 | `dump.bat` / `restore.bat -Dump backups\<ngày>.sql.gz` | Sao lưu DB vào `backups\` / khôi phục từ dump (XÓA dữ liệu hiện có). `backups\` không commit |
+| `reset-db.bat` [`-ClearCache`] [`-Seed`] [`-Yes`] [`-NoBackup`] | Đưa DB về trống: tự sao lưu `backups\<ngày-giờ>-before-reset.sql.gz`, xóa mọi môn/tài liệu + tệp đã tải lên, **giữ cache Gemini** (nạp lại sách gần như không tốn hạn mức). `-ClearCache` xóa sạch cả cache; `-Seed` tạo lại môn demo |
 | `eval-align.bat <id môn>` / `eval-discrepancy.bat <id môn> [dev\|test]` / `eval-qa.bat <id môn>` | Chạy benchmark qua API (xem mục "Benchmark") |
 | `dev-local.bat` | Chế độ sửa code: chỉ postgres chạy trong Docker; backend (`mvn spring-boot:run`) và frontend (`next dev`) mở hai cửa sổ riêng |
 

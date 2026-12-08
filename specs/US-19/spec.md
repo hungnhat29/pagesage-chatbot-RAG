@@ -3,7 +3,7 @@ id: US-19
 title: Chất lượng hỏi đáp và so với NotebookLM (+ trang Kết quả benchmark)
 sprint: S2–S3
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -24,7 +24,7 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 - **R-19-3:** Ngưỡng ghi trước (`eval/thresholds.yaml#qa`): đúng ≥ 30/40; trích dẫn đúng ≥ 0,80; từ chối đúng ≥ 7/10 (chỉ báo).
 - **R-19-4:** NotebookLM chạy tay trên 25 câu ở 2 chế độ (có/không custom instruction), có ngày + ảnh — **người dùng**.
 - **R-19-5:** Chênh với NotebookLM trong ±15 điểm → ghi "tương đương".
-- **R-19-6 (trang Kết quả):** web PHẢI có trang Kết quả hiển thị số mới nhất của 3 phép đo cạnh ngưỡng đã khóa, ngày, commit, và ghi rõ chỗ chưa có số ("Chưa chạy" / "Chờ người chấm").
+- **R-19-6 (trang Kết quả):** web PHẢI có trang Kết quả hiển thị số mới nhất của 3 phép đo cạnh ngưỡng đã khóa, ngày khóa ngưỡng, ngày + commit của từng lượt chạy, và ghi rõ chỗ chưa có số ("Chưa chạy" / "Chờ người chấm").
 
 ## Định nghĩa chỉ số tự động (chốt trước lượt chạy 50 câu)
 - **Từ chối đúng:** câu `answerable=false` mà câu trả lời bắt đầu "Mình không thấy nội dung này trong tài liệu của môn." → đếm k/10.
@@ -46,7 +46,7 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 ### S-19-3 (R-19-6) — Trang Kết quả hiển thị đủ 3 phép đo
 - **Given** `/eval/results.json` (sinh bởi `eval/scripts/build_results.py` từ `eval/results/**` + `thresholds.yaml`)
 - **When** mở `/results`
-- **Then** tiêu đề "Kết quả benchmark"; khối "Khóa ngày / Người khóa / Commit"; 3 bảng `results-align`, `results-discrepancy`, `results-qa` mỗi hàng Chỉ số · Ngưỡng đã khóa · Kết quả · Ghi chú; hàng không đạt có nhãn `tag-conflict` "Không đạt", đạt có `tag-success` "Đạt", chưa có số chính thức → "Chưa chạy", "Chờ người chấm" (số sơ bộ của Claude kèm ghi chú) hoặc "Chờ tập test" (chỉ có số dev không độc lập) (`tag-neutral`).
+- **Then** tiêu đề "Kết quả benchmark"; khối `results-meta` chỉ có "Khóa ngày" (không có dòng "Người khóa" và "Commit" — commit của từng lượt chạy vẫn ghi ở đầu mỗi bảng: "Chạy <ngày> · commit <mã>"); 3 bảng `results-align`, `results-discrepancy`, `results-qa` mỗi hàng Chỉ số · Ngưỡng đã khóa · Kết quả · Ghi chú; hàng không đạt có nhãn `tag-conflict` "Không đạt", đạt có `tag-success` "Đạt", chưa có số chính thức → "Chưa chạy", "Chờ người chấm" (số sơ bộ của Claude kèm ghi chú) hoặc "Chờ tập test" (chỉ có số dev không độc lập) (`tag-neutral`).
 
 ### S-19-4 (R-19-6) — Điều hướng tới trang Kết quả
 - **When** bấm "Kết quả benchmark" trên thanh điều hướng
@@ -68,3 +68,4 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 | 1 | | Sinh từ backlog v3 | |
 | 2 | 2026-12-06 | Chỉ số tự động, bảng chấm A/B/phân xử, trang Kết quả (artboard Results) | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | Thêm S-19-R. Ảnh chụp trang trên Docker ở 375 px cho thấy cột Kết quả và Ghi chú bị cắt: bảng `min-w-160` nằm trong khung cuộn ngang. Demo giả lập chỉ kiểm tràn cả trang nên không bắt được | Chủ dự án (ủy quyền) |
+| 4 | 2026-12-08 | S-19-3: khối meta chỉ giữ "Khóa ngày"; bỏ dòng "Người khóa" và "Commit" (theo yêu cầu chủ dự án). Commit từng lượt chạy vẫn hiện ở đầu mỗi bảng | Chủ dự án (yêu cầu trực tiếp 2026-12-08) |

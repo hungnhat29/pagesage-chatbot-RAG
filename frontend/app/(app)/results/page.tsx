@@ -54,10 +54,9 @@ export default function ResultsPage() {
             Mỗi lần chạy ghi ngày, commit và cấu hình.
           </p>
         </div>
+        {/* S-19-3 v4: chỉ ngày khóa ngưỡng; commit từng lượt chạy nằm ở đầu mỗi bảng. */}
         <dl data-testid="results-meta" className="grid grid-cols-2 gap-x-md gap-y-1 t-body-sm">
           <dt className="t-label text-muted">Khóa ngày</dt><dd>{data.lockedOn || "—"}</dd>
-          <dt className="t-label text-muted">Người khóa</dt><dd>{data.lockedBy || "—"}</dd>
-          <dt className="t-label text-muted">Commit</dt><dd className="t-code">{data.commit}</dd>
         </dl>
       </div>
 
