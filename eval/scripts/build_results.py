@@ -45,6 +45,13 @@ def _latest(folder, pattern):
     return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
 
 
+def _latest_plain_qa(folder):
+    """Lượt hỏi đáp 50 câu mới nhất: tên đúng <ngày>_<commit>.json, bỏ lượt thiếu vector US-25 (…_novec-0/30.json)."""
+    files = sorted(p for p in pathlib.Path(folder).glob("*.json")
+                   if re.fullmatch(r"\d{4}-\d{2}-\d{2}_[0-9a-f]+\.json", p.name)) if pathlib.Path(folder).exists() else []
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
+
+
 def row(metric, threshold, value, verdict, note=""):
     return {"metric": metric, "threshold": threshold, "value": value, "verdict": verdict, "note": note}
 
@@ -92,7 +99,7 @@ def build(results_dir, thresholds_path, commit):
     out["sections"].append({"id": "discrepancy", "title": "Rà soát lệch slide ↔ sách (US-18)",
                             "date": ds and ds["date"], "runCommit": ds and ds["commit"], "rows": rows})
 
-    qa = _latest(pathlib.Path(results_dir) / "qa", "*_*[0-9a-f].json")
+    qa = _latest_plain_qa(pathlib.Path(results_dir) / "qa")
     cmin_a, cmin_b = frac(q.get("correct_min", "30/40"))
     amin_a, amin_b = frac(q.get("abstain_min", "7/10"))
     cpmin = float(q.get("citation_precision_min", 0.8))

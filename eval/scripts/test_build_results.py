@@ -62,6 +62,18 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(qa["Từ chối đúng khi không có"]["verdict"], "PASS")
             self.assertEqual(qa["So với NotebookLM"]["verdict"], "NONE")
 
+    def test_qa_ignores_vector_mode_runs(self):
+        """S-19-3: bảng hỏi đáp lấy lượt 50 câu thường; lượt thiếu vector US-25 (…_novec-0/30.json) mới hơn cũng không được chen vào."""
+        with tempfile.TemporaryDirectory() as d:
+            root, th = self._setup(d)
+            for mode in ("0", "30"):
+                (root / "qa" / f"2026-12-08_ddd_novec-{mode}.json").write_text(json.dumps({"date": "2026-12-08", "commit": "ddd",
+                    "auto": {"abstain_correct": 10, "abstain_total": 10, "citation_precision": 0.5},
+                    "score": {"correct": 20, "total": 40, "official": False}, "vector_mode": mode}), encoding="utf-8")
+            qa = br.build(root, th, "x")["sections"][2]
+            self.assertEqual(qa["runCommit"], "ccc")
+            self.assertEqual(qa["date"], "2026-12-06")
+
     def test_empty_dir(self):
         with tempfile.TemporaryDirectory() as d:
             th = pathlib.Path(d) / "t.yaml"

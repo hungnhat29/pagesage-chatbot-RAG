@@ -3,7 +3,7 @@ id: US-19
 title: Chất lượng hỏi đáp và so với NotebookLM (+ trang Kết quả benchmark)
 sprint: S2–S3
 status: approved     # draft → review → approved
-version: 4
+version: 5
 owner: Claude
 reviewer: Chủ dự án (ủy quyền trong lệnh "chạy full sprint 3", 2026-12-06) — cần chủ dự án đọc lại ở buổi review S3
 priority: Must
@@ -69,3 +69,4 @@ Là người chấm, tôi muốn số đo chất lượng hỏi đáp trên 50 c
 | 2 | 2026-12-06 | Chỉ số tự động, bảng chấm A/B/phân xử, trang Kết quả (artboard Results) | Chủ dự án (ủy quyền) |
 | 3 | 2026-12-06 | Thêm S-19-R. Ảnh chụp trang trên Docker ở 375 px cho thấy cột Kết quả và Ghi chú bị cắt: bảng `min-w-160` nằm trong khung cuộn ngang. Demo giả lập chỉ kiểm tràn cả trang nên không bắt được | Chủ dự án (ủy quyền) |
 | 4 | 2026-12-08 | S-19-3: khối meta chỉ giữ "Khóa ngày"; bỏ dòng "Người khóa" và "Commit" (theo yêu cầu chủ dự án). Commit từng lượt chạy vẫn hiện ở đầu mỗi bảng | Chủ dự án (yêu cầu trực tiếp 2026-12-08) |
+| 5 | 2026-12-08 | Làm rõ S-19-3 / R-19-6: bảng "Hỏi đáp" chỉ lấy lượt 50 câu thường (`eval/results/qa/<ngày>_<commit>.json`). Lượt thiếu vector của US-25 (`…_novec-0/30.json`) là phép đo riêng, không chen vào bảng này. Lỗi tìm ra khi chạy lại benchmark: tên `novec-30` kết thúc bằng chữ số nên khớp mẫu `*_*[0-9a-f].json`, trang hiện 24/40 của chế độ 30 % thay cho 36/40 | Chủ dự án (ủy quyền "ủy quyền cho claude hết", 2026-12-08) — chờ chủ dự án xác nhận |
