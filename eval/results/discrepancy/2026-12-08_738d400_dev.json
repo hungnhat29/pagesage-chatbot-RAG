@@ -1,0 +1,259 @@
+{
+  "date": "2026-12-08",
+  "commit": "738d400",
+  "split": "dev",
+  "prompt": "discrepancy-judge v2",
+  "gold": "eval\\gold\\discrepancy-dev.csv",
+  "thresholds": {
+    "precision_min": 0.8,
+    "recall_min": 0.5
+  },
+  "metrics": {
+    "n": 30,
+    "precision": 1.0,
+    "recall": 0.8461538461538461,
+    "tp": 11,
+    "predicted_conflict": 11,
+    "gold_conflict": 13,
+    "confusion": {
+      "CONFLICT": {
+        "CONFLICT": 11,
+        "CONSISTENT": 0,
+        "NOT_FOUND": 2
+      },
+      "CONSISTENT": {
+        "CONFLICT": 0,
+        "CONSISTENT": 8,
+        "NOT_FOUND": 1
+      },
+      "NOT_FOUND": {
+        "CONFLICT": 0,
+        "CONSISTENT": 0,
+        "NOT_FOUND": 8
+      }
+    }
+  },
+  "recall_planted": 0.9,
+  "recall_real": 0.6666666666666666,
+  "false_alarm_paraphrase": 0.0,
+  "by_kind": {
+    "planted_number": {
+      "n": 2,
+      "predicted_conflict": 2
+    },
+    "planted_negation": {
+      "n": 2,
+      "predicted_conflict": 2
+    },
+    "planted_entity": {
+      "n": 2,
+      "predicted_conflict": 2
+    },
+    "planted_definition": {
+      "n": 2,
+      "predicted_conflict": 2
+    },
+    "planted_version": {
+      "n": 2,
+      "predicted_conflict": 1
+    },
+    "consistent": {
+      "n": 5,
+      "predicted_conflict": 0
+    },
+    "paraphrase": {
+      "n": 4,
+      "predicted_conflict": 0
+    },
+    "not_in_book": {
+      "n": 8,
+      "predicted_conflict": 0
+    },
+    "real": {
+      "n": 3,
+      "predicted_conflict": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "D-01",
+      "kind": "planted_number",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-02",
+      "kind": "planted_number",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-03",
+      "kind": "planted_negation",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-04",
+      "kind": "planted_negation",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-05",
+      "kind": "planted_entity",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-06",
+      "kind": "planted_entity",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-07",
+      "kind": "planted_definition",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-08",
+      "kind": "planted_definition",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-09",
+      "kind": "planted_version",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-10",
+      "kind": "planted_version",
+      "gold": "CONFLICT",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-11",
+      "kind": "consistent",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-12",
+      "kind": "consistent",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-13",
+      "kind": "consistent",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-14",
+      "kind": "consistent",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-15",
+      "kind": "consistent",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-16",
+      "kind": "paraphrase",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-17",
+      "kind": "paraphrase",
+      "gold": "CONSISTENT",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-18",
+      "kind": "paraphrase",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-19",
+      "kind": "paraphrase",
+      "gold": "CONSISTENT",
+      "pred": "CONSISTENT"
+    },
+    {
+      "id": "D-20",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-21",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-22",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-23",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-24",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-25",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-26",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-27",
+      "kind": "not_in_book",
+      "gold": "NOT_FOUND",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-28",
+      "kind": "real",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    },
+    {
+      "id": "D-29",
+      "kind": "real",
+      "gold": "CONFLICT",
+      "pred": "NOT_FOUND"
+    },
+    {
+      "id": "D-30",
+      "kind": "real",
+      "gold": "CONFLICT",
+      "pred": "CONFLICT"
+    }
+  ]
+}
