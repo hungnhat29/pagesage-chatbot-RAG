@@ -9,10 +9,10 @@ Nhánh `feat/US-26-glass-ui` (từ main 9f1f64f, sau chore luật + DESIGN.md v2
 - [ ] Project `glass-baseline` chụp `preview/` 2 trang × 2 khổ → `evidence/preview-*.png`
 
 ## 1. Unit (Vitest) — /tdd-cycle
-- [ ] S-26-11 – test unit tương phản (đỏ: `lib/contrast.ts` chưa có) → impl → refactor
-- [ ] S-26-3 – test unit so tệp với bàn giao (đỏ) → chép `AmbientBackground.tsx` (xanh)
-- [ ] S-26-10 – test unit fallback `PerformanceMonitor` (đỏ) → xanh (mã bàn giao đã đúng; đỏ vì tệp chưa có)
-- [ ] S-26-X (localStorage), R-26-6/8 (công tắc 3 trạng thái) – test unit `AmbientShell` (đỏ) → impl → refactor
+- [x] S-26-11 – test unit tương phản (đỏ: `lib/contrast.ts` chưa có) → impl → refactor
+- [x] S-26-3 – test unit so tệp với bàn giao (đỏ) → chép `AmbientBackground.tsx` (xanh)
+- [x] S-26-10 – test unit fallback `PerformanceMonitor` — xanh ngay (hành vi đến từ tệp bàn giao chép ở S-26-3); WebGL lỗi → `BackdropBoundary` (đỏ → xanh trong AmbientShell.test)
+- [x] S-26-X (localStorage), R-26-6/8 (công tắc 3 trạng thái) – test unit `AmbientShell` (đỏ) → impl → refactor
 
 ## 2. E2E (Playwright mock, swiftshader) — /e2e-from-spec US-26
 - [ ] Viết `e2e/US-26.spec.ts` + `e2e/support/ambient.ts`: S-26-1, 4, 5, 6, 7, 8, 10, 11 (quét màu), 12, E, L, X, B — chạy đỏ, commit `test(US-26)`
