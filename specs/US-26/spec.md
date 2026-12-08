@@ -3,7 +3,7 @@ id: US-26
 title: Giao diện kính (liquid glass) trên nền 3D quả cầu mờ cho mọi trang trừ trang giới thiệu
 sprint: Sau S3 (v1.2)
 status: approved     # draft → review → approved
-version: 2
+version: 3
 owner: Claude
 reviewer: Chủ dự án (duyệt 2026-12-08 qua trả lời 5 câu hỏi của v1)
 priority: Should
@@ -36,7 +36,7 @@ Tải lại trang → lựa chọn còn nguyên. Mở `/` → trang giới thi�
 ## Định nghĩa dùng trong spec
 - **Nhóm (app):** mọi route trong `frontend/app/(app)/`: `/courses`, `/courses/[id]`, `/courses/[id]/slides`,
   `/courses/[id]/alignment`, `/courses/[id]/discrepancy`, `/courses/[id]/qa`, `/courses/[id]/study-path`, `/results`
-  (8 route). Môn dùng trong test: môn 5 của fixture mock (`e2e/fixtures/api`).
+  (8 route). Môn dùng trong test: môn 1 của fixture mock `course-with-slides` (`e2e/fixtures/api`, như kịch bản demo US-22).
 - **Nền:** phần tử `.amb-root` (`position: fixed`, `aria-hidden="true"`, `pointer-events: none`) chứa gradient CSS và,
   khi bật, đúng 1 `<canvas>` WebGL (`.amb-canvas`).
 - **Khung tĩnh:** canvas vẫn có nhưng quả cầu ở vị trí t = 0 và không vẽ lại theo thời gian (`AmbientScene still`).
@@ -85,7 +85,9 @@ Tải lại trang → lựa chọn còn nguyên. Mở `/` → trang giới thi�
   lỗi trang (`pageerror`).
 - **R-26-11 (tương phản):** Trên trường hợp xấu nhất, `ink` #231B16, `text` #3B2F27, `muted` #6E5F53 và chữ nhấn
   #8E3B1F PHẢI đạt ≥ 4,5:1 trên `tint`, `surface`, `surface-solid`; trên `glass` (α 0,20) chỉ `ink` và `text` được
-  dùng và PHẢI đạt ≥ 4,5:1. Không phần tử nào trong nhóm (app) dùng #B5532F (rgb(181, 83, 47)) làm màu chữ.
+  dùng và PHẢI đạt ≥ 4,5:1. Chữ nằm thẳng trên nền (không thuộc bề mặt nào, không có nền riêng) cũng chỉ được
+  `ink`/`text` (α 0: 5,92 / 4,53:1; `muted` chỉ 2,14:1). Không phần tử nào trong nhóm (app) dùng #B5532F
+  (rgb(181, 83, 47)) làm màu chữ.
 - **R-26-12 (khớp bản chuẩn):** Ở 1440×900 và 390×844, trang Thư viện và trang Đối chiếu (nền tĩnh) PHẢI giống
   `preview/` về bố cục và lớp bề mặt (xem S-26-12 cho cách so).
 
@@ -112,15 +114,15 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 
 ### S-26-1 (R-26-1, R-26-2) — Mỗi trang (app) có đúng 1 nền, trang `/` không có
 - **Given** 1440×900, `localStorage` trống
-- **When** lần lượt mở 8 route của nhóm (app) (môn 5)
+- **When** lần lượt mở 8 route của nhóm (app) (môn 1)
 - **Then** mỗi trang: `.amb-root` đếm = 1, có `aria-hidden="true"`, `getComputedStyle.pointerEvents` = `none`,
   `position` = `fixed`; số `canvas` trên trang ≤ 1; nội dung chính (`h1`) nằm trên nền (`elementFromPoint` tại tâm
   `h1` không phải `.amb-root` hay canvas).
 - **When** mở `/` **Then** `.amb-root` đếm = 0; chỉ có canvas của cảnh US-23 (`canvas[data-r3f-scene]` hoặc
   `.gt-stage canvas`) = 1.
-- **When** đứng ở `/courses`, đặt `window.__marker = 1`, bấm liên kết sang môn 5, rồi tab "Đối chiếu"
-  **Then** `window.__marker` vẫn = 1 (không tải lại) và phần tử canvas nền là cùng một nút DOM (so bằng
-  thuộc tính `data-amb-id` gán lúc đầu).
+- **When** đứng ở `/courses`, đặt `window.__marker = 1` và gắn thuộc tính `data-amb-id` lên canvas nền, bấm liên kết sang
+  môn 1, rồi tab "Đối chiếu"
+  **Then** `window.__marker` vẫn = 1 (không tải lại) và canvas nền vẫn mang `data-amb-id` đã gắn (cùng một nút DOM).
 
 ### S-26-2 (R-26-1) — Trang giới thiệu không đổi
 - **Given** 18 ảnh chuẩn `e2e/US-23.spec.ts-snapshots/landing-*`
@@ -133,7 +135,7 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - **Then** hai tệp giống nhau từng dòng.
 
 ### S-26-4 (R-26-4) — Bảng, khung đọc, hội thoại nằm trên `surface-solid`
-- **Given** 1440×900, môn 5 có dữ liệu fixture
+- **Given** 1440×900, môn 1 có dữ liệu fixture
 - **When** mở Đối chiếu **Then** `table` có tổ tiên gần nhất trong {`.glass`,`.tint`,`.surface`,`.surface-solid`} là `.surface-solid`.
 - **When** mở Giáo trình và chọn tiểu mục 6.1.1 **Then** khung đọc tiểu mục (`data-testid="section-detail"`) có lớp `surface-solid`.
 - **When** mở Hỏi đáp, gửi 1 câu (API giả lập trả lời) **Then** danh sách lượt hỏi đáp (`data-testid="qa-transcript"`)
@@ -160,7 +162,7 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - Bàn phím: Tab tới checkbox, nhấn Space đổi trạng thái (công tắc dùng được bằng bàn phím).
 
 ### S-26-7 (R-26-7) — "Mặt nền đặc"
-- **Given** 1440×900, môn 5, tab Đối chiếu
+- **Given** 1440×900, môn 1, tab Đối chiếu
 - **When** tick "Mặt nền đặc"
 - **Then** `document.documentElement.dataset.surface` = `solid`; mọi `.glass`, `.tint`, `.surface`:
   `backgroundColor` = `rgb(255, 253, 246)`, `backdropFilter` = `none`.
@@ -184,7 +186,7 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - **When** render `AmbientBackground mode="on"` rồi kích `onFallback`
 - **Then** `.amb-root` còn, phần tử canvas giả không còn.
 - **Given** e2e, `addInitScript` làm `HTMLCanvasElement.prototype.getContext` trả `null` cho `webgl`/`webgl2` (như S-23-X1)
-- **When** mở `/courses` và Đối chiếu môn 5
+- **When** mở `/courses` và Đối chiếu môn 1
 - **Then** `.amb-root` hiện, có gradient (`backgroundImage` chứa `linear-gradient`), không có canvas, `h1` hiện,
   bấm được tab "Hỏi đáp", và `pageerror` rỗng.
 
@@ -196,15 +198,15 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
   `ink` trên `glass` 7,50; `text` trên `glass` 5,73.
 - **And** test chặn: `muted` và `#8E3B1F` trên `glass` < 4,5 (2,72 / 3,33) — xác nhận lý do cấm, nếu ai đổi α kính thì test báo.
 - **Given** e2e 8 route (app) **When** quét `getComputedStyle(el).color` của mọi phần tử có chữ
-  **Then** không phần tử nào có màu `rgb(181, 83, 47)`; mọi phần tử có chữ bên trong `.glass` có màu ink hoặc text
-  (trừ chữ trắng trên nút nền `accent`/`ink` và nhãn trạng thái có nền riêng).
+  **Then** không phần tử nào có màu `rgb(181, 83, 47)`; mọi phần tử có chữ bên trong `.glass` hoặc nằm thẳng trên nền
+  có màu ink hoặc text (trừ chữ có nền riêng đặc ≥ 90 %: nút, nhãn trạng thái, thông báo, ô nhập).
 
 ### S-26-12 (R-26-12) — Ảnh đối chiếu với `preview/`
 - Nội dung `preview/` là dữ liệu mẫu (3 môn, 6 dòng bảng, nút "Mở môn học" trên nav), khác dữ liệu fixture, nên
   **không so điểm ảnh app ↔ preview** (khác hẳn S-23-8). Cách so:
   1. Project `glass-baseline` (chạy tay, như `landing-baseline`) chụp `preview/index.html` và `?p=table` ở 1440×900
      và 390×844 với nền tĩnh → `docs/sprints/v1.2/evidence/preview-*.png`.
-  2. Test `S-26-12` chụp app (Thư viện, Đối chiếu môn 5, `reducedMotion: reduce`) cùng 2 khổ → `app-*.png`, và kiểm
+  2. Test `S-26-12` chụp app (Thư viện, Đối chiếu môn 1, `reducedMotion: reduce`) cùng 2 khổ → `app-*.png`, và kiểm
      bằng số những gì phải giống bản chuẩn: nav là viên kính (`border-radius` ≥ 20 px ở 390, 9999 px ở 1440),
      cách mép trên 16 px; khung nội dung rộng tối đa 1240 px; thẻ môn bo 24 px; lưới thẻ 3 cột ở 1440, 1 cột ở 390;
      bảng Đối chiếu nằm trong `.surface-solid` bo 16 px, cuộn ngang được ở 390 (không tràn trang:
@@ -215,7 +217,8 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 
 ### Trạng thái bắt buộc
 - **S-26-E (rỗng):** Thư viện chưa có môn (fixture rỗng) → khối tiêu đề `tint` + trạng thái rỗng hiện trên nền, vẫn
-  đúng 1 `.amb-root`, 1 `.glass`. Hỏi đáp chưa có lượt → khung `surface-solid` hiện trạng thái rỗng `qa-empty`.
+  đúng 1 `.amb-root`, 1 `.glass`. Hỏi đáp chưa có lượt → khung `surface-solid` (`qa-transcript`) hiện lời mời "Hỏi về giáo trình bằng tiếng Việt"
+  (`qa-empty` của app là trạng thái "môn chưa có giáo trình", không phải "chưa có lượt").
 - **S-26-L (đang tải):** Trong lúc chờ API (giả lập trễ 2 s), skeleton của trang nằm trên nền; nền đã có gradient
   ngay từ lần vẽ đầu (`.amb-root` có trong HTML máy chủ trả về, trước khi JS chạy — canvas tải sau qua `dynamic(ssr:false)`).
 - **S-26-X (lỗi):** API trả 500 → thông báo `page-error` (`notice-error`) hiện trên nền, đọc được (`notice-error` có
@@ -223,7 +226,8 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
   → dùng mặc định (chuyển động bật, nền không đặc), không `pageerror`.
 - **S-26-B (biên):** 390×844: nav kính vẫn chứa 2 công tắc (xuống dòng thứ hai trong viên kính, không ẩn như `preview/`
   — quyết định 3), không tràn ngang; tab ẩn (`visibilityState = hidden`) → không vẽ khung mới (Ticker bỏ qua);
-  Hỏi đáp có 30 lượt → chỉ ô nhập và nav là `.glass`, bản ghi cuộn trong `surface-solid`.
+  Hỏi đáp hỏi 21 lượt → hiện 20 lượt (giới hạn `MAX_TURNS` của US-25), chỉ ô nhập và nav là `.glass`, bản ghi nằm trong
+  `surface-solid`.
 
 ## Đo bằng eval (không phải unit test)
 - Không áp dụng (không gọi LLM, không đổi `eval/thresholds.yaml`).
@@ -251,3 +255,4 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 |---|---|---|---|
 | 1 | 2026-12-07 | Tạo mới từ `design/handoff/glass-ui/README.md` mục 2–4 | — |
 | 2 | 2026-12-08 | Theo 5 quyết định: kính 44→20 %, bỏ R-26-9/S-26-9, R-26-6/8 công tắc 3 trạng thái (null = theo hệ thống), số tương phản mới | Chủ dự án |
+| 3 | 2026-12-08 | Dữ liệu test: môn 1 (`course-with-slides`) thay môn 5; S-26-B hỏi 21 lượt / hiện 20 (US-25 `MAX_TURNS` = 20); S-26-1 gắn `data-amb-id` bằng test, không cần mã; S-26-E hỏi đáp chưa có lượt = lời mời (không phải `qa-empty`); R-26-11/S-26-11 thêm chữ nằm thẳng trên nền chỉ ink/text (phát hiện khi viết test: `muted` 2,14:1) | Claude (sửa dữ liệu, không đổi hành vi) |

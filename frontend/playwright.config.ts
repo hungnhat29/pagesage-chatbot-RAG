@@ -32,6 +32,8 @@ export default defineConfig({
     { name: "live", grep: /@live/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
     // US-23 S-23-8: sinh ảnh chuẩn từ design/handoff/landing-3d/preview (chạy tay, không nằm trong make e2e)
     { name: "landing-baseline", testMatch: /landing3d\.baseline\.ts/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
+    // US-26 S-26-12: ảnh preview glass-ui + ảnh app trước/sau (chạy tay, SHOT_TAG=before|after)
+    { name: "glass-baseline", testMatch: /glass\.baseline\.ts/, use: { ...devices["Desktop Chrome"], launchOptions: WEBGL } },
   ],
   webServer: live
     ? undefined
