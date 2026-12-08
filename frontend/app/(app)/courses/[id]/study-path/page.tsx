@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { api, loadErrorMessage } from "@/lib/api";
 import { pageRange, slideRanges } from "@/lib/ranges";
 import type { Course, PathItem, StudyPath } from "@/lib/types";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 
@@ -38,9 +37,9 @@ function Row({ item, n, inList, current, saving, courseId, onToggle }: {
       data-testid="path-item"
       data-number={item.number}
       aria-current={state === "current" ? "step" : undefined}
-      className="card path-step flex gap-md p-5"
+      className="tint path-step flex gap-md p-5"
     >
-      <span aria-hidden="true" className="t-h3 min-w-7 text-accent">{n}</span>
+      <span aria-hidden="true" className="t-h3 min-w-7 text-accent-hover">{n}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center justify-between gap-sm">
           <strong className="t-h3 min-w-0 break-words">{item.title}</strong>
@@ -147,8 +146,7 @@ export default function StudyPathPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="path" />
+      <CourseHero course={course} courseId={courseId} current="path" />
 
       {decks.length === 0 ? (
         <div data-testid="path-empty" className="empty-state">
@@ -210,7 +208,7 @@ export default function StudyPathPage() {
               )}
 
               {path.outside.length > 0 && (
-                <div data-testid="path-outside" className="panel-soft flex flex-col gap-md px-md sm:px-8">
+                <div data-testid="path-outside" className="tint flex flex-col gap-md px-md py-7 sm:px-8">
                   <strong className="t-h3">Ngoài phần đọc, nên xem nếu còn thời gian</strong>
                   <ol className="flex flex-col gap-3">
                     {path.outside.map((it, i) => <Row key={it.sectionId} item={it} n={i + 1} inList={false} current={current} saving={saving === it.sectionId} courseId={courseId} onToggle={(x, d) => void toggle(x, d)} />)}

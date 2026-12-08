@@ -4,8 +4,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, api, loadErrorMessage } from "@/lib/api";
 import type { AlignmentSlide, AlignmentView, Course, ScopeLabel } from "@/lib/types";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 
@@ -114,8 +113,7 @@ export default function AlignmentPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="alignment" />
+      <CourseHero course={course} courseId={courseId} current="alignment" />
 
       {decks.length === 0 ? (
         <div data-testid="alignment-no-slides" className="empty-state">
@@ -123,7 +121,7 @@ export default function AlignmentPage() {
           <Link href={`/courses/${courseId}/slides`} className="btn btn-primary">Tài liệu phụ</Link>
         </div>
       ) : (
-        <section aria-label="Đối chiếu slide với giáo trình" className="flex flex-col gap-md">
+        <section aria-label="Đối chiếu slide với giáo trình" className="tint flex flex-col gap-md p-4 sm:p-lg">
           <div className="flex flex-wrap items-center justify-between gap-md">
             <div role="group" aria-label="Bộ slide" data-testid="deck-select" className="pill-bar rounded-xl sm:rounded-full">
               {decks.map((d) => (
@@ -165,7 +163,7 @@ export default function AlignmentPage() {
           )}
 
           {running && (
-            <div className="card flex flex-col gap-sm">
+            <div className="surface flex flex-col gap-sm p-md">
               <ProgressBar value={view.progress} label="Tiến độ đối chiếu" testId="alignment-progress" />
               <p data-testid="alignment-status" className="t-body-sm" aria-live="polite">Đang đối chiếu… {view.progress}%</p>
             </div>
@@ -199,7 +197,7 @@ export default function AlignmentPage() {
               <p className="t-body-sm text-muted">
                 {slides.filter((s) => s.content).length} slide nội dung · mục gợi ý do máy đề xuất, xếp theo độ khớp.
               </p>
-              <div className="card overflow-x-auto p-0">
+              <div className="surface-solid overflow-x-auto p-0">
                 <table data-testid="alignment-table" className="w-full min-w-180 border-collapse text-left t-body-sm">
                   <thead>
                     <tr className="border-b border-line text-muted">

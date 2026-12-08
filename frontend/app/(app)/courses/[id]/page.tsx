@@ -6,8 +6,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, FILE_TOO_LARGE, MAX_UPLOAD_BYTES, api, loadErrorMessage } from "@/lib/api";
 import type { Course, Coverage, EmbedSkip, Job, Toc, TocSection } from "@/lib/types";
 import { formatVnTime } from "@/lib/time";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { IndexCoverage } from "@/components/IndexCoverage";
 import { DocStatusTag } from "@/components/DocStatusTag";
 import { EmbedSkips } from "@/components/EmbedSkips";
@@ -185,13 +184,12 @@ export default function CoursePage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="doc" />
+      <CourseHero course={course} courseId={courseId} current="doc" />
 
       {!doc ? (
         <UploadTray busy={uploading} onFile={(f) => upload(f, false)} />
       ) : (
-        <section data-testid="document-card" className="card flex flex-col gap-md px-lg py-5" aria-label="Giáo trình chính">
+        <section data-testid="document-card" className="tint flex flex-col gap-md px-lg py-5" aria-label="Giáo trình chính">
           <div className="flex flex-wrap items-center justify-between gap-x-7 gap-y-md">
             <div className="flex min-w-0 flex-1 items-center gap-md">
               <span aria-hidden="true" className="book-icon" />
@@ -280,12 +278,12 @@ export default function CoursePage() {
         <section aria-label="Mục lục giáo trình" className="flex flex-col gap-md">
           {toc.warning && <p data-testid="toc-warning" className="notice-warning t-body-sm">{toc.warning}</p>}
           <div className="flex flex-col items-start gap-lg md:flex-row">
-            <div className="card flex w-full shrink-0 flex-col gap-3 px-3 py-4.5 md:w-95">
+            <div className="tint flex w-full shrink-0 flex-col gap-3 px-3 py-4.5 md:w-95">
               <h2 className="t-h3 px-1.5">Mục lục</h2>
               <TocTree sections={toc.sections} selectedId={selected?.id ?? null} onSelect={setSelected}
                        showIndexState={!ready} />
             </div>
-            <article data-testid="section-detail" className="card flex w-full min-w-0 flex-1 flex-col gap-md px-xl py-7" aria-live="polite">
+            <article data-testid="section-detail" className="surface-solid flex w-full min-w-0 flex-1 flex-col gap-md px-xl py-7" aria-live="polite">
               {selected ? (
                 <>
                   <span className="t-label font-normal text-muted">Mục đang xem</span>

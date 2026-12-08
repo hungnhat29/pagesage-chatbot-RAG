@@ -1,0 +1,78 @@
+/* Kính + nền 3D — DESIGN.md v2.1 (US-26). Chép từ design/handoff/glass-ui/src/glass.css.
+   Khác bàn giao 1 chỗ: gradient .glass trắng 44 % → 20 % (bàn giao 62 % → 34 %), quyết định chủ dự án 2026-12-08.
+   Đổi α ở đây thì cập nhật SURFACES trong lib/contrast.ts (test S-26-11 so hai bên). */
+
+@theme {
+  --color-glass-text-accent: #8E3B1F;   /* chữ màu nhấn trên nền kem: #B5532F chỉ đạt ~4,2:1 nên chữ dùng tông đậm này */
+  --color-leaf-300: #A8D08D;            /* màu phối thêm cho quả cầu nền */
+  --color-leaf-400: #7CC394;
+  --color-leaf-500: #6DB58A;
+  --color-butter-200: #FCEBB0;
+  --radius-glass: 24px;
+  --blur-glass: 16px;
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.25), 0 24px 60px -30px rgba(35,27,22,.45), 0 2px 6px -2px rgba(35,27,22,.08);
+  --shadow-tint: inset 0 1px 0 rgba(255,255,255,.95), 0 24px 60px -32px rgba(35,27,22,.4), 0 2px 6px -2px rgba(35,27,22,.06);
+}
+
+/* Tầng 1 — kính có làm mờ. CHỈ: thanh điều hướng, đầu trang môn học, thanh công cụ nổi, ô nhập chat.
+   Tối đa 2–3 bề mặt .glass mỗi màn hình. Không lồng .glass trong .glass (blur con sẽ hỏng trên Safari/Firefox).
+   Không đặt modal/toast/position:fixed bên trong .glass. */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(135deg, rgba(255,255,255,.44), rgba(255,255,255,.20));
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Tầng 2 — "kính giả" không làm mờ: thẻ, panel bọc nội dung. Rẻ, không phải tính lại mỗi khung. */
+@utility tint {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,253,246,.93), rgba(255,253,246,.85));
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: var(--radius-glass);
+  box-shadow: var(--shadow-tint);
+}
+
+/* Tầng 3 — lớp nội dung gần đặc: bảng, khung đọc giáo trình, bản ghi hỏi đáp, biểu mẫu. */
+@utility surface {
+  background: rgba(255,253,246,.86);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 16px;
+}
+@utility surface-solid {
+  background: rgba(255,253,246,.96);
+  border: 1px solid rgba(255,255,255,.8);
+  border-radius: 16px;
+}
+
+/* Pill bên trong kính: nền tô, KHÔNG blur (tránh lồng backdrop-filter). */
+@utility glass-inner {
+  background: rgba(255,255,255,.6);
+  border: 1px solid rgba(255,255,255,.85);
+}
+
+/* Công tắc người dùng "Mặt nền đặc" (cần vì prefers-reduced-transparency chỉ có trên Chromium). */
+html[data-surface="solid"] .glass,
+html[data-surface="solid"] .tint,
+html[data-surface="solid"] .surface { background: #FFFDF6; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255,253,246,.92); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .tint { background: rgba(255,253,246,.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Nền: gradient CSS luôn có (hiện ngay, và là dự phòng khi không có WebGL / máy yếu / người dùng tắt). */
+.amb-root {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 12% 8%, #FBF1CF 0%, rgba(251,241,207,0) 70%),
+    radial-gradient(55% 60% at 92% 95%, #BFE3C6 0%, rgba(191,227,198,0) 70%),
+    linear-gradient(135deg, #FBF1CF 0%, #EEF4DF 45%, #CFE8D2 100%);
+}
+.amb-canvas { position: absolute !important; inset: 0; }

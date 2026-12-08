@@ -3,7 +3,7 @@ id: US-23
 title: Trang giới thiệu 3D kể chuyện theo cuộn
 sprint: Sau S3 (v1.1)
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (duyệt 2026-12-06: phương án A, đồng ý câu 2–4)
 priority: Should
@@ -94,7 +94,7 @@ Dữ liệu dùng chung: `STEPS` trong `components/landing3d/story/data.ts` (6 b
 - **When** mở `/`
 - **Then** có đúng một h1 "Ôn thi từ đúng trang sách, không lạc giữa các slide"; 6 thẻ bước với tiêu đề lấy từ `STEPS`; 3 tính năng "Slide nào ứng với trang nào", "Chỗ slide khác sách", "Hỏi bằng tiếng Việt"; ghi chú "Giáo trình và câu hỏi được gửi tới Gemini…".
 - **Then** "Mở thư viện môn học", "Mở môn học", "Bắt đầu với môn của bạn" có `href="/courses"`; "Kết quả benchmark" có `href="/results"`; logo có `href="/"`; "Xem từng bước" cuộn tới `#buoc-1`.
-- **Then** không có request nào tới `/api/`. Trên trang `/` không có header thứ hai của ứng dụng (đúng một `nav` "Điều hướng chính"). Các trang khác (`/courses`, `/results`) vẫn có header ứng dụng như cũ.
+- **Then** không có request nào tới `/api/`. Trên trang `/` không có header thứ hai của ứng dụng (đúng một `nav` "Điều hướng chính"). Các trang khác (`/courses`, `/results`) vẫn có header ứng dụng (đúng một `nav` "Điều hướng chính" có "Kết quả benchmark") và không có sân khấu kể chuyện của landing (`.gt-stage`); `<canvas>` nếu có chỉ là nền trang trí của US-26 nằm trong `.amb-root` (từ v4, theo US-26 R-26-1).
 
 ### Trạng thái bắt buộc
 - **S-23-E (rỗng):** không áp dụng. Trang dùng dữ liệu tĩnh `STEPS`, không có trạng thái thiếu dữ liệu.
@@ -144,3 +144,4 @@ Dữ liệu dùng chung: `STEPS` trong `components/landing3d/story/data.ts` (6 b
 | 1 | 2026-12-06 | Tạo mới từ `design/handoff/landing-3d` (README + preview); thay US-22 R-22-6 | |
 | 2 | 2026-12-06 | Approved: phương án A (sửa giá trị data theo DB), route group, camera 6/giây + sửa DESIGN.md, miễn trừ màu 3D | Chủ dự án |
 | 3 | 2026-12-06 | Làm rõ phép so ảnh ở S-23-2/3 (chỉ hình WebGL; giống/khác theo tiêu chí S-23-8) — đo trên app: vùng giữ lệch 3,2% điểm ảnh ở mức bit nhưng tối đa 47/255 ở cạnh, do camera giảm chấn dừng ở sai số 0,002. Không đổi requirement. | Chờ chủ dự án xác nhận khi nghiệm thu |
+| 4 | 2026-12-08 | S-23-9: bỏ điều kiện "`/courses`, `/results` không có `<canvas>`" vì US-26 R-26-1 (đã duyệt) thêm một canvas nền trang trí `.amb-root` cho mọi trang trừ `/`. Thay bằng: không có `.gt-stage`, mọi canvas nằm trong `.amb-root`. Landing không đổi. | Theo quyết định duyệt US-26 của chủ dự án |

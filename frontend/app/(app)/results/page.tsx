@@ -46,7 +46,7 @@ export default function ResultsPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-wrap items-end justify-between gap-md">
+      <div className="tint flex flex-wrap items-end justify-between gap-md px-6 py-7 sm:px-9 sm:py-8">
         <div className="flex max-w-190 flex-col gap-sm">
           <h1 className="t-display">Kết quả benchmark</h1>
           <p className="t-body">
@@ -76,7 +76,7 @@ export default function ResultsPage() {
 
 function Section({ section }: { section: ResultSection }) {
   return (
-    <section data-testid={`results-${section.id}`} aria-labelledby={`h-${section.id}`} className="card flex flex-col gap-0 p-0">
+    <section data-testid={`results-${section.id}`} aria-labelledby={`h-${section.id}`} className="tint flex flex-col gap-0 p-0">
       <header className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-sm px-lg pt-5 pb-sm">
         <h2 id={`h-${section.id}`} className="t-h3 text-xl">{section.title}</h2>
         <span className="t-label text-muted">
@@ -85,7 +85,7 @@ function Section({ section }: { section: ResultSection }) {
         </span>
       </header>
       {/* S-19-R: dưới 640 px mỗi hàng xếp dọc, ô có nhãn cột; header bảng giữ cho trình đọc màn hình. */}
-      <div className="sm:overflow-x-auto">
+      <div className="surface-solid mx-2 mb-2 sm:overflow-x-auto">
         <table className="w-full border-collapse text-left t-body-sm max-sm:block sm:min-w-160">
           <thead className="max-sm:sr-only">
             <tr className="text-muted">

@@ -3,8 +3,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, FILE_TOO_LARGE, MAX_UPLOAD_BYTES, api, loadErrorMessage } from "@/lib/api";
 import type { Course, DocumentSummary, Job, SlidesView } from "@/lib/types";
-import { CourseHeader } from "@/components/CourseHeader";
-import { CourseTabs } from "@/components/CourseTabs";
+import { CourseHero } from "@/components/CourseHero";
 import { Loader } from "@/components/Loader";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ReadingListForm } from "@/components/ReadingListForm";
@@ -108,12 +107,11 @@ export default function SlidesPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <CourseHeader course={course} />
-      <CourseTabs courseId={courseId} current="slides" />
+      <CourseHero course={course} courseId={courseId} current="slides" />
 
       <div className="flex flex-col items-start gap-lg md:flex-row">
         <div className="flex w-full shrink-0 flex-col gap-lg md:w-95">
-          <section aria-label="Bộ slide" className="card flex flex-col gap-3.5 p-5">
+          <section aria-label="Bộ slide" className="tint flex flex-col gap-3.5 p-5">
             <h2 className="t-h3">Tài liệu phụ</h2>
             {decks.length === 0 && (
               <p data-testid="slides-empty" className="t-body-sm text-muted">
@@ -166,7 +164,7 @@ export default function SlidesPage() {
 
         <section
           aria-label={selected ? `Các slide trong ${selected.filename}` : "Các slide"}
-          className="card flex w-full min-w-0 flex-1 flex-col gap-md px-lg py-6"
+          className="tint flex w-full min-w-0 flex-1 flex-col gap-md px-lg py-6"
         >
           {!selected ? (
             <div className="flex flex-col gap-sm">
