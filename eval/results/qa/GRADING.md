@@ -1,3 +1,30 @@
+# Hỏi đáp 50 câu (US-19) — lượt chạy lại 2026-12-08, commit `202805b`
+
+Code giống `aba1d25` (`202805b` chỉ thêm tệp kết quả đối chiếu). DB vừa reset. Môn riêng `eval-2026-12-08` (môn 2) gồm giáo trình Goodrich và 5 bộ slide CSD201 do `eval-align` tải lên. Môn này không có deck `eval-*`. Gemini thật.
+Cách chạy: QA-01..02 chạy lúc 14:38. Sau đó `gemini-3.8-flash` hết 20 lượt/ngày của free tier. Từ QA-03 chạy tiếp bằng `partial.json` sau khi hạn mức reset lúc 15:00 (giờ VN). Phần lớn câu trả lời do mô hình dự phòng `gemini-3.5-flash-lite` sinh ra.
+
+## Tự động (`2026-12-08_202805b.json`)
+- Từ chối đúng: **10/10** (ngưỡng ≥ 7/10, chỉ báo). Từ chối nhầm: 1/40 (QA-02, giống lượt 06/12).
+- Độ chính xác trích dẫn CHÍNH: **50/57 = 0,877** (ngưỡng ≥ 0,80). Lượt 06/12 là 0,817.
+
+## Chấm A — Claude, SƠ BỘ (chưa chính thức)
+**36/40 Đúng** (ngưỡng ≥ 30/40). Không phải "Đúng":
+
+| ID | A | Lý do |
+|---|---|---|
+| QA-02 | Sai | Từ chối, dù 3.2 có nội dung |
+| QA-17 | Một phần | Nêu O(h) phụ thuộc chiều cao, nhưng không nói trường hợp xấu nhất là O(n) khi cây suy biến |
+| QA-28 | Một phần | Tả mảng encoder/decoder và `toCharArray`, nhưng không nêu ý chính là dịch r vị trí có quay vòng |
+| QA-33 | Một phần | Không liệt kê get/put/remove; nêu keySet/values/entrySet và lạc sang sorted map |
+
+Ghi nhận (vẫn chấm Đúng): QA-03 lại có ký tự vỡ "c r ' g(n)", nhưng lần này có kèm dạng đúng "c · g(n)". QA-04 trích 5.2 thay vì 5.1.3. QA-16 trích 10.2.4 thay vì 10.2.2.
+So với lượt 06/12 (37/40): chênh 1 câu, nằm trong sai số mẫu, **chưa đủ để kết luận** có thay đổi.
+
+## Còn chờ
+Người chấm B (Gemini) chấm trên `2026-12-08_202805b_blind.csv` (bảng không có cột của A), rồi người dùng phân xử cột `final`.
+
+---
+
 # Hỏi đáp 50 câu (US-19) — lượt 2026-12-06, commit `42b0681`
 
 Môn 5 (Goodrich DSA Java 6th + các bộ slide trong `docs/demo`), Gemini thật, `eval/gold/qa.csv` (40 câu trả lời được + 10 câu ngoài sách). Hết hạn mức embedding sau QA-01 (07:26 UTC). Từ QA-02 chạy tiếp sau lần reset lúc 08:00 UTC, dùng partial.
