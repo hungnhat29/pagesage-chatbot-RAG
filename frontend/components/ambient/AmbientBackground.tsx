@@ -132,7 +132,7 @@ export function AmbientBackground({ mode = 'on', reduced = false }: { mode?: Amb
       {show && (
         <Canvas className="amb-canvas" flat frameloop="demand" dpr={[0.75, 1]} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
           camera={{ fov: 40, position: [0, 0, 6], near: 0.1, far: 40 }} eventSource={typeof document !== 'undefined' ? document.body : undefined} eventPrefix="client">
-          <PerformanceMonitor flipflops={3} onFallback={() => setWeak(true)} />
+          <PerformanceMonitor flipflops={3} bounds={() => [20, Infinity]} onFallback={() => setWeak(true)} />
           <AmbientScene still={reduced || mode === 'still'} />
         </Canvas>
       )}

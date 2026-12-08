@@ -42,6 +42,22 @@ class BackdropBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
+/**
+ * WebGL có tạo được không (R-26-10), kiểm đồng bộ trước khi gắn nền. Không dựa riêng vào BackdropBoundary:
+ * R3F tạo renderer trong một hàm async ở layout effect, lỗi ở đó không luôn tới error boundary nên thẻ <canvas>
+ * có thể còn lại. Ngữ cảnh thử được nhả ngay để không chiếm suất ngữ cảnh WebGL của trình duyệt.
+ */
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement("canvas");
+    const gl = (c.getContext("webgl2") ?? c.getContext("webgl")) as WebGLRenderingContext | null;
+    gl?.getExtension?.("WEBGL_lose_context")?.loseContext();
+    return !!gl;
+  } catch {
+    return false;
+  }
+}
+
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
@@ -58,6 +74,8 @@ export function AmbientShell({ children }: { children: ReactNode }) {
   // null ở máy chủ / lần hydrate đầu: chưa tạo canvas cho tới khi đọc xong lựa chọn đã lưu (không chạy rồi mới dừng, R-26-6).
   const prefs = useSyncExternalStore(prefsStore.subscribe, prefsStore.get, prefsStore.server);
   const reduced = useReducedMotion();
+  // Máy chủ: false nhưng prefs cũng null nên không dùng tới; máy khách tính lại khi hydrate.
+  const [webgl] = useState(() => typeof document !== "undefined" && hasWebGL());
 
   const motion = prefs?.motion ?? !reduced;
   const ctx: Ctx = {
@@ -69,7 +87,7 @@ export function AmbientShell({ children }: { children: ReactNode }) {
 
   return (
     <AmbientCtx.Provider value={ctx}>
-      {prefs ? (
+      {prefs && webgl ? (
         <BackdropBoundary>
           {/* reduced={false}: lựa chọn rõ của người dùng thắng hệ thống (R-26-8 v2); mặc định đã tính trong `motion`.
               key={mode}: tạo lại nền khi đổi chế độ. Nếu không, PerformanceMonitor của bản bàn giao thấy nhịp vẽ nhảy từ ~0
