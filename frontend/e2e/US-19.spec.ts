@@ -6,14 +6,17 @@ async function results(page: Page, body: unknown, status = 200) {
 }
 
 test.describe("US-19 — Trang Kết quả benchmark", () => {
-  test("S-19-3: 3 bảng có ngưỡng đã khóa, kết quả, nhãn Đạt/Không đạt/Chờ; khối khóa ngày, người khóa, commit", async ({ page }) => {
+  test("S-19-3: 3 bảng có ngưỡng đã khóa, kết quả, nhãn Đạt/Không đạt/Chờ; khối meta chỉ có khóa ngày (v4)", async ({ page }) => {
     await results(page, fixture("results"));
     await page.goto("/results");
     await expect(page.getByRole("heading", { level: 1, name: "Kết quả benchmark" })).toBeVisible();
     const meta = page.getByTestId("results-meta");
+    await expect(meta).toContainText("Khóa ngày");
     await expect(meta).toContainText("2026-12-06");
-    await expect(meta).toContainText("Claude (ủy quyền chủ dự án)");
-    await expect(meta).toContainText("abc1234");
+    await expect(meta).not.toContainText("Người khóa");
+    await expect(meta).not.toContainText("Claude (ủy quyền chủ dự án)");
+    await expect(meta).not.toContainText("Commit");
+    await expect(meta).not.toContainText("abc1234");
     const align = page.getByTestId("results-align");
     await expect(align.getByRole("row", { name: /Hit@3/ })).toContainText("≥ 0,85 (mục tiêu 0,90)");
     await expect(align.getByRole("row", { name: /Hit@3/ })).toContainText("0,833");

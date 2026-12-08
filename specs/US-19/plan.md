@@ -6,7 +6,7 @@
 - `python -I eval/scripts/build_results.py` → `frontend/public/eval/results.json` (trang Kết quả đọc tệp tĩnh — không cần API backend; thay cho `GET /api/eval/results` dự kiến trong IMPL_PLAN).
 
 ## Frontend
-- `app/results/page.tsx` (artboard Results): `results-meta` (Khóa ngày, Người khóa, Commit), bảng `results-align`, `results-discrepancy`, `results-qa`, nhãn `verdict` (Đạt / Không đạt / Chưa chạy / Chờ người chấm), `results-empty`, `results-loading`, `page-error`.
+- `app/results/page.tsx` (artboard Results): `results-meta` (Khóa ngày — v4 bỏ Người khóa, Commit), bảng `results-align`, `results-discrepancy`, `results-qa`, nhãn `verdict` (Đạt / Không đạt / Chưa chạy / Chờ người chấm), `results-empty`, `results-loading`, `page-error`.
 - Thanh điều hướng: liên kết "Kết quả benchmark" (`aria-current` khi ở `/results`).
 
 ## Test
