@@ -52,6 +52,31 @@ Gemini chấm B trên `2026-12-06_42b0681_blind.csv`, người dùng phân xử 
 
 ---
 
+# US-25 S-25-19 — Hỏi đáp khi thiếu vector, lượt chạy lại 2026-12-08, commit `e403993`
+
+Lệnh: `eval_qa.py --course 2 --vector-mode none|30`. Hai môn bản sao của môn 2, chỉ có giáo trình, không slide: `eval-novec-0` (môn 4) và `eval-novec-30` (môn 5).
+- 30 % = 246/820 đoạn đủ điều kiện. Lượt 07/12 giữ 260 đoạn vì môn gốc khác, nên hai lượt có số đoạn đủ điều kiện khác nhau.
+- Ngưỡng không đổi (`6bfe565`).
+- Mọi lượt chat do mô hình dự phòng `gemini-3.5-flash-lite` trả lời.
+
+| Chỉ số | `none` | Ngưỡng | `30` | Ngưỡng |
+|---|---|---|---|---|
+| Trích dẫn CHÍNH | **0,875** (35/40) | ≥ 0,70 ✅ | **0,838** (31/37) | ≥ 0,75 ✅ |
+| Từ chối nhầm | **9/40** (07/12: 5/40) | ≤ 10/40 ✅ | **11/40** (07/12: 13/40) | ≤ 6/40 ❌ **FAIL** |
+| Từ chối đúng (chỉ báo) | 10/10 | ≥ 6/10 ✅ | 10/10 | ≥ 7/10 ✅ |
+| Đúng — A SƠ BỘ | **27/40** (07/12: 31/40) | ≥ 24/40 ✅ | **24/40** (07/12: 24/40) | ≥ 27/40 ❌ **FAIL** (sơ bộ) |
+
+- A `none`:
+  - Sai, đều do từ chối: QA-02, 04, 07, 11, 12, 17, 19, 26, 34.
+  - Một phần: QA-28 (không nêu dịch r vị trí), QA-31 (không có ví dụ), QA-33 (thiếu get/put/remove), QA-41 (thiếu O(n³)).
+- A `30`:
+  - Sai: QA-05, 07, 09, 11, 12, 13, 16, 17, 19, 34, 35 do từ chối. QA-36 chỉ liệt kê phương thức của sorted set.
+  - Một phần: QA-31, QA-33, QA-39 (trích 12.4, thiếu hai pha), QA-41.
+- Kết luận: lỗi `30` (vector một phần đẩy đoạn trúng từ khóa ra khỏi top 5) **vẫn còn**. Hướng sửa vẫn là đề xuất spec v5 đang chờ duyệt (xem phần 07/12 bên dưới).
+- `none` từ chối nhầm 9/40, sát ngưỡng 10/40. Chênh so với 5/40 hôm 07/12 nằm trong sai số mẫu, nhưng nên theo dõi.
+
+---
+
 # US-25 S-25-19 — Hỏi đáp khi thiếu vector, lượt 2026-12-07, commit `0b5dd75`
 
 Chạy bằng `python -I eval/scripts/eval_qa.py --course 5 --vector-mode none|30`. Mỗi chế độ dùng một môn bản sao của môn 5 (giáo trình, không slide): `eval-novec-0` (môn 23, tài liệu 30) và `eval-novec-30` (môn 24, tài liệu 31). Ngưỡng `qa_no_vector` / `qa_partial_30` đã commit ở `6bfe565`, trước lượt chạy đầu. Gemini thật.
