@@ -17,7 +17,8 @@ frontend/app/
   (app)/layout.tsx            # <AmbientShell> + nav kính + <main className="app-content">
   (app)/courses/...           # giữ nguyên vị trí
   (app)/results/page.tsx
-  styles/glass.css            # chép từ design/handoff/glass-ui/src/glass.css, @import trong globals.css
+  styles/glass.css            # chép từ design/handoff/glass-ui/src/glass.css, @import trong globals.css;
+                              #   khác bàn giao 1 chỗ: gradient .glass 44 % → 20 % (quyết định 1)
 ```
 - `<body className="page-bg">` giữ nguyên vì landing cần nền cũ; trong (app), `.amb-root` (fixed) phủ lên `page-bg`.
 
@@ -25,8 +26,8 @@ frontend/app/
 | Tệp | Nội dung |
 |---|---|
 | `components/ambient/AmbientBackground.tsx` | Chép nguyên bàn giao (S-26-3). |
-| `components/ambient/AmbientShell.tsx` | Theo mẫu README mục 3, thêm: (a) chỉ render `AmbientBackground` sau khi đọc xong `localStorage` (`ready`) để không trôi rồi mới dừng; (b) `AmbientErrorBoundary` bọc nền — WebGL lỗi thì thay bằng `<div className="amb-root" aria-hidden>`; (c) `try/catch` khi đọc/ghi `localStorage` (S-26-X); (d) prop `off`; (e) gán `data-amb-id` cho canvas để test S-26-1. Context `useAmbient()` → `{ motion, solid, reduced, set }`. |
-| `components/ambient/AmbientToggles.tsx` | 2 checkbox có nhãn "Nền chuyển động", "Mặt nền đặc" (`role="group" aria-label="Hiển thị nền"`); checkbox chuyển động `disabled` + `aria-describedby` khi `reduced`. `data-testid="ambient-motion"`, `"ambient-solid"`. |
+| `components/ambient/AmbientShell.tsx` | Theo mẫu README mục 3, thêm: (a) chỉ render `AmbientBackground` sau khi đọc xong `localStorage` (`ready`) để không trôi rồi mới dừng; (b) `AmbientErrorBoundary` bọc nền — WebGL lỗi thì thay bằng `<div className="amb-root" aria-hidden>`; (c) `try/catch` khi đọc/ghi `localStorage` (S-26-X); (d) `motion` 3 trạng thái (`null` = theo hệ thống): truyền cho `AmbientBackground` `reduced={false}` và `mode = (motion ?? !reducedOS) ? 'on' : 'still'` để lựa chọn người dùng thắng reduce (R-26-8 v2) mà không sửa tệp bàn giao; (e) gán `data-amb-id` cho canvas để test S-26-1. Context `useAmbient()` → `{ motion, effectiveMotion, solid, set }`. Không có prop `off` (quyết định 2). |
+| `components/ambient/AmbientToggles.tsx` | 2 checkbox có nhãn "Nền chuyển động" (checked = `effectiveMotion`, luôn bấm được), "Mặt nền đặc" (`role="group" aria-label="Hiển thị nền"`). `data-testid="ambient-motion"`, `"ambient-solid"`. |
 | `lib/ambientPrefs.ts` | `readPrefs()`/`writePrefs()` an toàn lỗi; dùng chung cho script nội tuyến (chuỗi nhỏ) và shell. |
 | `lib/contrast.ts` | `ratio()`, `over()`, `worstCase(layer, text)` cho S-26-11 (dùng lại được trong design-guard). |
 
@@ -60,7 +61,7 @@ frontend/app/
 | Scenario | Loại | Tệp |
 |---|---|---|
 | S-26-3 | unit | `frontend/components/ambient/AmbientBackground.handoff.test.ts` |
-| S-26-9, S-26-X (localStorage hỏng), R-26-8 trạng thái công tắc | unit | `frontend/components/ambient/AmbientShell.test.tsx` |
+| S-26-X (localStorage hỏng), R-26-6/8 (công tắc 3 trạng thái) | unit | `frontend/components/ambient/AmbientShell.test.tsx` |
 | S-26-10 (fallback) | unit | `frontend/components/ambient/AmbientBackground.test.tsx` (giả lập fiber/drei) |
 | S-26-11 (tính) | unit | `frontend/lib/contrast.test.ts` |
 | S-26-1, 2 (US-23 có sẵn), 4, 5, 6, 7, 8, 10 (e2e), 11 (quét màu), 12, E, L, X, B | e2e mock | `frontend/e2e/US-26.spec.ts`, hỗ trợ `e2e/support/ambient.ts` |

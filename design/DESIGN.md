@@ -452,14 +452,15 @@ Theo EnzeD/r3f-skills (Fiber 9.7, three r185, drei 10.7).
 
 | Tầng | Lớp CSS | Dùng cho | Không dùng cho |
 |---|---|---|---|
-| 1. Kính (có blur 16px) | `glass` | Thanh điều hướng nổi, đầu trang môn học (kèm thanh tab), thanh công cụ nổi, ô nhập chat | Bảng, đoạn văn dài, thẻ trong lưới |
+| 1. Kính (có blur 16px, trắng 44 % → 20 %) | `glass` | Thanh điều hướng nổi, đầu trang môn học (kèm thanh tab), thanh công cụ nổi, ô nhập chat | Bảng, đoạn văn dài, thẻ trong lưới |
 | 2. Kính giả (không blur, kem 85–93%) | `tint` | Thẻ môn học, panel bọc bảng, panel hỏi đáp, panel lộ trình | — |
 | 3. Nội dung | `surface` (86%), `surface-solid` (96%) | `surface-solid`: bảng, khung đọc giáo trình, bản ghi hỏi đáp, biểu mẫu dài. `surface`: hộp thông tin nhỏ trong thẻ | — |
 
 - Tối đa **3** phần tử `.glass` mỗi màn; **không lồng** `.glass` trong `.glass` (pill/tab bên trong kính dùng `glass-inner`, không blur).
 - Modal, toast, dropdown render qua portal ra ngoài phần tử `.glass` (kính tạo containing block cho `position: fixed`).
 - **Chữ trên tầng 1 (`glass`) chỉ dùng `ink` hoặc `text`.** Lý do (tính trên nền xấu nhất, quả cầu `#6DB58A` tối 0,92×
-  dưới kính trắng 34%): `ink` 8.78:1, `text` 6.71:1, nhưng `muted` 3.18:1 và `#8E3B1F` 3.89:1 — không đạt 4,5:1.
+  dưới kính trắng 20%): `ink` 7.50:1, `text` 5.73:1, nhưng `muted` 2.72:1 và `#8E3B1F` 3.33:1 — không đạt 4,5:1.
+  Kính trong hơn bàn giao (bàn giao 62 % → 34 %; v2.1 dùng 44 % → 20 % theo quyết định chủ dự án 2026-12-08, US-26 v2).
   `muted` và chữ nhấn chỉ đặt trên `tint` / `surface` / `surface-solid` hoặc nền đặc.
 - Công tắc người dùng trên thanh điều hướng: **"Nền chuyển động"** (tắt → khung tĩnh, WCAG 2.2.2) và **"Mặt nền đặc"**
   (`html[data-surface="solid"]` → mọi tầng thành `#FFFDF6`, không blur), lưu `localStorage`. `prefers-reduced-motion`
@@ -485,12 +486,12 @@ trong shader, không phải CSS easing.
 
 Màu nền hiệu dụng = `α·kem + (1−α)·C`, C chạy qua mọi màu quả cầu (cả bản tối 0,92×) và gradient nền. Yêu cầu ≥ 4,5:1:
 
-| Chữ | `tint` 85% | `surface` 86% | `surface-solid` 96% | `glass` (trắng 34%) |
+| Chữ | `tint` 85% | `surface` 86% | `surface-solid` 96% | `glass` (trắng 20%) |
 |---|---|---|---|---|
-| `ink` #231B16 | 14.53 | 14.66 | 16.06 | 8.78 |
-| `text` #3B2F27 | 11.11 | 11.21 | 12.28 | 6.71 |
-| `muted` #6E5F53 | 5.26 | 5.31 | 5.81 | 3.18 ✗ (cấm) |
-| chữ nhấn #8E3B1F | 6.44 | 6.50 | 7.12 | 3.89 ✗ (cấm) |
+| `ink` #231B16 | 14.53 | 14.66 | 16.06 | 7.50 |
+| `text` #3B2F27 | 11.11 | 11.21 | 12.28 | 5.73 |
+| `muted` #6E5F53 | 5.26 | 5.31 | 5.81 | 2.72 ✗ (cấm) |
+| chữ nhấn #8E3B1F | 6.44 | 6.50 | 7.12 | 3.33 ✗ (cấm) |
 
 ## Figma & Claude Design
 
