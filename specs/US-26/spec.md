@@ -165,7 +165,8 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - **When** bỏ tick checkbox "Nền chuyển động", chờ 1 000 ms, chụp 2 lần cách 1 000 ms **Then** hai ảnh giống nhau.
 - **When** tải lại trang **Then** checkbox vẫn bỏ tick, `localStorage["ambient"]` = `{"motion":false,"solid":false}`,
   và 2 ảnh cách 1 000 ms giống nhau.
-- **When** tick lại **Then** trong ≤ 2 s, 2 ảnh cách 1 000 ms khác nhau.
+- **When** tick lại **Then** đo ngay sau đó, 2 ảnh cách 1 000 ms khác nhau (không đo mốc ≤ 2 s: trên swiftshader mỗi lần
+  chụp 2 ảnh mất 6–8 s).
 - **And** (v5) để nền chạy 15 s liền (không chụp ảnh) → vẫn còn 1 canvas trong `.amb-root` (không tự rơi về nền CSS).
 - Bàn phím: Tab tới checkbox, nhấn Space đổi trạng thái (công tắc dùng được bằng bàn phím).
 
@@ -182,7 +183,7 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 - **Given** `reducedMotion: 'reduce'`, `localStorage` trống
 - **When** mở `/courses`, chờ canvas vẽ
 - **Then** 2 ảnh canvas cách 1 000 ms giống nhau; checkbox "Nền chuyển động" không tick và **không** `disabled`.
-- **When** tick checkbox **Then** trong ≤ 2 s, 2 ảnh cách 1 000 ms khác nhau; `localStorage["ambient"]` có `"motion":true`.
+- **When** tick checkbox **Then** đo ngay sau đó, 2 ảnh cách 1 000 ms khác nhau; `localStorage["ambient"]` có `"motion":true`.
 - **When** tải lại (vẫn `reduce`) **Then** checkbox tick, 2 ảnh cách 1 000 ms khác nhau.
 - **Given** `reducedMotion: 'no-preference'`, `localStorage["ambient"]` = `{"motion":null,"solid":false}`
   **When** `page.emulateMedia({ reducedMotion: 'reduce' })` (không tải lại) **Then** checkbox bỏ tick, nền thành khung tĩnh.
@@ -265,4 +266,4 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 | 2 | 2026-12-08 | Theo 5 quyết định: kính 44→20 %, bỏ R-26-9/S-26-9, R-26-6/8 công tắc 3 trạng thái (null = theo hệ thống), số tương phản mới | Chủ dự án |
 | 3 | 2026-12-08 | Dữ liệu test: môn 1 (`course-with-slides`) thay môn 5; S-26-B hỏi 21 lượt / hiện 20 (US-25 `MAX_TURNS` = 20); S-26-1 gắn `data-amb-id` bằng test, không cần mã; S-26-E hỏi đáp chưa có lượt = lời mời (không phải `qa-empty`); R-26-11/S-26-11 thêm chữ nằm thẳng trên nền chỉ ink/text (phát hiện khi viết test: `muted` 2,14:1) | Claude (sửa dữ liệu, không đổi hành vi) |
 | 4 | 2026-12-08 | Ngưỡng ảnh canvas: đứng yên ≤ 0,01 %, đang trôi > 0,1 % (đo: trôi 0,30 %/1 s, tĩnh 0); S-26-6 thêm: tắt rồi bật lại nền phải trôi tiếp (lỗi tìm ra: PerformanceMonitor gỡ canvas khi nhịp vẽ nhảy từ ~0 lên 30) | Claude (cách đo, không đổi hành vi yêu cầu) |
-| 5 | 2026-12-08 | R-26-3: mã nền khác bàn giao 1 dòng — `PerformanceMonitor bounds={() => [20, Infinity]}` (lỗi bàn giao: nền tự tắt sau ~10 s trên mọi máy vì 30 khung/giây < cận dưới 40 của drei); S-26-3 cho phép đúng dòng đó + test bounds; S-26-6 nền còn sau 15 s | Claude (sửa lỗi bàn giao, cần chủ dự án xác nhận) |
+| 5 | 2026-12-08 | R-26-3: mã nền khác bàn giao 1 dòng — `PerformanceMonitor bounds={() => [20, Infinity]}` (lỗi bàn giao: nền tự tắt sau ~10 s trên mọi máy vì 30 khung/giây < cận dưới 40 của drei); S-26-3 cho phép đúng dòng đó + test bounds; S-26-6 nền còn sau 15 s; bỏ mốc "≤ 2 s" khi bật lại (không đo được: chụp 2 ảnh mất 6–8 s trên swiftshader) | Claude (sửa lỗi bàn giao, cần chủ dự án xác nhận) |

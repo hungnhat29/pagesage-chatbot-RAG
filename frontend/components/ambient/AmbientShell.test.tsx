@@ -8,6 +8,7 @@ import { PREFS_SCRIPT, readPrefs } from "@/lib/ambientPrefs";
  * localStorage hỏng, WebGL lỗi. AmbientBackground thật (WebGL) thay bằng phần tử ghi lại props.
  */
 const bg: { throws: boolean; mounts: number } = { throws: false, mounts: 0 };
+let webgl = true;
 vi.mock("next/dynamic", async () => {
   const { useState } = await import("react");
   return {
@@ -35,7 +36,11 @@ beforeEach(() => {
   document.documentElement.removeAttribute("data-surface");
   bg.throws = false;
   bg.mounts = 0;
+  webgl = true;
   reduce = false;
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+    ((id: string) => (webgl && id.startsWith("webgl") ? ({} as RenderingContext) : null)) as never,
+  );
   listeners.clear();
   window.matchMedia = ((q: string) => ({
     get matches() { return q.includes("reduce") && reduce; },
@@ -154,5 +159,16 @@ describe("AmbientShell + AmbientToggles (US-26)", () => {
     expect(container.querySelector(".amb-root")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getByRole("heading", { name: "Nội dung" })).toBeInTheDocument();
     err.mockRestore();
+  });
+
+  it("S-26-10: trình duyệt không tạo được ngữ cảnh WebGL → không gắn nền WebGL (không có <canvas>), chỉ .amb-root gradient", () => {
+    webgl = false;
+    const { container } = shell();
+    expect(screen.queryByTestId("amb-bg")).toBeNull();
+    expect(container.querySelectorAll(".amb-root")).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Nội dung" })).toBeInTheDocument();
+    // công tắc vẫn dùng được (Mặt nền đặc vẫn có tác dụng)
+    fireEvent.click(solidBox());
+    expect(document.documentElement.dataset.surface).toBe("solid");
   });
 });

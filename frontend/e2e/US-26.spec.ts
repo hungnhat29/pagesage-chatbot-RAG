@@ -171,7 +171,7 @@ test.describe("US-26 — công tắc nền (chuyển động bật ở hệ th�
     await motionBox(page).focus();
     await page.keyboard.press("Space");
     await expect(motionBox(page)).toBeChecked();
-    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(MOVING);
+    await expect.poll(() => driftOver1s(page), { timeout: 30_000 }).toBeGreaterThan(MOVING); // chụp 2 ảnh ≈ 6–8 s trên swiftshader
   });
 
   test("S-26-6: nền chạy 15 s liền vẫn còn canvas (PerformanceMonitor không coi nhịp 30 khung/giây là máy yếu)", async ({ page }) => {
@@ -254,7 +254,7 @@ test.describe("US-26 — mặt nền đặc, giảm chuyển động, dự phòn
     expect(await driftOver1s(page)).toBeLessThanOrEqual(SAME);
 
     await motionBox(page).check();
-    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(MOVING);
+    await expect.poll(() => driftOver1s(page), { timeout: 30_000 }).toBeGreaterThan(MOVING); // chụp 2 ảnh ≈ 6–8 s trên swiftshader
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ambient")!).motion)).toBe(true);
 
     await page.reload();

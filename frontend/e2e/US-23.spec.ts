@@ -173,7 +173,7 @@ test.describe("US-23 — sân khấu, HUD, nội dung", () => {
     expect(api).toEqual([]);
   });
 
-  test("S-23-9: /courses và /results vẫn có header ứng dụng như cũ", async ({ page }) => {
+  test("S-23-9: /courses và /results vẫn có header ứng dụng; không có sân khấu landing, canvas chỉ là nền .amb-root (v4)", async ({ page }) => {
     await mockApi(page, { "GET /api/courses": json([]) });
     await page.route("**/eval/results.json", (r) => r.fulfill({ json: { lockedOn: "", lockedBy: "", commit: "x", sections: [] } }));
     for (const url of ["/courses", "/results"]) {
@@ -181,7 +181,8 @@ test.describe("US-23 — sân khấu, HUD, nội dung", () => {
       const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
       await expect(nav).toHaveCount(1);
       await expect(nav.getByRole("link", { name: "Kết quả benchmark" })).toBeVisible();
-      await expect(page.locator("canvas")).toHaveCount(0);
+      await expect(page.locator(".gt-stage")).toHaveCount(0);
+      await expect(page.locator("canvas:not(.amb-root canvas)")).toHaveCount(0);
     }
   });
 });
