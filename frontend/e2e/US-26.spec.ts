@@ -11,9 +11,10 @@ import {
 /**
  * US-26 — giao diện kính trên nền 3D quả cầu mờ (specs/US-26/spec.md v3).
  * Project mock: reducedMotion 'reduce' chung → nền là khung tĩnh; scenario cần chuyển động đặt 'no-preference'.
- * "Giống nhau" ≤ 1 % điểm ảnh lệch, "khác nhau" > 1 % (YIQ 0,2 — như S-23-8).
+ * Ảnh canvas (spec v4): đứng yên ≤ 0,01 % điểm ảnh lệch, đang trôi > 0,1 % (YIQ 0,2). Đo: trôi 0,30 %/1 s, tĩnh 0.
  */
-const SAME = 0.01;
+const SAME = 0.0001;
+const MOVING = 0.001;
 const SHOTS = process.env.GLASS_SHOTS; // thư mục lưu ảnh "sau" cho báo cáo (S-26-12)
 const route = (name: string) => APP_ROUTES.find((r) => r.name === name)!;
 const cls = (p: Page, sel: string, nearest: string) =>
@@ -31,8 +32,9 @@ test.describe("US-26 — nền và cấu trúc", () => {
       const amb = page.locator(".amb-root");
       await expect(amb, r.path).toHaveCount(1);
       await expect(amb).toHaveAttribute("aria-hidden", "true");
-      const st = await amb.evaluate((e) => ({ pe: getComputedStyle(e).pointerEvents, pos: getComputedStyle(e).position }));
-      expect(st, r.path).toEqual({ pe: "none", pos: "fixed" });
+      // Nền CSS tạm (khi chunk WebGL chưa về) được thay bằng nền thật → đọc lại tới khi phần tử ổn định.
+      await expect.poll(() => amb.evaluate((e) => ({ pe: getComputedStyle(e).pointerEvents, pos: getComputedStyle(e).position })), { message: r.path })
+        .toEqual({ pe: "none", pos: "fixed" });
       expect(await page.locator("canvas").count(), r.path).toBeLessThanOrEqual(1);
       const onTop = await page.getByRole("heading", { level: 1 }).first().evaluate((h) => {
         const b = h.getBoundingClientRect();
@@ -100,7 +102,10 @@ test.describe("US-26 — nền và cấu trúc", () => {
   for (const { w, h } of SIZES) {
     test(`S-26-5: ${w}×${h} — số .glass đúng bảng Áp dụng (≤ 3), không lồng kính, hộp thoại ngoài kính`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
-      await mockApp(page);
+      await mockApp(page, {
+        // US-01: môn đã có giáo trình CHÍNH → 409 → hộp thoại thay giáo trình
+        "POST /api/courses/1/documents": (r) => r.fulfill({ status: 409, json: error("MAIN_EXISTS", "Môn này đã có giáo trình CHÍNH. Bạn có muốn thay thế không?") }),
+      });
       const counts: Record<string, number> = {};
       for (const r of APP_ROUTES) {
         await openRoute(page, r);
@@ -150,7 +155,7 @@ test.describe("US-26 — công tắc nền (chuyển động bật ở hệ th�
     await openRoute(page, route("thu-vien"));
     await waitCanvas(page);
     await expect(motionBox(page)).toBeChecked();
-    expect(await driftOver1s(page)).toBeGreaterThan(SAME);
+    expect(await driftOver1s(page)).toBeGreaterThan(MOVING);
 
     await motionBox(page).uncheck();
     await page.waitForTimeout(1_000); // spec: khung tĩnh trong ≤ 1 s
@@ -166,7 +171,7 @@ test.describe("US-26 — công tắc nền (chuyển động bật ở hệ th�
     await motionBox(page).focus();
     await page.keyboard.press("Space");
     await expect(motionBox(page)).toBeChecked();
-    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(SAME);
+    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(MOVING);
   });
 
   test("S-26-8: hệ thống chuyển sang reduce khi đang mở, chưa chọn → khung tĩnh, công tắc bỏ tick", async ({ page }) => {
@@ -241,14 +246,14 @@ test.describe("US-26 — mặt nền đặc, giảm chuyển động, dự phòn
     expect(await driftOver1s(page)).toBeLessThanOrEqual(SAME);
 
     await motionBox(page).check();
-    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(SAME);
+    await expect.poll(() => driftOver1s(page), { timeout: 5_000 }).toBeGreaterThan(MOVING);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("ambient")!).motion)).toBe(true);
 
     await page.reload();
     await expect(route("thu-vien").ready(page)).toBeVisible();
     await waitCanvas(page);
     await expect(motionBox(page)).toBeChecked();
-    expect(await driftOver1s(page)).toBeGreaterThan(SAME);
+    expect(await driftOver1s(page)).toBeGreaterThan(MOVING);
   });
 
   test("S-26-10: không có WebGL → gradient CSS, không canvas, nội dung và tab dùng được, không lỗi trang", async ({ page }) => {

@@ -3,7 +3,7 @@ id: US-26
 title: Giao diện kính (liquid glass) trên nền 3D quả cầu mờ cho mọi trang trừ trang giới thiệu
 sprint: Sau S3 (v1.2)
 status: approved     # draft → review → approved
-version: 3
+version: 4
 owner: Claude
 reviewer: Chủ dự án (duyệt 2026-12-08 qua trả lời 5 câu hỏi của v1)
 priority: Should
@@ -40,8 +40,10 @@ Tải lại trang → lựa chọn còn nguyên. Mở `/` → trang giới thi�
 - **Nền:** phần tử `.amb-root` (`position: fixed`, `aria-hidden="true"`, `pointer-events: none`) chứa gradient CSS và,
   khi bật, đúng 1 `<canvas>` WebGL (`.amb-canvas`).
 - **Khung tĩnh:** canvas vẫn có nhưng quả cầu ở vị trí t = 0 và không vẽ lại theo thời gian (`AmbientScene still`).
-- **Ảnh canvas giống nhau / khác nhau:** so riêng phần tử `.amb-root` (ẩn `.app-content` khi chụp), tiêu chí như
-  S-23-8: điểm lệch khi sai khác YIQ > 0,2; giống nhau khi số điểm lệch ≤ 1 %, khác nhau khi > 1 %.
+- **Ảnh canvas giống nhau / khác nhau (v4):** so riêng phần tử `.amb-root` (ẩn `.app-content` khi chụp); điểm lệch khi
+  sai khác YIQ > 0,2 (như S-23-8). **Giống nhau (đứng yên)** khi số điểm lệch ≤ 0,01 %; **khác nhau (đang trôi)** khi
+  > 0,1 %. Không dùng mốc 1 % của US-23: quả cầu trôi chậm và mép mờ, đo trên swiftshader 1440×900 được 0,30 % sau
+  1 000 ms khi đang trôi và đúng 0 khi đứng yên (2026-12-08).
 - **Trường hợp xấu nhất (tương phản):** màu nền hiệu dụng `α·kem + (1−α)·C`, kem = `#FFFDF6` (tầng 2, 3) hoặc trắng
   `#FFFFFF` (tầng 1; C tính cả khi đã qua `saturate(1.4)` của kính, lấy giá trị nhỏ hơn), C chạy qua mọi màu `a`/`b` của `ORBS`, bản tối 0,92× của chúng (hệ số sáng nhỏ nhất của shader)
   và 4 màu gradient `.amb-root` (#FBF1CF, #BFE3C6, #EEF4DF, #CFE8D2). α nhỏ nhất của mỗi tầng: `glass` 0,20 (v2: kính trong hơn, gradient trắng 44 % → 20 %);
@@ -256,3 +258,4 @@ chung của project `mock` là `reducedMotion: 'reduce'`; scenario nào cần ch
 | 1 | 2026-12-07 | Tạo mới từ `design/handoff/glass-ui/README.md` mục 2–4 | — |
 | 2 | 2026-12-08 | Theo 5 quyết định: kính 44→20 %, bỏ R-26-9/S-26-9, R-26-6/8 công tắc 3 trạng thái (null = theo hệ thống), số tương phản mới | Chủ dự án |
 | 3 | 2026-12-08 | Dữ liệu test: môn 1 (`course-with-slides`) thay môn 5; S-26-B hỏi 21 lượt / hiện 20 (US-25 `MAX_TURNS` = 20); S-26-1 gắn `data-amb-id` bằng test, không cần mã; S-26-E hỏi đáp chưa có lượt = lời mời (không phải `qa-empty`); R-26-11/S-26-11 thêm chữ nằm thẳng trên nền chỉ ink/text (phát hiện khi viết test: `muted` 2,14:1) | Claude (sửa dữ liệu, không đổi hành vi) |
+| 4 | 2026-12-08 | Ngưỡng ảnh canvas: đứng yên ≤ 0,01 %, đang trôi > 0,1 % (đo: trôi 0,30 %/1 s, tĩnh 0); S-26-6 thêm: tắt rồi bật lại nền phải trôi tiếp (lỗi tìm ra: PerformanceMonitor gỡ canvas khi nhịp vẽ nhảy từ ~0 lên 30) | Claude (cách đo, không đổi hành vi yêu cầu) |

@@ -7,14 +7,21 @@ import { PREFS_SCRIPT, readPrefs } from "@/lib/ambientPrefs";
  * US-26 R-26-6/7/8, S-26-X — công tắc "Nền chuyển động" (3 trạng thái: null = theo hệ thống), "Mặt nền đặc",
  * localStorage hỏng, WebGL lỗi. AmbientBackground thật (WebGL) thay bằng phần tử ghi lại props.
  */
-const bg: { throws: boolean } = { throws: false };
-vi.mock("next/dynamic", () => ({
-  default: () =>
-    function FakeAmbient({ mode, reduced }: { mode: string; reduced?: boolean }) {
-      if (bg.throws) throw new Error("Error creating WebGL context.");
-      return <div className="amb-root" aria-hidden="true" data-testid="amb-bg" data-mode={mode} data-reduced={String(!!reduced)} />;
-    },
-}));
+const bg: { throws: boolean; mounts: number } = { throws: false, mounts: 0 };
+vi.mock("next/dynamic", async () => {
+  const { useState } = await import("react");
+  return {
+    default: () =>
+      function FakeAmbient({ mode, reduced }: { mode: string; reduced?: boolean }) {
+        const [instance] = useState(() => ++bg.mounts); // mỗi lần gắn mới (mount) một số mới
+        if (bg.throws) throw new Error("Error creating WebGL context.");
+        return (
+          <div className="amb-root" aria-hidden="true" data-testid="amb-bg" data-mode={mode}
+               data-reduced={String(!!reduced)} data-instance={instance} />
+        );
+      },
+  };
+});
 
 let reduce = false;
 const listeners = new Set<() => void>();
@@ -27,6 +34,7 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute("data-surface");
   bg.throws = false;
+  bg.mounts = 0;
   reduce = false;
   listeners.clear();
   window.matchMedia = ((q: string) => ({
@@ -62,6 +70,19 @@ describe("AmbientShell + AmbientToggles (US-26)", () => {
     shell();
     expect(motionBox()).not.toBeChecked();
     expect(screen.getByTestId("amb-bg")).toHaveAttribute("data-mode", "still");
+  });
+
+  it("S-26-6: tắt rồi bật lại → nền được tạo lại (PerformanceMonitor đo lại từ đầu); đổi 'Mặt nền đặc' không tạo lại", () => {
+    shell();
+    const instance = () => screen.getByTestId("amb-bg").getAttribute("data-instance");
+    const first = instance();
+    fireEvent.click(motionBox());
+    fireEvent.click(motionBox());
+    expect(screen.getByTestId("amb-bg")).toHaveAttribute("data-mode", "on");
+    const again = instance();
+    expect(again).not.toBe(first);
+    fireEvent.click(solidBox());
+    expect(instance()).toBe(again);
   });
 
   it("S-26-7: tick 'Mặt nền đặc' → html[data-surface=solid], lưu solid:true; bỏ tick → thuộc tính rỗng", () => {
